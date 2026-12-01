@@ -10,6 +10,7 @@
     type RoutingView, type AfxEffect, type SharedReverb,
   } from "$lib/api";
   import ComputerView from "$lib/components/ComputerView.svelte";
+  import { prefs, savePrefs, renameStrip } from "$lib/prefs.svelte";
   import EffectPicker from "$lib/components/EffectPicker.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import StripView from "$lib/components/Strip.svelte";
@@ -26,7 +27,14 @@
     { name: "Mix 4", color: "#ef7491" },
   ];
 
-  let view = $state<"mixer" | "inputs" | "effects" | "computer">("mixer");
+  type View = "mixer" | "inputs" | "effects" | "computer";
+  let view = $state<View>((["mixer", "inputs", "effects", "computer"].includes(prefs.view) ? prefs.view : "mixer") as View);
+  $effect(() => {
+    // remember where you left off
+    prefs.view = view;
+    prefs.mix = mix;
+    savePrefs();
+  });
   let shared = $state<SharedReverb | null>(null);
   let confirmShared = $state(false);
   let sharing = $state(false);
@@ -38,7 +46,7 @@
   const routeBusy = new SvelteSet<number>(); // strips with a routing write in flight
   let insertFor = $state<number | null>(null); // strip whose "+ insert" picker is open
   let fxFocus = $state<{ ch: number; slot: number } | null>(null);
-  let mix = $state(0);
+  let mix = $state(prefs.mix >= 0 && prefs.mix < 4 ? prefs.mix : 0);
   let inputs = $state<InputsInfo | null>(null);
   let mixer = $state<MixerInfo | null>(null);
   let reverb = $state<ReverbInfo | null>(null);
@@ -189,6 +197,32 @@
       fail(e);
     } finally {
       sharing = false;
+    }
+  }
+  // strips on screen: all of them, or only the ones with an input (or a custom name)
+  const visible = $derived(
+    strips.slice(1).filter((s) => {
+      const r = routing?.strips[s.ch - 1];
+      return prefs.show === "all" || !r || r.input !== "mute" || !!r.role || r.varies || !!prefs.stripNames[s.ch];
+    }),
+  );
+  const hiddenCount = $derived(Math.max(0, strips.length - 1 - visible.length));
+  const preampOf = (ch: number) => {
+    const m = /^preamp:(\d+)$/.exec(routing?.strips[ch - 1]?.input ?? "");
+    return m ? (snap?.channels?.[Number(m[1]) - 1] ?? null) : null;
+  };
+  const modesFor = (p: Preamp) =>
+    (inputs?.modes ?? []).filter((m) => m !== "hiz" || inputs?.hiz_channels.includes(p.ch));
+  function onKey(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+    if (view === "mixer" && e.key >= "1" && e.key <= "4") selectMix(Number(e.key) - 1);
+    else if (e.key === "Escape") {
+      insertFor = null;
+      confirmShared = false;
+    } else {
+      const next = ({ m: "mixer", i: "inputs", e: "effects", c: "computer" } as Record<string, View>)[e.key.toLowerCase()];
+      if (next) view = next;
     }
   }
   const mixName = (i: number) => (shared?.enabled && i === 0 ? "Reverb bus" : MIXES[i].name);
@@ -358,6 +392,8 @@
   });
 </script>
 
+<svelte:window onkeydown={onKey} />
+
 <main style:--mix={MIXES[mix].color}>
   <header class="top">
     <div class="brand">Orion Mixer</div>
@@ -377,6 +413,12 @@
       {/each}
     </nav>
     <div class="mixtools" hidden={view !== "mixer"}>
+      <button
+        aria-pressed={prefs.show === "all"}
+        title={prefs.show === "all" ? "Showing all 32 strips. Click to hide strips with no input." : "Strips with no input are hidden. Click to show all 32."}
+        onclick={() => ((prefs.show = prefs.show === "all" ? "used" : "all"), savePrefs())}>
+        {prefs.show === "all" ? "All strips" : hiddenCount ? `In use (+${hiddenCount} hidden)` : "In use"}
+      </button>
       <button disabled={!anySolo} onclick={() => clearMix("solo")}>Clear solo</button>
       <button disabled={anySolo || !strips.some((s) => s.ch > 0 && s.mute)} onclick={() => clearMix("mute")}>Unmute all</button>
       <select aria-label="Copy this mix to another mix" bind:value={copyTo}
@@ -442,11 +484,17 @@
     <div class="console" class:dim={!online}>
       {#if mixer?.available && strips.length}
         <div class="strips">
-          {#each strips.slice(1) as s (s.ch)}
+          {#each visible as s (s.ch)}
             {@const r = routing?.strips[s.ch - 1] ?? null}
+            {@const pre = preampOf(s.ch)}
             <StripView
               strip={s}
-              name={r?.name ?? `Ch ${s.ch}`}
+              name={prefs.stripNames[s.ch] ?? r?.name ?? `Ch ${s.ch}`}
+              onrename={r?.role ? undefined : (n) => renameStrip(s.ch, n)}
+              preamp={pre}
+              preampModes={pre ? modesFor(pre) : []}
+              gainRange={pre ? (inputs?.gain_ranges[pre.mode] ?? [0, 75]) : [0, 75]}
+              onpreamp={pre ? (p) => editPreamp(pre.ch, p) : (null as never)}
               route={r}
               sources={routing?.strip_sources ?? []}
               inserts={rack?.available ? (r?.fx ? insertNames(s.ch) : []) : null}

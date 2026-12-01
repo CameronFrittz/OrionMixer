@@ -1,7 +1,7 @@
 <script lang="ts">
   import Fader from "./Fader.svelte";
   import Bar from "./Bar.svelte";
-  import { fader, inv96, type SourceOption, type Strip, type StripRoute } from "../api";
+  import { fader, inv96, type Preamp, type SourceOption, type Strip, type StripRoute } from "../api";
 
   let {
     strip,
@@ -24,7 +24,18 @@
     onsolo,
     send = null,
     onsend,
+    preamp = null,
+    preampModes = [],
+    gainRange = [0, 75],
+    onpreamp,
+    onrename,
   }: {
+    /** the preamp feeding this strip, so its controls sit on the strip like UA Console */
+    preamp?: Preamp | null;
+    preampModes?: string[];
+    gainRange?: [number, number];
+    onpreamp?: (patch: Partial<Omit<Preamp, "ch">>) => void;
+    onrename?: (name: string) => void;
     strip: Strip;
     name: string;
     master?: boolean;
@@ -50,6 +61,29 @@
   } = $props();
 
   const isReturn = $derived(route?.role === "reverb_return");
+  const MODE: Record<string, string> = { mic: "Mic", line: "Line", hiz: "Hi-Z", direct: "Direct" };
+
+  // 48V takes a second click to turn on (ribbon mics)
+  let armed = $state(false);
+  let armTimer: ReturnType<typeof setTimeout> | undefined;
+  function phantom() {
+    if (!preamp || !onpreamp) return;
+    clearTimeout(armTimer);
+    if (preamp.phantom) return onpreamp({ phantom: false });
+    if (armed) {
+      armed = false;
+      return onpreamp({ phantom: true });
+    }
+    armed = true;
+    armTimer = setTimeout(() => (armed = false), 3000);
+  }
+
+  let renaming = $state(false);
+  function finishRename(e: Event, commit: boolean) {
+    if (!renaming) return;
+    renaming = false;
+    if (commit) onrename?.((e.currentTarget as HTMLInputElement).value);
+  }
   const recOn = $derived(route?.rec === "dry" || route?.rec === "wet");
 
   const groups = $derived(
@@ -62,7 +96,17 @@
 </script>
 
 <div class="strip" class:master class:quiet class:ret={isReturn}>
-  <div class="name" title={name}>{name}</div>
+  {#if renaming}
+    <!-- svelte-ignore a11y_autofocus -->
+    <input class="rename" value={name} maxlength="16" autofocus aria-label="Strip name"
+      onfocus={(e) => e.currentTarget.select()}
+      onblur={(e) => finishRename(e, true)}
+      onkeydown={(e) => (e.key === "Enter" ? finishRename(e, true) : e.key === "Escape" && finishRename(e, false))} />
+  {:else}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="name" class:editable={!!onrename} title={onrename ? `${name} (double-click to rename)` : name}
+      ondblclick={() => onrename && (renaming = true)}>{name}</div>
+  {/if}
 
   {#if isReturn}
     <div class="retnote" title="Mix 1 is the reverb bus. This fader is how much reverb this mix gets.">Return</div>
@@ -83,6 +127,33 @@
         </optgroup>
       {/each}
     </select>
+  {/if}
+
+  {#if preamp && onpreamp}
+    <div class="pre" class:hot={preamp.phantom}>
+      <Bar
+        label="{name} preamp gain"
+        min={gainRange[0]}
+        max={gainRange[1]}
+        value={Math.min(gainRange[1], Math.max(gainRange[0], preamp.gain))}
+        reset={Math.max(gainRange[0], 0)}
+        display="{preamp.gain > 0 ? '+' : ''}{preamp.gain} dB"
+        onchange={(gain) => onpreamp({ gain })}
+      />
+      <div class="prerow">
+        <button class="p48" class:armed aria-pressed={preamp.phantom} disabled={preamp.mode !== "mic"}
+          title={preamp.mode !== "mic" ? "48V is only available in mic mode" : preamp.phantom ? "Turn 48V off" : "Turn 48V on (click twice)"}
+          onclick={phantom}>{armed ? "Sure?" : "48V"}</button>
+        <button aria-pressed={preamp.phase_invert} title="Invert polarity"
+          onclick={() => onpreamp({ phase_invert: !preamp.phase_invert })}>Ø</button>
+      </div>
+      <select class="src mode" aria-label="{name} preamp mode" value={preamp.mode}
+        onchange={(e) => onpreamp({ mode: (e.currentTarget as HTMLSelectElement).value })}>
+        {#each preampModes as m (m)}<option value={m}>{MODE[m] ?? m}</option>{/each}
+      </select>
+    </div>
+  {:else if onpreamp !== undefined}
+    <div class="pre gap"></div>
   {/if}
 
   {#if inserts && onaddinsert && !isReturn}
@@ -248,6 +319,65 @@
     box-shadow: inset 0 0 0 1px #2a313a;
   }
   .ins.add:hover:not(:disabled) {
+    color: var(--ink-2);
+  }
+  .name.editable {
+    cursor: text;
+  }
+  .rename {
+    width: 100%;
+    box-sizing: border-box;
+    height: 22px;
+    margin-bottom: 0;
+    border: 0;
+    border-radius: 3px;
+    background: #0e1115;
+    color: var(--ink-1);
+    font: 600 14px/1 var(--legend);
+    text-align: center;
+    outline: 2px solid var(--mix);
+  }
+  .pre {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 66px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #ffffff0d;
+  }
+  .pre.hot {
+    box-shadow: inset 0 2px 0 #e05a4a;
+    padding-top: 3px;
+  }
+  .prerow {
+    display: flex;
+    gap: 2px;
+  }
+  .prerow button {
+    height: 18px;
+    padding: 0;
+    font: 700 11px/1 var(--legend);
+    box-shadow: inset 0 0 0 1px #ffffff0d;
+  }
+  .prerow button[aria-pressed="true"] {
+    background: var(--ink-1);
+    color: #101317;
+  }
+  .prerow .p48[aria-pressed="true"] {
+    background: #c9463d;
+    color: #fff;
+  }
+  .prerow .p48.armed {
+    background: #4a2320;
+    color: #ffb4aa;
+  }
+  .prerow button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .src.mode {
+    height: 18px;
+    font-size: 11.5px;
     color: var(--ink-2);
   }
   .strip.ret {
