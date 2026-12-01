@@ -32,6 +32,25 @@ export type Bus = {
 
 export type MeterStrip = { ch: number; raw: number; silence: boolean | null };
 
+export type Preamp = { ch: number; mode: string; gain: number; phantom: boolean; phase_invert: boolean };
+export type DigitalInput = { ch: number; gain: number };
+export type InputMeter = { raw: number; db: number | null; clip: boolean | null; silence: boolean | null };
+export type Bank = "preamp" | "adat" | "spdif";
+
+/** Limits from the Orion profile plus the device's current link flags. */
+export type InputsInfo = {
+  preamps: number;
+  adat: number;
+  spdif: number;
+  modes: string[];
+  gain_ranges: Record<string, [number, number]>;
+  hiz_channels: number[];
+  adat_gain: [number, number];
+  spdif_gain: [number, number];
+  pairs: Record<Bank, number>;
+  links: Partial<Record<Bank, boolean[]>>;
+};
+
 export type Snapshot = {
   version: number;
   online: boolean;
@@ -40,6 +59,11 @@ export type Snapshot = {
   buses?: Bus[];
   mixer_meters?: { mix: number; strips: MeterStrip[]; raw_range: [number, number] } | null;
   sample_rate_idx?: number;
+  channels?: Preamp[];
+  adat?: DigitalInput[];
+  spdif?: DigitalInput[];
+  input_meters?: InputMeter[];
+  link_rb_ver?: number;
 };
 
 export type Health = {
@@ -80,6 +104,12 @@ export const api = {
   setBusLevel: (bus: number, level: number) => call("/api/bus", { bus, level }),
   setBusFlag: (bus: number, param: "dim" | "mute" | "mono", on: boolean) =>
     call("/api/bus-toggle", { bus, param, on }),
+  // inputs go through the backend's safety layer (inputs.py), not the raw device endpoints
+  inputs: () => call<InputsInfo>("/api/orion/inputs"),
+  setPreamp: (c: { channel: number } & Partial<Omit<Preamp, "ch">>) => call("/api/orion/preamp", c),
+  setDigitalGain: (bank: "adat" | "spdif", channel: number, gain: number) =>
+    call("/api/orion/digital-gain", { bank, channel, gain }),
+  setLink: (bank: Bank, pair: number, enabled: boolean) => call("/api/orion/link", { bank, pair, enabled }),
 };
 
 /** Live state over Server-Sent Events; EventSource reconnects by itself. */

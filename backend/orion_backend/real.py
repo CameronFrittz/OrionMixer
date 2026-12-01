@@ -29,6 +29,53 @@ def _offline_reason(profile) -> dict:
     return {"reason": "connecting", "detail": "Device found; connecting..."}
 
 
+class _RealInputs:
+    """inputs.InputDriver over Antelope-Ctl's device thread and write queue."""
+
+    WRITE_GAP_S = 0.025   # profile min_write_interval_ms is 20
+    LINK_SETTLE_S = 0.3   # the CLI's pause after SET_LINK
+
+    def __init__(self, server):
+        self.s = server
+
+    def _snap(self):
+        return self.s.DEV.get()[0]
+
+    def channels(self):
+        return self._snap().get("channels") or []
+
+    def digital(self):
+        snap = self._snap()
+        return {"adat": snap.get("adat") or [], "spdif": snap.get("spdif") or []}
+
+    def links(self):
+        out = {}
+        for layout in self.s.DEV.structured_readbacks_json().get("layouts", []):
+            if layout.get("kind") != "link_table" or not layout.get("safe"):
+                continue
+            records = layout.get("current", {}).get(str(layout.get("index")))
+            if records:
+                out[layout["name"]] = [bool(r.get("linked")) for r in records]
+        return out
+
+    def execute(self, ops):
+        import time
+        from antelope import protocol as proto
+
+        s, profile = self.s, self.s.PROFILE
+        for op in ops:
+            if op[0] == "param":
+                _, name, ch, value = op
+                pkt = proto.build_command(profile, name, ch, value)
+                s._submit(lambda t, pkt=pkt: (t.write(pkt), time.sleep(self.WRITE_GAP_S)))
+            else:
+                _, bank, pair, enabled = op
+                pkt = proto.build_link_command(
+                    profile, pair, enabled, space=proto.input_link_space(profile, bank))
+                s._queue_input_link_write(pkt, bank, pair)
+                s._submit(lambda t: time.sleep(self.LINK_SETTLE_S))
+
+
 def build_app():
     ensure_vendor_on_path()
     from .winhid import patch_transport
@@ -44,6 +91,9 @@ def build_app():
         allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
+
+    from . import inputs
+    inputs.mount(app, inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server))
 
     @app.get("/api/orion/health")
     def health():

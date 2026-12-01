@@ -8,6 +8,9 @@ value ranges and encodings follow the Orion profile:
   reverb send  0..96 inverted              (0 = unity, 96 = -inf), Mix 1 only
   bus level    0..96 inverted              (0 = 0 dB, 96 = silent)
   meters       raw 0..96 inverted          (96 = silence)
+
+Inputs (preamps, ADAT, S/PDIF) go through the same inputs.py rules as the
+real backend, with limits read from the vendored Orion profile.
 """
 import asyncio
 import json
@@ -22,7 +25,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from . import ALLOWED_ORIGINS, __version__
+from . import ALLOWED_ORIGINS, __version__, inputs, vendor_root
 
 N_MIXES = 4
 N_STRIPS = 32
@@ -54,6 +57,18 @@ class MockDevice:
                        "mono": False} for b, n, l in BUSES]
         # a few strips carry "signal" so meters move
         self.active = {1: 0.8, 2: 0.7, 5: 0.5, 6: 0.5, 9: 0.35, 17: 0.6, 18: 0.6}
+        presets = [("mic", 42, True), ("mic", 38, False), ("hiz", 18, False),
+                   ("line", 0, False)]
+        self.channels = [
+            {"ch": c, "mode": presets[c][0] if c < 4 else "mic",
+             "gain": presets[c][1] if c < 4 else 30,
+             "phantom": presets[c][2] if c < 4 else False, "phase_invert": False}
+            for c in range(N_PREAMPS)]
+        self.adat = [{"ch": c, "gain": 0} for c in range(16)]
+        self.spdif = [{"ch": c, "gain": 0} for c in range(2)]
+        self.links = {"preamp": [False] * 6, "adat": [False] * 8, "spdif": [False]}
+        self.link_rb_ver = 1
+        self.input_active = {0: 0.75, 1: 0.55, 2: 0.6}
 
     def _meter_raw(self, ch: int, t: float) -> int:
         amp = self.active.get(ch)
@@ -68,8 +83,20 @@ class MockDevice:
         with self.lock:
             strips = [{"ch": ch, "raw": (r := self._meter_raw(ch, t)), "silence": r >= 96}
                       for ch in range(1, N_STRIPS + 1)]
+            in_meters = []
+            for c in range(N_PREAMPS):
+                amp = self.input_active.get(c, 0)
+                raw = 96 if not amp else max(0, min(96, round(96 - amp * 96 * (
+                    0.6 + 0.4 * abs(math.sin(t * (1.1 + c * 0.3)))))))
+                in_meters.append({"raw": raw, "db": None, "clip": raw <= 1,
+                                  "silence": raw >= 96})
             return {
                 "online": True,
+                "channels": [dict(c) for c in self.channels],
+                "adat": [dict(c) for c in self.adat],
+                "spdif": [dict(c) for c in self.spdif],
+                "input_meters": in_meters,
+                "link_rb_ver": self.link_rb_ver,
                 "ts": t,
                 "mock": True,
                 "buses": [dict(b) for b in self.buses],
@@ -79,6 +106,49 @@ class MockDevice:
                 "sample_rate_idx": 2,
                 "rb_ver": 1,
             }
+
+
+N_PREAMPS = 12
+
+
+class MockInputs:
+    """inputs.InputDriver that applies ops to the simulated device."""
+
+    def __init__(self, dev: "MockDevice", rules: inputs.InputRules):
+        self.dev, self.rules = dev, rules
+        self.mode_names = {v: k for k, v in rules.mode_values.items()}
+
+    def channels(self):
+        with self.dev.lock:
+            return [dict(c) for c in self.dev.channels]
+
+    def digital(self):
+        with self.dev.lock:
+            return {"adat": [dict(c) for c in self.dev.adat],
+                    "spdif": [dict(c) for c in self.dev.spdif]}
+
+    def links(self):
+        with self.dev.lock:
+            return {k: list(v) for k, v in self.dev.links.items()}
+
+    def execute(self, ops):
+        d = self.dev
+        with d.lock:
+            for op in ops:
+                if op[0] == "link":
+                    _, bank, pair, enabled = op
+                    d.links[bank][pair] = enabled
+                    d.link_rb_ver += 1
+                    continue
+                _, name, ch, value = op
+                if name == "input_mode":
+                    d.channels[ch]["mode"] = self.mode_names[value]
+                elif name in ("gain", "phantom", "phase_invert"):
+                    d.channels[ch][name] = value if name == "gain" else bool(value)
+                elif name in ("adat_gain", "spdif_gain"):
+                    getattr(d, name.split("_")[0])[ch]["gain"] = value
+                else:
+                    raise HTTPException(500, f"mock can't apply {name}")
 
 
 DEV = MockDevice()
@@ -237,6 +307,10 @@ def bus_toggle(t: BusToggle):
                 item[t.param] = t.on
                 return {"ok": True}
     _bad(f"unknown bus {t.bus}")
+
+
+inputs.mount(app, (_rules := inputs.load_rules(
+    vendor_root() / "profiles" / "orion_studio_sc.json")), MockInputs(DEV, _rules))
 
 
 def run(port: int):

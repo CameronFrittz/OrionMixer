@@ -15,6 +15,8 @@ APP_ENDPOINTS = {
     ("GET", "/api/mixer"), ("POST", "/api/mix"), ("POST", "/api/mixer-select"),
     ("GET", "/api/auraverb"), ("POST", "/api/auraverb"),
     ("POST", "/api/bus"), ("POST", "/api/bus-toggle"),
+    ("GET", "/api/orion/inputs"), ("POST", "/api/orion/preamp"),
+    ("POST", "/api/orion/digital-gain"), ("POST", "/api/orion/link"),
 }
 
 
@@ -56,3 +58,5 @@ def test_real_wrapper_exposes_app_endpoints():
     health = TestClient(server.app, base_url="http://127.0.0.1:8714").get("/api/orion/health").json()
     assert health["backend"] == "real" and health["online"] is False
     assert health["reason"] in {"not_found", "held_by_vendor_service"}
+    info = TestClient(server.app, base_url="http://127.0.0.1:8714").get("/api/orion/inputs").json()
+    assert info["preamps"] == 12 and isinstance(info["links"], dict)

@@ -6,10 +6,12 @@
   import {
     api, subscribe, coalescer, inTauri, SAMPLE_RATES,
     type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
+    type InputsInfo, type Preamp, type Bank,
   } from "$lib/api";
   import StripView from "$lib/components/Strip.svelte";
   import ReverbPanel from "$lib/components/ReverbPanel.svelte";
   import OutputsPanel from "$lib/components/OutputsPanel.svelte";
+  import InputsView from "$lib/components/InputsView.svelte";
 
   // Each mix has its own color; switching mixes retints the whole surface.
   const MIXES = [
@@ -19,7 +21,9 @@
     { name: "Mix 4", color: "#ef7491" },
   ];
 
+  let view = $state<"mixer" | "inputs">("mixer");
   let mix = $state(0);
+  let inputs = $state<InputsInfo | null>(null);
   let mixer = $state<MixerInfo | null>(null);
   let reverb = $state<ReverbInfo | null>(null);
   let snap = $state<Snapshot | null>(null);
@@ -31,6 +35,8 @@
   const send = coalescer();
   let lastEdit = 0;
   let lastRb = -1;
+  let lastLinkRb = -1;
+  let lastInputEdit = 0;
 
   const online = $derived(!!snap?.online && !streamDown);
   const strips = $derived(mixer?.current[String(mix)] ?? []);
@@ -91,6 +97,44 @@
     api.setReverb({ mix, enabled: on }).catch(fail);
   }
 
+  async function loadInputs() {
+    try {
+      inputs = await api.inputs();
+    } catch { /* offline */ }
+  }
+
+  // Optimistic: show the change now (and on a linked partner, which the backend
+  // also writes); the stream confirms it from the device a moment later.
+  function editPreamp(ch: number, patch: Partial<Omit<Preamp, "ch">>) {
+    const list = snap?.channels;
+    if (!list) return;
+    lastInputEdit = Date.now();
+    const partner = inputs?.links.preamp?.[ch >> 1] ? ch ^ 1 : null;
+    for (const c of [ch, partner]) {
+      const p = c === null ? undefined : list.find((x) => x.ch === c);
+      if (!p) continue;
+      if (patch.gain !== undefined && c !== ch && p.mode !== list[ch].mode) continue;
+      if (patch.phantom !== undefined && p.mode !== "mic") continue;
+      Object.assign(p, patch);
+      if (patch.mode && patch.mode !== "mic") p.phantom = false;
+    }
+    for (const [field, value] of Object.entries(patch)) {
+      send(`pre:${ch}:${field}`, () => api.setPreamp({ channel: ch, [field]: value }), fail);
+    }
+  }
+  function editDigital(bank: "adat" | "spdif", ch: number, gain: number) {
+    const list = snap?.[bank];
+    if (!list) return;
+    lastInputEdit = Date.now();
+    const partner = inputs?.links[bank]?.[ch >> 1] ? ch ^ 1 : null;
+    for (const d of list) if (d.ch === ch || d.ch === partner) d.gain = gain;
+    send(`${bank}:${ch}`, () => api.setDigitalGain(bank, ch, gain), fail);
+  }
+  function editLink(bank: Bank, pair: number, enabled: boolean) {
+    lastInputEdit = Date.now();
+    api.setLink(bank, pair, enabled).then(loadInputs, fail);
+  }
+
   function busLevel(bus: number, level: number) {
     const b = snap?.buses?.find((x) => x.bus === bus);
     if (b) b.level = level;
@@ -120,7 +164,16 @@
         streamDown = false;
         // keep in-progress output edits from being snapped back by the stream
         if (Date.now() - lastEdit < 600 && snap?.buses) s.buses = snap.buses;
+        if (Date.now() - lastInputEdit < 600 && snap?.channels) {
+          s.channels = snap.channels;
+          s.adat = snap.adat;
+          s.spdif = snap.spdif;
+        }
         snap = s;
+        if (s.online && s.link_rb_ver !== undefined && s.link_rb_ver !== lastLinkRb) {
+          lastLinkRb = s.link_rb_ver;
+          loadInputs();
+        }
         if (s.online && s.rb_ver !== undefined && s.rb_ver !== lastRb) {
           lastRb = s.rb_ver;
           loadMixer();
@@ -140,10 +193,12 @@
         loadMixer();
         loadReverb();
       }
+      if (online && view === "inputs" && Date.now() - lastInputEdit > 1500) loadInputs();
     }, 3000);
     api.health().then((h) => (health = h)).catch(() => {});
     loadMixer();
     loadReverb();
+    loadInputs();
     return () => {
       stop();
       clearInterval(poll);
@@ -154,7 +209,11 @@
 <main style:--mix={MIXES[mix].color}>
   <header class="top">
     <div class="brand">Orion Mixer</div>
-    <nav class="mixes" aria-label="Mixes">
+    <nav class="views" aria-label="View">
+      <button aria-current={view === "mixer" ? "page" : undefined} onclick={() => (view = "mixer")}>Mixer</button>
+      <button aria-current={view === "inputs" ? "page" : undefined} onclick={() => (view = "inputs")}>Inputs</button>
+    </nav>
+    <nav class="mixes" aria-label="Mixes" hidden={view !== "mixer"}>
       {#each MIXES as m, i (m.name)}
         <button
           class="mixtab"
@@ -190,6 +249,20 @@
     </div>
   {/if}
 
+  {#if view === "inputs"}
+    <div class="inputs-body" class:dim={!online}>
+      <InputsView
+        info={inputs}
+        preamps={snap?.channels ?? []}
+        adat={snap?.adat ?? []}
+        spdif={snap?.spdif ?? []}
+        meters={snap?.input_meters ?? []}
+        onpreamp={editPreamp}
+        ondigital={editDigital}
+        onlink={editLink}
+      />
+    </div>
+  {:else}
   <div class="body">
     <div class="console" class:dim={!online}>
       {#if mixer?.available && strips.length}
@@ -231,6 +304,7 @@
       <OutputsPanel buses={snap?.buses ?? []} onlevel={busLevel} onflag={busFlag} />
     </aside>
   </div>
+  {/if}
 
   {#if notice}
     <div class="toast" role="alert">{notice}</div>
@@ -278,6 +352,42 @@
   .brand {
     font: 700 20px/1 var(--legend);
     letter-spacing: 0.01em;
+  }
+  .views {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 6px;
+    background: #191e24;
+  }
+  .views button {
+    height: 28px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    color: var(--ink-3);
+    font: 600 16px/1 var(--legend);
+    cursor: pointer;
+  }
+  .views button:hover {
+    color: var(--ink-2);
+  }
+  .views button[aria-current="page"] {
+    background: var(--panel-hi);
+    color: var(--ink-1);
+    box-shadow: inset 0 1px 0 #ffffff14;
+  }
+  .mixes[hidden] {
+    display: none;
+  }
+  .inputs-body {
+    flex: 1;
+    min-height: 0;
+  }
+  .inputs-body.dim {
+    opacity: 0.5;
+    pointer-events: none;
   }
   .mixes {
     display: flex;
