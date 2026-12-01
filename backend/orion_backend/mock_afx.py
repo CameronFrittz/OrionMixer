@@ -1,0 +1,173 @@
+"""Simulated AFX rack: the same API as Antelope-Ctl's /api/afx/memorycat-test*
+endpoints (webui/afx_test.py), with chain edits validated by the vendor's
+own antelope.afx rules. 32 AFX channels x 8 slots; a slot is (type, instance)
+and (0, 0) is empty. Only Memory Cat (type 73) has decoded parameters.
+"""
+import threading
+
+from fastapi import FastAPI
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, StrictInt
+
+from . import ensure_vendor_on_path, vendor_root
+
+N_CHANNELS = 32
+MEMORY_CAT = 73
+MC_DEFAULTS = dict(blend=50, level=80, feedback=30, chrs_vibr=0, depth=40,
+                   delay=35, lpf_fc=60, size=0)
+
+
+class ChainChange(BaseModel):
+    channel: StrictInt = 0
+    operation: str
+    slot: StrictInt
+    source: StrictInt | None = None
+    effect_id: str = "memory_brigade"
+
+
+class LinkChange(BaseModel):
+    pair: StrictInt
+    enabled: bool
+
+
+class ParameterChange(BaseModel):
+    channel: StrictInt = 0
+    instance: StrictInt
+    values: dict[str, StrictInt]
+
+
+def _bad(msg):
+    return JSONResponse({"ok": False, "error": msg}, status_code=400)
+
+
+class MockRack:
+    def __init__(self):
+        ensure_vendor_on_path()
+        import json
+
+        from antelope import afx
+        from antelope.catalog import load_catalog
+        from webui.afx_catalog import effect_choices
+
+        profiles = vendor_root() / "profiles"
+        self.afx = afx
+        self.profile = json.loads((profiles / "orion_studio_sc.json").read_text(encoding="utf-8"))
+        self.effects = afx.load_effects(self.profile)
+        self.choices = effect_choices(load_catalog(str(profiles / "afx_effects.json")),
+                                      "orion_studio_sc.json", self.profile)
+        self.lock = threading.Lock()
+        self.chains = {c: [(0, 0)] * 8 for c in range(N_CHANNELS)}
+        self.links = [False] * 16
+        self.params: dict[int, dict] = {}
+        # something to look at: Memory Cat on AFX 1, a De-Esser on AFX 3, and an
+        # effect we can't load (PowerGate, loaded by Antelope's software) on AFX 5
+        self.chains[0] = [(MEMORY_CAT, 0)] + [(0, 0)] * 7
+        self.params[0] = dict(MC_DEFAULTS)
+        self.chains[2] = [(27, 0)] + [(0, 0)] * 7
+        self.chains[4] = [(39, 0)] + [(0, 0)] * 7
+
+    def state(self):
+        with self.lock:
+            return {
+                "available": True, "experimental": True, "online": True, "mock": True,
+                "channels": {str(c): [{"type": t, "instance": i} for t, i in chain]
+                             for c, chain in self.chains.items()},
+                "allowed_channels": list(range(N_CHANNELS)),
+                "parameters": {str(i): dict(v) for i, v in self.params.items()},
+                "parameter_sources": {str(i): "readback" for i in self.params},
+                "parameter_read_errors": {},
+                "writes_enabled": True,
+                "links": list(self.links), "link_readback": True,
+                "effects": self.choices,
+            }
+
+    def _allocate(self, effect_id, reserved):
+        spec = self.effects[effect_id]
+        used = {i for chain in self.chains.values() for t, i in chain if t == spec["type_id"]}
+        free = [i for i in spec["instance_indices"] if i not in used and i not in reserved]
+        if not free:
+            raise RuntimeError("The device reports no remaining instances of this effect")
+        return free[0]
+
+    def change_chain(self, c: ChainChange):
+        self.afx.test_channel(self.profile, c.channel)
+        if c.operation in ("load", "replace") and c.effect_id not in self.effects:
+            raise ValueError("That effect has no captured load mapping")
+        with self.lock:
+            linked = self.links[c.channel // 2]
+            channels = [c.channel // 2 * 2, c.channel // 2 * 2 + 1] if linked else [c.channel]
+            if linked and c.operation != "load":
+                target = c.source if c.operation == "move" else c.slot
+                if self.chains[channels[0]][target][0] != self.chains[channels[1]][target][0]:
+                    raise RuntimeError("Linked slots contain different effects; unlink to edit them independently")
+            after, reserved = {}, []
+            for ch in channels:
+                inst = None
+                if c.operation in ("load", "replace"):
+                    inst = self._allocate(c.effect_id, reserved)
+                    reserved.append(inst)
+                after[ch] = self.afx.change_chain(self.profile, self.chains[ch], c.operation,
+                                                  c.slot, source=c.source, instance=inst,
+                                                  effect_id=c.effect_id)
+            for ch in channels:
+                before = self.chains[ch]
+                self.chains[ch] = after[ch]
+                for t, i in set(before) - set(after[ch]):
+                    if t == MEMORY_CAT:
+                        self.params.pop(i, None)
+                for t, i in set(after[ch]) - set(before):
+                    if t == MEMORY_CAT:
+                        self.params[i] = dict(MC_DEFAULTS)
+        return self.state()
+
+    def change_parameters(self, p: ParameterChange):
+        values = self.afx.validate_parameters(self.profile, p.values)
+        with self.lock:
+            chain = self.chains[p.channel]
+            if (MEMORY_CAT, p.instance) not in chain:
+                raise RuntimeError(f"That Memory Cat instance is no longer on AFX {p.channel + 1}")
+            targets = [p.instance]
+            if self.links[p.channel // 2]:
+                slot = chain.index((MEMORY_CAT, p.instance))
+                t, i = self.chains[p.channel ^ 1][slot]
+                if t == MEMORY_CAT:
+                    targets.append(i)
+            for i in targets:
+                self.params[i] = dict(values)
+        return {"sent": True, "verified": True, "instance": p.instance, "values": values,
+                "mirrored": len(targets) > 1}
+
+    def set_link(self, l: LinkChange):
+        if not 0 <= l.pair < 16:
+            raise ValueError("AFX link requires a pair in 0..15 and a boolean state")
+        with self.lock:
+            self.links[l.pair] = l.enabled
+        return {"sent": True, "verified": True, "pair": l.pair, "enabled": l.enabled}
+
+
+def mount(app: FastAPI):
+    rack = MockRack()
+
+    def guarded(fn, *args):
+        try:
+            return fn(*args)
+        except (ValueError, RuntimeError) as e:
+            return _bad(str(e))
+
+    @app.get("/api/afx/memorycat-test")
+    def afx_state(channel: int = 0, refresh: bool = False):
+        return rack.state()
+
+    @app.post("/api/afx/memorycat-test/chain")
+    def afx_chain(c: ChainChange):
+        return guarded(rack.change_chain, c)
+
+    @app.post("/api/afx/memorycat-test/parameters")
+    def afx_parameters(p: ParameterChange):
+        return guarded(rack.change_parameters, p)
+
+    @app.post("/api/afx/link")
+    def afx_link(l: LinkChange):
+        return guarded(rack.set_link, l)
+
+    return rack

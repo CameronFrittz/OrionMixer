@@ -51,6 +51,41 @@ export type InputsInfo = {
   links: Partial<Record<Bank, boolean[]>>;
 };
 
+// ---- AFX effects rack (Antelope-Ctl's captured rack runtime, webui/afx_test.py)
+
+export type AfxSlot = { type: number; instance: number }; // {0,0} = empty
+export type AfxControl = {
+  id: string;
+  label: string;
+  kind: "continuous" | "enum";
+  range?: [number, number];
+  options?: Record<string, string>;
+};
+export type AfxEffect = {
+  id: string;
+  name: string;
+  category: string;
+  type_id: number | null;
+  loadable: boolean;
+  panel?: { description?: string | null; controls: AfxControl[] };
+};
+export type AfxState = {
+  available: boolean;
+  online?: boolean;
+  writes_enabled?: boolean;
+  channels?: Record<string, AfxSlot[] | null>;
+  parameters?: Record<string, Record<string, number>>;
+  links?: (boolean | null)[];
+  effects?: AfxEffect[];
+};
+export type AfxChainChange = {
+  channel: number;
+  operation: "load" | "replace" | "remove" | "move";
+  slot: number;
+  source?: number;
+  effect_id?: string;
+};
+
 export type Snapshot = {
   version: number;
   online: boolean;
@@ -110,6 +145,13 @@ export const api = {
   setDigitalGain: (bank: "adat" | "spdif", channel: number, gain: number) =>
     call("/api/orion/digital-gain", { bank, channel, gain }),
   setLink: (bank: Bank, pair: number, enabled: boolean) => call("/api/orion/link", { bank, pair, enabled }),
+  // every rack write is read back from the Orion before it returns
+  afx: (channel = 0, refresh = false) =>
+    call<AfxState>(`/api/afx/memorycat-test?channel=${channel}&refresh=${refresh}`),
+  afxChain: (c: AfxChainChange) => call<AfxState>("/api/afx/memorycat-test/chain", c),
+  afxParams: (channel: number, instance: number, values: Record<string, number>) =>
+    call("/api/afx/memorycat-test/parameters", { channel, instance, values }),
+  afxLink: (pair: number, enabled: boolean) => call("/api/afx/link", { pair, enabled }),
 };
 
 /** Live state over Server-Sent Events; EventSource reconnects by itself. */

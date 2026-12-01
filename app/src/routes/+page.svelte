@@ -6,12 +6,14 @@
   import {
     api, subscribe, coalescer, inTauri, SAMPLE_RATES,
     type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
-    type InputsInfo, type Preamp, type Bank,
+    type InputsInfo, type Preamp, type Bank, type AfxState, type AfxChainChange,
   } from "$lib/api";
+  import { SvelteSet } from "svelte/reactivity";
   import StripView from "$lib/components/Strip.svelte";
   import ReverbPanel from "$lib/components/ReverbPanel.svelte";
   import OutputsPanel from "$lib/components/OutputsPanel.svelte";
   import InputsView from "$lib/components/InputsView.svelte";
+  import EffectsView from "$lib/components/EffectsView.svelte";
 
   // Each mix has its own color; switching mixes retints the whole surface.
   const MIXES = [
@@ -21,7 +23,10 @@
     { name: "Mix 4", color: "#ef7491" },
   ];
 
-  let view = $state<"mixer" | "inputs">("mixer");
+  let view = $state<"mixer" | "inputs" | "effects">("mixer");
+  let rack = $state<AfxState | null>(null);
+  const rackBusy = new SvelteSet<number>();
+  let lastFxEdit = 0;
   let mix = $state(0);
   let inputs = $state<InputsInfo | null>(null);
   let mixer = $state<MixerInfo | null>(null);
@@ -135,6 +140,33 @@
     api.setLink(bank, pair, enabled).then(loadInputs, fail);
   }
 
+  async function loadRack() {
+    try {
+      const next = await api.afx();
+      if (rackBusy.size === 0 && Date.now() - lastFxEdit > 1500) rack = next;
+    } catch { /* offline */ }
+  }
+  // Chain edits are verified by reading the rack back, so they take a moment;
+  // the affected channels stay locked until the Orion confirms.
+  function editChain(c: AfxChainChange) {
+    const chs = rack?.links?.[c.channel >> 1] ? [c.channel & ~1, c.channel | 1] : [c.channel];
+    chs.forEach((ch) => rackBusy.add(ch));
+    api.afxChain(c)
+      .then((s) => (rack = { ...s, effects: s.effects ?? rack?.effects }))
+      .catch(fail)
+      .finally(() => {
+        chs.forEach((ch) => rackBusy.delete(ch));
+        loadRack();
+      });
+  }
+  function editFxParams(channel: number, instance: number, values: Record<string, number>) {
+    lastFxEdit = Date.now();
+    send(`afx:${instance}`, () => api.afxParams(channel, instance, values), fail);
+  }
+  function editFxLink(pair: number, enabled: boolean) {
+    api.afxLink(pair, enabled).then(loadRack, fail);
+  }
+
   function busLevel(bus: number, level: number) {
     const b = snap?.buses?.find((x) => x.bus === bus);
     if (b) b.level = level;
@@ -194,6 +226,7 @@
         loadReverb();
       }
       if (online && view === "inputs" && Date.now() - lastInputEdit > 1500) loadInputs();
+      if (online && view === "effects") loadRack();
     }, 3000);
     api.health().then((h) => (health = h)).catch(() => {});
     loadMixer();
@@ -212,6 +245,7 @@
     <nav class="views" aria-label="View">
       <button aria-current={view === "mixer" ? "page" : undefined} onclick={() => (view = "mixer")}>Mixer</button>
       <button aria-current={view === "inputs" ? "page" : undefined} onclick={() => (view = "inputs")}>Inputs</button>
+      <button aria-current={view === "effects" ? "page" : undefined} onclick={() => ((view = "effects"), loadRack())}>Effects</button>
     </nav>
     <nav class="mixes" aria-label="Mixes" hidden={view !== "mixer"}>
       {#each MIXES as m, i (m.name)}
@@ -249,7 +283,11 @@
     </div>
   {/if}
 
-  {#if view === "inputs"}
+  {#if view === "effects"}
+    <div class="inputs-body" class:dim={!online}>
+      <EffectsView {rack} busy={rackBusy} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
+    </div>
+  {:else if view === "inputs"}
     <div class="inputs-body" class:dim={!online}>
       <InputsView
         info={inputs}

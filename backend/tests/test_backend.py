@@ -17,6 +17,8 @@ APP_ENDPOINTS = {
     ("POST", "/api/bus"), ("POST", "/api/bus-toggle"),
     ("GET", "/api/orion/inputs"), ("POST", "/api/orion/preamp"),
     ("POST", "/api/orion/digital-gain"), ("POST", "/api/orion/link"),
+    ("GET", "/api/afx/memorycat-test"), ("POST", "/api/afx/memorycat-test/chain"),
+    ("POST", "/api/afx/memorycat-test/parameters"), ("POST", "/api/afx/link"),
 }
 
 
