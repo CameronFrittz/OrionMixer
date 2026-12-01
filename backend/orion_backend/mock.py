@@ -25,7 +25,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from . import ALLOWED_ORIGINS, __version__, inputs, mock_afx, vendor_root
+from . import ALLOWED_ORIGINS, __version__, inputs, mock_afx, mock_routing, vendor_root
 
 N_MIXES = 4
 N_STRIPS = 32
@@ -310,6 +310,7 @@ def bus_toggle(t: BusToggle):
 
 
 mock_afx.mount(app)
+mock_routing.mount(app)
 inputs.mount(app, (_rules := inputs.load_rules(
     vendor_root() / "profiles" / "orion_studio_sc.json")), MockInputs(DEV, _rules))
 

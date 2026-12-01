@@ -76,6 +76,74 @@ class _RealInputs:
                 s._submit(lambda t: time.sleep(self.LINK_SETTLE_S))
 
 
+class _RealRouting:
+    """routing.RoutingDriver: fresh read -> write whole group -> read back.
+
+    Antelope-Ctl's /api/route writes from its cache and only re-reads on the
+    45 s sweep; here every write is checked against the device before the
+    request returns, like its CLI `route` command.
+    """
+
+    CAT = 0x03
+
+    def __init__(self, server):
+        self.s = server
+
+    def records(self):
+        with self.s.DEV._lock:
+            return {int(d): [tuple(p) for p in pairs] for d, pairs in self.s.DEV.routing.items()}
+
+    def _read(self, transport, dest):
+        from antelope import protocol as proto
+
+        profile = self.s.PROFILE
+        data = transport.query(
+            proto.build_readback_query(profile, self.CAT, dest),
+            lambda x: proto.is_readback_response(profile, x, self.CAT, dest), timeout=1.5)
+        if data is None:
+            raise RuntimeError(f"No routing readback from the Orion for group {dest}; nothing was changed")
+        _dest, pairs = proto.parse_routing_record(profile, proto.readback_body(profile, data))
+        return [tuple(p) for p in pairs]
+
+    def write(self, router, plan):
+        import time
+        from concurrent.futures import Future
+        from antelope import protocol as proto
+
+        dev, profile = self.s.DEV, self.s.PROFILE
+        done = Future()
+
+        def job(transport):
+            if not done.set_running_or_notify_cancel():
+                return
+            try:
+                fresh = {dest: self._read(transport, dest) for dest in plan}
+                new = router.apply(fresh, plan)
+                for dest, pairs in new.items():
+                    transport.write(proto.build_route_command(profile, dest, pairs))
+                    time.sleep(0.025)
+                time.sleep(0.1)
+                for dest, pairs in new.items():
+                    got = self._read(transport, dest)
+                    dev._cache_routing(dest, got)
+                    if got != pairs:
+                        raise RuntimeError("The Orion's routing didn't read back as written; "
+                                           "check the routing before continuing")
+            except Exception as e:  # noqa: BLE001 -- reported to the caller
+                done.set_exception(e)
+                if isinstance(e, OSError):
+                    raise
+            else:
+                done.set_result(True)
+
+        if dev.submit(job, on_discard=done.cancel) is False:
+            raise RuntimeError("The Orion is offline")
+        try:
+            done.result(timeout=10)
+        except TimeoutError:
+            raise RuntimeError("Routing change timed out; refresh before trying again") from None
+
+
 def build_app():
     ensure_vendor_on_path()
     from .winhid import patch_transport
@@ -94,6 +162,8 @@ def build_app():
 
     from . import inputs
     inputs.mount(app, inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server))
+    from . import routing
+    routing.mount(app, routing.Router(server.PROFILE), _RealRouting(server))
 
     @app.get("/api/orion/health")
     def health():

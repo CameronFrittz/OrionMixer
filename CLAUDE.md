@@ -8,6 +8,12 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   backend as a child process and keeps its stdin open as a lifeline.
 - `backend/orion_backend/` — Python. `real.py` wraps Antelope-Ctl's `webui/server.py`
   (all HID I/O, write queue, readback safety); `mock.py` is a simulated Orion with the same API.
+  Our own safety layers sit on top and are shared by real + mock: `inputs.py` (preamp/ADAT/
+  S/PDIF rules, link mirroring), `routing.py` (UA-style routing: one input per strip across all
+  4 mixes, inserts on strip N = AFX channel N, output pair sources; real writes read fresh ->
+  write -> read back). `winhid.py` fixes Antelope-Ctl's 64-bit Windows HID calls.
+  `mock_afx.py` / `mock_routing.py` simulate the AFX rack and routing records.
+- Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence.
 - `vendor/Antelope-Ctl/` — upstream protocol repo, pinned git submodule. Don't edit it here;
   its `PROTOCOL.md` and `profiles/orion_studio_sc.json` are the reference for every encoding.
 - `scripts/Test-OrionConnection.ps1` — read-only hardware check for Windows.

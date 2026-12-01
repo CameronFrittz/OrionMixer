@@ -7,7 +7,9 @@
     api, subscribe, coalescer, inTauri, SAMPLE_RATES,
     type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
     type InputsInfo, type Preamp, type Bank, type AfxState, type AfxChainChange,
+    type RoutingView, type AfxEffect,
   } from "$lib/api";
+  import EffectPicker from "$lib/components/EffectPicker.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import StripView from "$lib/components/Strip.svelte";
   import ReverbPanel from "$lib/components/ReverbPanel.svelte";
@@ -27,6 +29,10 @@
   let rack = $state<AfxState | null>(null);
   const rackBusy = new SvelteSet<number>();
   let lastFxEdit = 0;
+  let routing = $state<RoutingView | null>(null);
+  const routeBusy = new SvelteSet<number>(); // strips with a routing write in flight
+  let insertFor = $state<number | null>(null); // strip whose "+ insert" picker is open
+  let fxFocus = $state<{ ch: number; slot: number } | null>(null);
   let mix = $state(0);
   let inputs = $state<InputsInfo | null>(null);
   let mixer = $state<MixerInfo | null>(null);
@@ -140,6 +146,58 @@
     api.setLink(bank, pair, enabled).then(loadInputs, fail);
   }
 
+  async function loadRouting() {
+    try {
+      if (routeBusy.size === 0) routing = await api.routing();
+    } catch { /* offline */ }
+  }
+  async function routeStrip(strip: number, write: () => Promise<RoutingView>) {
+    routeBusy.add(strip);
+    try {
+      routing = await write();
+    } catch (e) {
+      fail(e);
+    } finally {
+      routeBusy.delete(strip);
+    }
+  }
+  function setStripInput(strip: number, source: string) {
+    routeStrip(strip, () => api.setStripInput(strip, source));
+  }
+  function setOutput(output: string, pair: number, source: string) {
+    api.setOutputSource(output, pair, source).then((v) => (routing = v), fail);
+  }
+  const insertNames = (strip: number) => {
+    const chain = rack?.channels?.[String(strip - 1)];
+    if (!chain) return [];
+    const names = new Map((rack?.effects ?? []).map((e) => [e.type_id, e.name]));
+    return chain.filter((s) => s.type).map((s) => names.get(s.type) ?? `Effect #${s.type}`);
+  };
+  // UA-style insert: wire strip N through AFX channel N first, then load the effect.
+  async function addInsert(strip: number, e: AfxEffect) {
+    insertFor = null;
+    const chain = rack?.channels?.[String(strip - 1)];
+    const slot = chain?.findIndex((s) => s.type === 0) ?? -1;
+    if (slot < 0) return fail(new Error(`All 8 insert slots on strip ${strip} are in use`));
+    const s = routing?.strips[strip - 1];
+    if (s && !s.fx) {
+      routeBusy.add(strip);
+      try {
+        routing = await api.setStripFx(strip, true);
+      } catch (err) {
+        return fail(err);
+      } finally {
+        routeBusy.delete(strip);
+      }
+    }
+    editChain({ channel: strip - 1, operation: "load", slot, effect_id: e.id });
+  }
+  function openInsert(strip: number, index: number) {
+    fxFocus = { ch: strip - 1, slot: index };
+    view = "effects";
+    loadRack();
+  }
+
   async function loadRack() {
     try {
       const next = await api.afx();
@@ -157,6 +215,12 @@
       .finally(() => {
         chs.forEach((ch) => rackBusy.delete(ch));
         loadRack();
+        if (c.operation === "remove") {
+          for (const ch of chs) {
+            const empty = !rack?.channels?.[String(ch)]?.some((s) => s.type);
+            if (empty && routing?.strips[ch]?.fx) routeStrip(ch + 1, () => api.setStripFx(ch + 1, false));
+          }
+        }
       });
   }
   function editFxParams(channel: number, instance: number, values: Record<string, number>) {
@@ -210,6 +274,7 @@
           lastRb = s.rb_ver;
           loadMixer();
           loadReverb();
+          loadRouting();
         }
       },
       () => (streamDown = true),
@@ -226,12 +291,17 @@
         loadReverb();
       }
       if (online && view === "inputs" && Date.now() - lastInputEdit > 1500) loadInputs();
-      if (online && view === "effects") loadRack();
+      if (online) {
+        loadRack();
+        loadRouting();
+      }
     }, 3000);
     api.health().then((h) => (health = h)).catch(() => {});
     loadMixer();
     loadReverb();
     loadInputs();
+    loadRouting();
+    loadRack();
     return () => {
       stop();
       clearInterval(poll);
@@ -285,7 +355,7 @@
 
   {#if view === "effects"}
     <div class="inputs-body" class:dim={!online}>
-      <EffectsView {rack} busy={rackBusy} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
+      <EffectsView {rack} busy={rackBusy} focus={fxFocus} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
     </div>
   {:else if view === "inputs"}
     <div class="inputs-body" class:dim={!online}>
@@ -306,9 +376,17 @@
       {#if mixer?.available && strips.length}
         <div class="strips">
           {#each strips.slice(1) as s (s.ch)}
+            {@const r = routing?.strips[s.ch - 1] ?? null}
             <StripView
               strip={s}
-              name="Ch {s.ch}"
+              name={r?.name ?? `Ch ${s.ch}`}
+              route={r}
+              sources={routing?.strip_sources ?? []}
+              inserts={rack?.available ? (r?.fx ? insertNames(s.ch) : []) : null}
+              busy={routeBusy.has(s.ch) || rackBusy.has(s.ch - 1)}
+              onsource={(k) => setStripInput(s.ch, k)}
+              onaddinsert={() => (insertFor = s.ch)}
+              onopeninsert={(i) => openInsert(s.ch, i)}
               meter={meters?.get(s.ch) ?? 0}
               showSend={!!mixer.has_send && mixer.send_mixes.includes(mix)}
               faderMax={mixer.ranges.fader[1]}
@@ -339,9 +417,25 @@
     <aside class="side">
       <ReverbPanel info={reverb} {mix} onparam={editReverb} onenable={enableReverb} />
       <hr />
-      <OutputsPanel buses={snap?.buses ?? []} onlevel={busLevel} onflag={busFlag} />
+      <OutputsPanel
+        buses={snap?.buses ?? []}
+        onlevel={busLevel}
+        onflag={busFlag}
+        routes={routing?.outputs ?? []}
+        sources={routing?.output_sources ?? []}
+        onsource={setOutput}
+      />
     </aside>
   </div>
+  {/if}
+
+  {#if insertFor !== null}
+    <EffectPicker
+      effects={rack?.effects ?? []}
+      title="Add insert to {routing?.strips[insertFor - 1]?.name ?? `strip ${insertFor}`}"
+      onpick={(e) => addInsert(insertFor!, e)}
+      onclose={() => (insertFor = null)}
+    />
   {/if}
 
   {#if notice}

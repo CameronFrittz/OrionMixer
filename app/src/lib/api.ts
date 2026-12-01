@@ -86,6 +86,30 @@ export type AfxChainChange = {
   effect_id?: string;
 };
 
+// ---- UA-style routing (backend routing.py over the Orion's routing matrix)
+
+export type SourceOption = { key: string; label: string; group: string };
+export type StripRoute = {
+  strip: number; // 1..32
+  input: string; // source key, e.g. "preamp:3", "compplay:5", "mute"
+  per_mix: string[];
+  varies: boolean; // the four mixes listen to different sources
+  fx: boolean; // runs through AFX channel N (inserts)
+  name: string; // short label, e.g. "Pre 3"
+};
+export type OutputRoute = {
+  name: string;
+  dest: number;
+  pairs: { pair: number; label: string; source: string | null }[];
+};
+export type RoutingView = {
+  available: boolean;
+  strips: StripRoute[];
+  outputs: OutputRoute[];
+  strip_sources: SourceOption[];
+  output_sources: SourceOption[];
+};
+
 export type Snapshot = {
   version: number;
   online: boolean;
@@ -152,6 +176,14 @@ export const api = {
   afxParams: (channel: number, instance: number, values: Record<string, number>) =>
     call("/api/afx/memorycat-test/parameters", { channel, instance, values }),
   afxLink: (pair: number, enabled: boolean) => call("/api/afx/link", { pair, enabled }),
+  // routing writes are read back from the Orion before these return the new view
+  routing: () => call<RoutingView>("/api/orion/routing"),
+  setStripInput: (strip: number, source: string) =>
+    call<RoutingView>("/api/orion/routing/strip-input", { strip, source }),
+  setStripFx: (strip: number, enabled: boolean) =>
+    call<RoutingView>("/api/orion/routing/strip-fx", { strip, enabled }),
+  setOutputSource: (output: string, pair: number, source: string) =>
+    call<RoutingView>("/api/orion/routing/output", { output, pair, source }),
 };
 
 /** Live state over Server-Sent Events; EventSource reconnects by itself. */
