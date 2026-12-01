@@ -7,8 +7,9 @@
     api, subscribe, coalescer, inTauri, SAMPLE_RATES,
     type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
     type InputsInfo, type Preamp, type Bank, type AfxState, type AfxChainChange,
-    type RoutingView, type AfxEffect,
+    type RoutingView, type AfxEffect, type SharedReverb,
   } from "$lib/api";
+  import ComputerView from "$lib/components/ComputerView.svelte";
   import EffectPicker from "$lib/components/EffectPicker.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import StripView from "$lib/components/Strip.svelte";
@@ -25,7 +26,11 @@
     { name: "Mix 4", color: "#ef7491" },
   ];
 
-  let view = $state<"mixer" | "inputs" | "effects">("mixer");
+  let view = $state<"mixer" | "inputs" | "effects" | "computer">("mixer");
+  let shared = $state<SharedReverb | null>(null);
+  let confirmShared = $state(false);
+  let sharing = $state(false);
+  let copyTo = $state("");
   let rack = $state<AfxState | null>(null);
   const rackBusy = new SvelteSet<number>();
   let lastFxEdit = 0;
@@ -44,6 +49,7 @@
   let releasing = $state(false);
 
   const send = coalescer();
+  const sendFn = send;
   let lastEdit = 0;
   let lastRb = -1;
   let lastLinkRb = -1;
@@ -95,17 +101,19 @@
   }
 
   function editReverb(param: string, value: number) {
-    const rec = reverb?.current?.[mix];
+    const rmix = shared?.enabled ? 0 : mix;
+    const rec = reverb?.current?.[rmix];
     if (!rec) return;
     lastEdit = Date.now();
     rec.params[param] = value;
-    send(`rev:${param}`, () => api.setReverb({ mix, param, value }), fail);
+    send(`rev:${param}`, () => api.setReverb({ mix: rmix, param, value }), fail);
   }
   function enableReverb(on: boolean) {
-    const rec = reverb?.current?.[mix];
+    const rmix = shared?.enabled ? 0 : mix;
+    const rec = reverb?.current?.[rmix];
     if (!rec) return;
     rec.enabled = on;
-    api.setReverb({ mix, enabled: on }).catch(fail);
+    api.setReverb({ mix: rmix, enabled: on }).catch(fail);
   }
 
   async function loadInputs() {
@@ -149,7 +157,48 @@
   async function loadRouting() {
     try {
       if (routeBusy.size === 0) routing = await api.routing();
+      shared = await api.sharedReverb();
     } catch { /* offline */ }
+  }
+  const route = (write: () => Promise<RoutingView>) => write().then((v) => (routing = v), fail);
+
+  // ---- console features
+  function soloStrip(ch: number, on: boolean) {
+    lastEdit = Date.now();
+    api.solo(mix, ch, on).then(loadMixer, fail);
+  }
+  function clearMix(what: "solo" | "mute") {
+    api.mixClear(mix, what).then(loadMixer, fail);
+  }
+  function copyMix(target: number) {
+    copyTo = "";
+    api.mixCopy(mix, target).then(() => {
+      loadMixer();
+      notice = `${mixName(mix)} copied to ${mixName(target)}`;
+      setTimeout(() => (notice = null), 3000);
+    }, fail);
+  }
+  async function setShared(enabled: boolean) {
+    confirmShared = false;
+    sharing = true;
+    try {
+      shared = await api.setSharedReverb(enabled);
+      if (enabled && mix === 0) selectMix(1); // Mix 2 is now what Mix 1 was
+      await Promise.all([loadMixer(), loadRouting()]);
+    } catch (e) {
+      fail(e);
+    } finally {
+      sharing = false;
+    }
+  }
+  const mixName = (i: number) => (shared?.enabled && i === 0 ? "Reverb bus" : MIXES[i].name);
+  // the reverb send lives on Mix 1's strips; with shared reverb it shows on every mix
+  const sendOf = (ch: number) => mixer?.current["0"]?.[ch]?.send ?? 96;
+  function editSend(ch: number, send: number) {
+    if (!mixer) return;
+    lastEdit = Date.now();
+    mixer.current["0"][ch].send = send;
+    sendFn(`0:${ch}:send`, () => api.setStrip({ mix: 0, channel: ch, send }), fail);
   }
   async function routeStrip(strip: number, write: () => Promise<RoutingView>) {
     routeBusy.add(strip);
@@ -316,6 +365,7 @@
       <button aria-current={view === "mixer" ? "page" : undefined} onclick={() => (view = "mixer")}>Mixer</button>
       <button aria-current={view === "inputs" ? "page" : undefined} onclick={() => (view = "inputs")}>Inputs</button>
       <button aria-current={view === "effects" ? "page" : undefined} onclick={() => ((view = "effects"), loadRack())}>Effects</button>
+      <button aria-current={view === "computer" ? "page" : undefined} onclick={() => ((view = "computer"), loadRouting())}>Computer</button>
     </nav>
     <nav class="mixes" aria-label="Mixes" hidden={view !== "mixer"}>
       {#each MIXES as m, i (m.name)}
@@ -323,9 +373,21 @@
           class="mixtab"
           style:--tab={m.color}
           aria-current={mix === i ? "page" : undefined}
-          onclick={() => selectMix(i)}>{m.name}</button>
+          onclick={() => selectMix(i)}>{mixName(i)}</button>
       {/each}
     </nav>
+    <div class="mixtools" hidden={view !== "mixer"}>
+      <button disabled={!anySolo} onclick={() => clearMix("solo")}>Clear solo</button>
+      <button disabled={anySolo || !strips.some((s) => s.ch > 0 && s.mute)} onclick={() => clearMix("mute")}>Unmute all</button>
+      <select aria-label="Copy this mix to another mix" bind:value={copyTo}
+        disabled={shared?.enabled && mix === 0}
+        onchange={() => copyTo !== "" && copyMix(Number(copyTo))}>
+        <option value="">Copy mix to…</option>
+        {#each MIXES as m, i (m.name)}
+          {#if i !== mix && !(shared?.enabled && i === 0)}<option value={i}>{mixName(i)}</option>{/if}
+        {/each}
+      </select>
+    </div>
     <div class="status">
       {#if rate}<span class="rate">{rate}</span>{/if}
       <span class="pill" class:ok={online}>
@@ -353,7 +415,12 @@
     </div>
   {/if}
 
-  {#if view === "effects"}
+  {#if view === "computer"}
+    <div class="inputs-body" class:dim={!online}>
+      <ComputerView {routing} onrecord={(c, s) => route(() => api.setRecord(c, s))}
+        onfollow={() => route(() => api.recordFollow())} />
+    </div>
+  {:else if view === "effects"}
     <div class="inputs-body" class:dim={!online}>
       <EffectsView {rack} busy={rackBusy} focus={fxFocus} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
     </div>
@@ -388,7 +455,11 @@
               onaddinsert={() => (insertFor = s.ch)}
               onopeninsert={(i) => openInsert(s.ch, i)}
               meter={meters?.get(s.ch) ?? 0}
-              showSend={!!mixer.has_send && mixer.send_mixes.includes(mix)}
+              showSend={!!mixer.has_send && (mixer.send_mixes.includes(mix) || !!shared?.enabled)}
+              send={sendOf(s.ch)}
+              onsend={(v) => editSend(s.ch, v)}
+              onsolo={(on) => soloStrip(s.ch, on)}
+              onrec={(mode) => routeStrip(s.ch, () => api.setStripRec(s.ch, mode))}
               faderMax={mixer.ranges.fader[1]}
               panRange={mixer.ranges.pan}
               {anySolo}
@@ -399,7 +470,7 @@
         <div class="master-dock">
           <StripView
             strip={strips[0]}
-            name="{MIXES[mix].name} out"
+            name="{mixName(mix)} out"
             master
             meter={null}
             showSend={false}
@@ -415,7 +486,9 @@
     </div>
 
     <aside class="side">
-      <ReverbPanel info={reverb} {mix} onparam={editReverb} onenable={enableReverb} />
+      <ReverbPanel info={reverb} mix={shared?.enabled ? 0 : mix} viewMix={mix} {shared}
+        onshared={(on) => (on ? (confirmShared = true) : setShared(false))}
+        onparam={editReverb} onenable={enableReverb} />
       <hr />
       <OutputsPanel
         buses={snap?.buses ?? []}
@@ -436,6 +509,31 @@
       onpick={(e) => addInsert(insertFor!, e)}
       onclose={() => (insertFor = null)}
     />
+  {/if}
+
+  {#if confirmShared || sharing}
+    <div class="scrim">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="sr-h">
+        <h2 id="sr-h">Use reverb in all mixes</h2>
+        <p>The Orion's reverb only runs on Mix 1. This turns Mix 1 into a reverb bus so every mix can have it:</p>
+        <ul>
+          <li><b>Mix 2 becomes your main mix.</b> Mix 1's faders, pans and mutes are copied to it, replacing Mix 2's, and outputs playing Mix 1 switch to Mix 2.</li>
+          <li><b>Mix 1 carries only reverb.</b> Its faders go all the way down; each strip's reverb send still feeds it.</li>
+          <li><b>Strips 31 and 32 become Reverb L/R</b> in Mixes 2–4. Their faders set how much reverb each mix gets.</li>
+        </ul>
+        <p class="warn">
+          Not yet tested on a real Orion. It only works if the Orion's reverb send is taken before the fader. If you
+          hear no reverb afterwards, it isn't, and you should turn this off.
+        </p>
+        <p>Everything it changes is saved first and put back exactly when you turn shared reverb off.</p>
+        <div class="actions">
+          <button onclick={() => (confirmShared = false)} disabled={sharing}>Cancel</button>
+          <button class="primary" onclick={() => setShared(true)} disabled={sharing}>
+            {sharing ? "Setting up…" : "Turn on shared reverb"}
+          </button>
+        </div>
+      </div>
+    </div>
   {/if}
 
   {#if notice}
@@ -510,8 +608,90 @@
     color: var(--ink-1);
     box-shadow: inset 0 1px 0 #ffffff14;
   }
-  .mixes[hidden] {
+  .mixes[hidden],
+  .mixtools[hidden] {
     display: none;
+  }
+  .mixtools {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .mixtools button,
+  .mixtools select {
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 4px;
+    background: #191e24;
+    color: var(--ink-2);
+    font: 600 14px/1 var(--legend);
+    cursor: pointer;
+  }
+  .mixtools button:disabled,
+  .mixtools select:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: #000a;
+  }
+  .dialog {
+    width: min(540px, 92vw);
+    padding: 22px 24px;
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 20px 60px #000c;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+  .dialog h2 {
+    margin: 0 0 10px;
+    font: 700 21px/1.1 var(--legend);
+    color: var(--ink-1);
+  }
+  .dialog ul {
+    padding-left: 18px;
+  }
+  .dialog li {
+    margin-bottom: 6px;
+  }
+  .dialog b {
+    color: var(--ink-1);
+  }
+  .dialog .warn {
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #2a2116;
+    color: #f1dcb8;
+  }
+  .dialog .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .dialog button {
+    height: 32px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--panel-hi);
+    color: var(--ink-1);
+    font: 600 15px/1 var(--legend);
+    cursor: pointer;
+  }
+  .dialog button.primary {
+    background: #b48df0;
+    color: #1a1230;
+  }
+  .dialog button:disabled {
+    opacity: 0.5;
   }
   .inputs-body {
     flex: 1;

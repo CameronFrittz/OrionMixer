@@ -20,6 +20,10 @@
     onsource,
     onaddinsert,
     onopeninsert,
+    onrec,
+    onsolo,
+    send = null,
+    onsend,
   }: {
     strip: Strip;
     name: string;
@@ -38,7 +42,15 @@
     onsource?: (key: string) => void;
     onaddinsert?: () => void;
     onopeninsert?: (index: number) => void;
+    onrec?: (mode: "dry" | "wet" | "off") => void;
+    onsolo?: (on: boolean) => void;
+    /** reverb send (0..96 inverted) when this strip has one in the current setup */
+    send?: number | null;
+    onsend?: (send: number) => void;
   } = $props();
+
+  const isReturn = $derived(route?.role === "reverb_return");
+  const recOn = $derived(route?.rec === "dry" || route?.rec === "wet");
 
   const groups = $derived(
     [...new Set(sources.map((o) => o.group))].map((g) => [g, sources.filter((o) => o.group === g)] as const),
@@ -49,10 +61,12 @@
   const quiet = $derived(strip.mute || (anySolo && !strip.solo && !master));
 </script>
 
-<div class="strip" class:master class:quiet>
+<div class="strip" class:master class:quiet class:ret={isReturn}>
   <div class="name" title={name}>{name}</div>
 
-  {#if route && onsource}
+  {#if isReturn}
+    <div class="retnote" title="Mix 1 is the reverb bus. This fader is how much reverb this mix gets.">Return</div>
+  {:else if route && onsource}
     <select
       class="src"
       class:varies={route.varies}
@@ -71,7 +85,7 @@
     </select>
   {/if}
 
-  {#if inserts && onaddinsert}
+  {#if inserts && onaddinsert && !isReturn}
     <div class="inserts" aria-label="{name} inserts">
       {#each inserts.slice(0, 3) as fx, i (i)}
         <button class="ins" title="{fx} (open in Effects)" onclick={() => onopeninsert?.(i)}>{fx}</button>
@@ -82,6 +96,28 @@
       {#if inserts.length < 8}
         <button class="ins add" disabled={busy} title="Add an insert effect" onclick={onaddinsert}>+</button>
       {/if}
+    </div>
+  {/if}
+
+  {#if route && route.rec !== null && onrec && !isReturn}
+    <div class="rec">
+      <button
+        class="recbtn"
+        class:other={route.rec === "other"}
+        aria-pressed={recOn}
+        disabled={busy}
+        title={route.rec === "other"
+          ? `DAW input ${route.strip} records something else (see Computer). Click to record this strip instead.`
+          : route.rec === "follow"
+            ? `DAW input ${route.strip} follows this strip, but computer playback and empty strips aren't sent back to the computer.`
+            : recOn ? `DAW input ${route.strip} records this strip. Click to stop sending it.` : `Send this strip to DAW input ${route.strip}`}
+        onclick={() => onrec(recOn ? "off" : "dry")}>{route.rec === "other" ? "ALT" : "REC"} {route.strip}</button>
+      <button
+        class="fxbtn"
+        aria-pressed={route.rec === "wet"}
+        disabled={busy || !route.fx || !inserts?.length}
+        title={route.rec === "wet" ? "Recording with inserts. Click to record the dry input and only monitor the inserts." : "Print inserts: record this strip with its effects"}
+        onclick={() => onrec(route.rec === "wet" ? "dry" : "wet")}>FX</button>
     </div>
   {/if}
 
@@ -112,20 +148,24 @@
   <div class="buttons">
     <button class="mute" aria-pressed={strip.mute} onclick={() => onedit({ mute: !strip.mute })}>M</button>
     {#if !master}
-      <button class="solo" aria-pressed={strip.solo} onclick={() => onedit({ solo: !strip.solo })}>S</button>
+      <button class="solo" aria-pressed={strip.solo}
+        onclick={() => (onsolo ? onsolo(!strip.solo) : onedit({ solo: !strip.solo }))}>S</button>
     {/if}
   </div>
 
-  {#if showSend}
+  {#if showSend && !isReturn}
+    {@const sv = send ?? strip.send}
     <Bar
       label="{name} reverb send"
       min={0}
       max={96}
-      value={96 - strip.send}
+      value={96 - sv}
       reset={0}
-      display={inv96.label(strip.send)}
-      onchange={(v) => onedit({ send: 96 - v })}
+      display={inv96.label(sv)}
+      onchange={(v) => (onsend ? onsend(96 - v) : onedit({ send: 96 - v }))}
     />
+  {:else if isReturn}
+    <div class="sendgap"></div>
   {/if}
 </div>
 
@@ -209,6 +249,50 @@
   }
   .ins.add:hover:not(:disabled) {
     color: var(--ink-2);
+  }
+  .strip.ret {
+    background: linear-gradient(to bottom, #2b2440, var(--panel));
+  }
+  .strip.ret .name {
+    border-bottom-color: #b48df0;
+  }
+  .retnote {
+    height: 22px;
+    font: 600 12.5px/22px var(--legend);
+    text-align: center;
+    color: #cdb8f5;
+  }
+  .sendgap {
+    height: 18px;
+  }
+  .rec {
+    display: flex;
+    gap: 2px;
+  }
+  .rec button {
+    height: 18px;
+    padding: 0;
+    font: 700 10.5px/1 var(--legend);
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 1px #ffffff0d;
+  }
+  .rec .recbtn {
+    flex: 2.2;
+  }
+  .rec .recbtn[aria-pressed="true"] {
+    background: #b93a32;
+    color: #fff;
+  }
+  .rec .recbtn.other {
+    color: var(--hot);
+  }
+  .rec .fxbtn[aria-pressed="true"] {
+    background: #b48df0;
+    color: #1a1230;
+  }
+  .rec button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .spacer {
     height: 18px;

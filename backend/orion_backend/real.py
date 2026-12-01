@@ -144,6 +144,29 @@ class _RealRouting:
             raise RuntimeError("Routing change timed out; refresh before trying again") from None
 
 
+class _RealMixer:
+    """console.MixerDriver: Antelope-Ctl's own /api/mix and /api/mix-solo
+    handlers, called in-process so their validation and write queue apply."""
+
+    def __init__(self, server):
+        self.s = server
+
+    def current(self):
+        return {int(m): slots for m, slots in self.s.DEV.mixer_json().items()}
+
+    @staticmethod
+    def _check(resp):
+        if not isinstance(resp, dict):   # the handlers return a JSONResponse on refusal
+            import json
+            raise RuntimeError(json.loads(resp.body).get("error", "the Orion refused the change"))
+
+    def write(self, m, ch, **fields):
+        self._check(self.s.api_mix(self.s.MixStrip(mix=m, channel=ch, **fields)))
+
+    def solo(self, m, ch, on):
+        self._check(self.s.api_mix_solo(self.s.MixSolo(mix=m, channel=ch, on=on)))
+
+
 def build_app():
     ensure_vendor_on_path()
     from .winhid import patch_transport
@@ -163,7 +186,10 @@ def build_app():
     from . import inputs
     inputs.mount(app, inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server))
     from . import routing
-    routing.mount(app, routing.Router(server.PROFILE), _RealRouting(server))
+    router, routes = routing.Router(server.PROFILE), _RealRouting(server)
+    routing.mount(app, router, routes)
+    from . import console
+    console.mount(app, console.Console(_RealMixer(server), router, routes))
 
     @app.get("/api/orion/health")
     def health():

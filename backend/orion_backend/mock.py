@@ -25,7 +25,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from . import ALLOWED_ORIGINS, __version__, inputs, mock_afx, mock_routing, vendor_root
+from . import ALLOWED_ORIGINS, __version__, console, inputs, mock_afx, mock_routing, vendor_root
 
 N_MIXES = 4
 N_STRIPS = 32
@@ -50,6 +50,7 @@ class MockDevice:
                 for i in range(N_STRIPS + 1)]
             for m in range(N_MIXES)
         }
+        self.solo_state = {}
         self.reverb = [{"params": {p: 50 for p in REVERB_PARAMS},
                         "enabled": m == 0, "wet": None} for m in range(N_MIXES)]
         self.buses = [{"bus": b, "name": n, "label": l, "level": 20,
@@ -169,6 +170,12 @@ class MixStrip(BaseModel):
     solo: bool | None = None
 
 
+class MixSolo(BaseModel):
+    mix: int
+    channel: int
+    on: bool
+
+
 class MixerSelect(BaseModel):
     mix: int
 
@@ -252,6 +259,35 @@ def mix(s: MixStrip):
     return {"ok": True}
 
 
+@app.post("/api/mix-solo")
+def mix_solo(s: MixSolo):
+    """Host-side solo like the real server: soloed strips play, the rest are
+    muted, and the pre-solo mutes come back when the last solo is released."""
+    if not 0 <= s.mix < N_MIXES or not 1 <= s.channel <= N_STRIPS:
+        _bad("no such strip")
+    with DEV.lock:
+        slots = DEV.mixer[s.mix]
+        group = DEV.solo_state.get(s.mix)
+        if s.on:
+            if group is None:
+                group = DEV.solo_state[s.mix] = {
+                    "restore": [(x["mute"], x["solo"]) for x in slots], "active": set()}
+            group["active"].add(s.channel)
+        elif group is not None:
+            group["active"].discard(s.channel)
+        active = group["active"] if group else set()
+        for i, x in enumerate(slots[1:], start=1):
+            if active:
+                x["mute"], x["solo"] = i not in active, i in active
+            elif group is not None:
+                x["mute"], x["solo"] = group["restore"][i]
+            else:
+                x["mute"], x["solo"] = False, False
+        if not active:
+            DEV.solo_state.pop(s.mix, None)
+    return {"ok": True}
+
+
 @app.post("/api/mixer-select")
 def mixer_select(s: MixerSelect):
     if not 0 <= s.mix < N_MIXES:
@@ -309,8 +345,23 @@ def bus_toggle(t: BusToggle):
     _bad(f"unknown bus {t.bus}")
 
 
+class MockMixer:
+    """console.MixerDriver over the simulated mixer."""
+
+    def current(self):
+        with DEV.lock:
+            return {m: [dict(s) for s in slots] for m, slots in DEV.mixer.items()}
+
+    def write(self, m, ch, **fields):
+        mix(MixStrip(mix=m, channel=ch, **fields))
+
+    def solo(self, m, ch, on):
+        mix_solo(MixSolo(mix=m, channel=ch, on=on))
+
+
 mock_afx.mount(app)
-mock_routing.mount(app)
+_router, _routes = mock_routing.mount(app)
+console.mount(app, console.Console(MockMixer(), _router, _routes))
 inputs.mount(app, (_rules := inputs.load_rules(
     vendor_root() / "profiles" / "orion_studio_sc.json")), MockInputs(DEV, _rules))
 

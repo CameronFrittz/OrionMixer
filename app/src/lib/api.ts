@@ -96,6 +96,18 @@ export type StripRoute = {
   varies: boolean; // the four mixes listen to different sources
   fx: boolean; // runs through AFX channel N (inserts)
   name: string; // short label, e.g. "Pre 3"
+  /** what DAW input N records: the strip's input (dry), its inserts (wet), following with
+   *  nothing to send, off, or something else picked in the Computer view */
+  rec: "dry" | "wet" | "follow" | "off" | "other" | null;
+  role?: "reverb_return";
+};
+export type RecordRoute = { channel: number; source: string; label: string; strip: string; fx: boolean };
+export type SharedReverb = {
+  available: boolean;
+  enabled: boolean;
+  return_strips?: number[];
+  can_enable?: boolean;
+  reason?: string | null;
 };
 export type OutputRoute = {
   name: string;
@@ -108,6 +120,8 @@ export type RoutingView = {
   outputs: OutputRoute[];
   strip_sources: SourceOption[];
   output_sources: SourceOption[];
+  record: RecordRoute[];
+  record_sources: SourceOption[];
 };
 
 export type Snapshot = {
@@ -184,6 +198,17 @@ export const api = {
     call<RoutingView>("/api/orion/routing/strip-fx", { strip, enabled }),
   setOutputSource: (output: string, pair: number, source: string) =>
     call<RoutingView>("/api/orion/routing/output", { output, pair, source }),
+  setStripRec: (strip: number, mode: "dry" | "wet" | "off") =>
+    call<RoutingView>("/api/orion/routing/strip-rec", { strip, mode }),
+  setRecord: (channel: number, source: string) =>
+    call<RoutingView>("/api/orion/routing/record", { channel, source }),
+  recordFollow: () => call<RoutingView>("/api/orion/routing/record-follow", {}),
+  // console features (backend console.py)
+  solo: (mix: number, channel: number, on: boolean) => call("/api/orion/solo", { mix, channel, on }),
+  mixCopy: (source: number, target: number) => call("/api/orion/mix-copy", { source, target }),
+  mixClear: (mix: number, what: "solo" | "mute") => call("/api/orion/mix-clear", { mix, what }),
+  sharedReverb: () => call<SharedReverb>("/api/orion/shared-reverb"),
+  setSharedReverb: (enabled: boolean) => call<SharedReverb>("/api/orion/shared-reverb", { enabled }),
 };
 
 /** Live state over Server-Sent Events; EventSource reconnects by itself. */

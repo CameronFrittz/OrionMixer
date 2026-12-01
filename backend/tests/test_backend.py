@@ -21,6 +21,11 @@ APP_ENDPOINTS = {
     ("POST", "/api/afx/memorycat-test/parameters"), ("POST", "/api/afx/link"),
     ("GET", "/api/orion/routing"), ("POST", "/api/orion/routing/strip-input"),
     ("POST", "/api/orion/routing/strip-fx"), ("POST", "/api/orion/routing/output"),
+    ("POST", "/api/orion/routing/strip-rec"), ("POST", "/api/orion/routing/record"),
+    ("POST", "/api/orion/routing/record-follow"),
+    ("POST", "/api/mix-solo"), ("POST", "/api/orion/solo"), ("POST", "/api/orion/mix-copy"),
+    ("POST", "/api/orion/mix-clear"), ("GET", "/api/orion/shared-reverb"),
+    ("POST", "/api/orion/shared-reverb"),
 }
 
 

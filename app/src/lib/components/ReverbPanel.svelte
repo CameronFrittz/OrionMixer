@@ -1,13 +1,20 @@
 <script lang="ts">
   import Bar from "./Bar.svelte";
-  import type { ReverbInfo } from "../api";
+  import type { ReverbInfo, SharedReverb } from "../api";
 
   let {
     info,
     mix,
     onparam,
     onenable,
+    shared = null,
+    viewMix = 0,
+    onshared,
   }: {
+    shared?: SharedReverb | null;
+    /** the mix tab on screen (0-based); `mix` is the reverb being edited */
+    viewMix?: number;
+    onshared?: (enabled: boolean) => void;
     info: ReverbInfo | null;
     mix: number;
     onparam: (param: string, value: number) => void;
@@ -58,17 +65,57 @@
       {/each}
     </div>
     <p class="hint">Each channel's send is the bottom bar on its strip.</p>
+    {#if shared?.enabled}
+      <p class="hint on">
+        <b>Shared reverb is on.</b> Mix 1 is the reverb bus.
+        {#if viewMix === 0}
+          Its faders stay down so it carries only reverb.
+        {:else}
+          The <b>Reverb L/R</b> strips set how much reverb this mix gets.
+        {/if}
+      </p>
+      <button class="share" onclick={() => onshared?.(false)}>Turn shared reverb off</button>
+    {:else if shared?.available && onshared}
+      <p class="hint">This reverb only runs on Mix 1. Orion Mixer can share it with every mix.</p>
+      <button class="share" disabled={!shared.can_enable} title={shared.reason ?? ""} onclick={() => onshared(true)}>
+        Use reverb in all mixes…
+      </button>
+    {/if}
   {:else if info?.available}
     <p class="hint">
-      The Orion only exposes Gazelle Reverb on Mix 1 so far. Settings for Mixes 2–4 exist in the
-      device's readback; whether they process audio is the next thing to test.
+      The Orion's reverb only runs on Mix 1. Orion Mixer can share it with every mix by turning Mix 1
+      into a reverb bus, like an aux in UA Console.
     </p>
+    {#if shared?.available && onshared}
+      <button class="share" disabled={!shared.can_enable} title={shared.reason ?? ""} onclick={() => onshared(true)}>
+        Use reverb in all mixes…
+      </button>
+      {#if shared.reason}<p class="hint">{shared.reason}</p>{/if}
+    {/if}
   {:else}
     <p class="hint">Reverb state is still loading from the device.</p>
   {/if}
 </section>
 
 <style>
+  .share {
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--panel-hi);
+    color: var(--ink-1);
+    font: 600 14px/1 var(--legend);
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 #ffffff14;
+  }
+  .share:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .hint.on {
+    color: #cdb8f5;
+  }
   header {
     display: flex;
     align-items: center;

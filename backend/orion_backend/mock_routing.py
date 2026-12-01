@@ -49,10 +49,12 @@ class _Driver:
         self.m.write(router, plan)
 
 
-def mount(app: FastAPI) -> MockRouting:
+def mount(app: FastAPI):
+    """Returns (router, driver) so console.py can share them."""
     ensure_vendor_on_path()
     profile = json.loads((vendor_root() / "profiles" / "orion_studio_sc.json").read_text(encoding="utf-8"))
     router = routing.Router(profile)
     m = MockRouting(router)
-    routing.mount(app, router, _Driver(m))
-    return m
+    driver = _Driver(m)
+    routing.mount(app, router, driver)
+    return router, driver

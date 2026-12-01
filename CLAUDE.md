@@ -13,7 +13,14 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   4 mixes, inserts on strip N = AFX channel N, output pair sources; real writes read fresh ->
   write -> read back). `winhid.py` fixes Antelope-Ctl's 64-bit Windows HID calls.
   `mock_afx.py` / `mock_routing.py` simulate the AFX rack and routing records.
-- Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence.
+  `routing.py` also does send-to-computer (DAW input N follows strip N, dry or with inserts).
+  `console.py`: host-side solo, copy mix, clear solo/mutes, and shared reverb (Mix 1 as a
+  reverb bus returned into Mix 2-4 on strips 31/32; its snapshot lives in ~/.orion-mixer).
+- Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence; that the
+  Gazelle Reverb send is pre-fader (shared reverb depends on it); how many of the 32 computer
+  record channels the Windows driver exposes (playback is 24).
+- Native reverb on Mix 2-4 is NOT available: upstream marks those writes untested and Mix 2-4
+  strips have no send. Don't write auraverb with mix != 0.
 - `vendor/Antelope-Ctl/` — upstream protocol repo, pinned git submodule. Don't edit it here;
   its `PROTOCOL.md` and `profiles/orion_studio_sc.json` are the reference for every encoding.
 - `scripts/Test-OrionConnection.ps1` — read-only hardware check for Windows.

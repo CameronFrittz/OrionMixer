@@ -16,6 +16,14 @@ shows that matrix. Instead:
 * Each output pair (monitors, headphones, line, S/PDIF, ADAT) plays one
   stereo source: a mix, a computer playback pair, S/PDIF in, or nothing.
 
+* Send to computer: DAW input N records strip N. A record channel "follows"
+  its strip while it carries the strip's input (dry) or its AFX output (wet,
+  "print effects"); following channels are re-pointed whenever the strip's
+  input or inserts change. Computer playback is never auto-routed back to
+  the computer (that is a loopback, and only happens when picked explicitly).
+  Any record channel can instead take a mix output (loopback of a whole mix)
+  or any input.
+
 Sources are keys like "preamp:3", "compplay:12", "mix2:L", "mute".
 """
 from __future__ import annotations
@@ -32,6 +40,8 @@ OUTPUTS = ("monitor_a", "monitor_b", "headphone_1", "headphone_2",
 # are left out (feedback into the mixer is untested) and so are the
 # oscillators (full-scale test tones) and AFX outs (inserts handle those).
 STRIP_KINDS = ("preamp", "adat", "spdif", "compplay")
+REC_DEST = "com_rec"
+PHYSICAL_KINDS = ("preamp", "adat", "spdif")   # what "follow" sends to the computer
 MUTE = "mute"
 
 
@@ -54,6 +64,7 @@ class Router:
         numbered, stereo, _mute = proto._route_catalog(profile)
         self.numbered = {k: v[2] for k, v in numbered.items()}   # kind -> count
         self.stereo = tuple(stereo)
+        self.record_channels = min(N_STRIPS, self.channels[self.dest_id[REC_DEST]])
 
     # ---- source keys <-> (bank, idx)
     def encode(self, key: str) -> tuple[int, int]:
@@ -131,9 +142,15 @@ class Router:
                 fx = all(k == f"afx:{c + 1}" for k in keys)
                 if fx:
                     keys = [self.decode(afx_in[c])] * 4
-                strips.append({"strip": c + 1, "input": keys[0], "per_mix": keys,
-                               "varies": len(set(keys)) > 1, "fx": fx,
-                               "name": self.short(keys[0])})
+                strip = {"strip": c + 1, "input": keys[0], "per_mix": keys,
+                         "varies": len(set(keys)) > 1, "fx": fx,
+                         "name": self.short(keys[0])}
+                # shared reverb (console.py): Mix 2-4 listen to Mix 1's output here
+                for side in "LR":
+                    if keys == [MUTE] + [f"mix1:{side}"] * 3:
+                        strip.update(role="reverb_return", name=f"Reverb {side}")
+                strip["rec"] = self._rec_mode(records, strip)
+                strips.append(strip)
         outputs = []
         for name in OUTPUTS:
             dest = self.dest_id[name]
@@ -150,8 +167,90 @@ class Router:
                     f"{self.labels.get(dest, name)} {2 * p + 1}-{2 * p + 2}"
                 pairs.append({"pair": p, "label": label, "source": cur})
             outputs.append({"name": name, "dest": dest, "pairs": pairs})
+        record = []
+        rec = records.get(self.dest_id[REC_DEST])
+        if ready and rec is not None:
+            for c in range(self.record_channels):
+                key = self.decode(rec[c])
+                mode = strips[c]["rec"]
+                source = {"wet": "strip:wet", "dry": "strip", "follow": "strip"}.get(mode, key)
+                record.append({"channel": c + 1, "source": source, "label": self.label(key),
+                               "strip": strips[c]["name"], "fx": strips[c]["fx"]})
         return {"available": ready, "strips": strips, "outputs": outputs,
-                "strip_sources": self.strip_sources(), "output_sources": self.output_sources()}
+                "strip_sources": self.strip_sources(), "output_sources": self.output_sources(),
+                "record": record, "record_sources": self.record_sources()}
+
+    # ---- send to computer
+    def _dry_target(self, strip: dict) -> str:
+        """What a following record channel carries when not printing effects."""
+        kind = strip["input"].partition(":")[0]
+        return strip["input"] if kind in PHYSICAL_KINDS and not strip["varies"] else MUTE
+
+    def _rec_mode(self, records: dict, strip: dict):
+        """wet | dry | follow (following, nothing to send) | off | other | None."""
+        rec = records.get(self.dest_id[REC_DEST])
+        c = strip["strip"] - 1
+        if rec is None or c >= self.record_channels:
+            return None
+        cur = self.decode(rec[c])
+        if strip["fx"] and cur == f"afx:{c + 1}":
+            return "wet"
+        target = self._dry_target(strip)
+        if cur == target:
+            return "follow" if target == MUTE else "dry"
+        return "off" if cur == MUTE else "other"
+
+    def record_sources(self) -> list[dict]:
+        out = [{"key": "strip", "label": "Strip input", "group": "Follow strip"},
+               {"key": "strip:wet", "label": "Strip with inserts", "group": "Follow strip"},
+               {"key": MUTE, "label": "None", "group": "None"}]
+        out += [{"key": f"mix{m}:{side}", "label": f"Mix {m} {side}", "group": "Mixes (loopback)"}
+                for m in range(1, 5) for side in "LR"]
+        return out + [s for s in self.strip_sources() if s["key"] != MUTE]
+
+    def _rec_change(self, records: dict, c: int, key: str) -> dict:
+        dest = self.dest_id[REC_DEST]
+        if records.get(dest) is None or c >= self.record_channels:
+            return {}
+        return {} if self.decode(records[dest][c]) == key else {dest: [(c, key)]}
+
+    def plan_strip_rec(self, records: dict, n: int, mode: str) -> dict:
+        c = self._strip(n)
+        strip = self.view(records)["strips"][c]
+        if strip["rec"] is None:
+            raise Refused(f"strip {n} has no computer record channel")
+        if mode == "wet":
+            if not strip["fx"]:
+                raise Refused(f"strip {n} has no inserts to record")
+            return self._rec_change(records, c, f"afx:{n}")
+        if mode == "dry":
+            return self._rec_change(records, c, self._dry_target(strip))
+        if mode == "off":
+            return self._rec_change(records, c, MUTE)
+        raise Refused("record mode must be dry, wet or off")
+
+    def plan_record(self, records: dict, channel: int, source: str) -> dict:
+        if not 1 <= channel <= self.record_channels:
+            raise Refused(f"computer record channel {channel} out of range 1..{self.record_channels}")
+        if source == "strip":
+            return self.plan_strip_rec(records, channel, "dry")
+        if source == "strip:wet":
+            return self.plan_strip_rec(records, channel, "wet")
+        kind = source.partition(":")[0]
+        if source != MUTE and kind not in STRIP_KINDS and kind not in self.stereo:
+            raise Refused(f"{source!r} can't be sent to the computer from here")
+        self.encode(source)
+        return self._rec_change(records, channel - 1, source)
+
+    def plan_record_follow_all(self, records: dict) -> dict:
+        """Point every record channel at its strip, keeping printed (wet) ones."""
+        strips = self.view(records)["strips"]
+        dest = self.dest_id[REC_DEST]
+        if records.get(dest) is None or not strips:
+            raise Refused("routing hasn't been read from the Orion yet")
+        changes = [(s["strip"] - 1, self._dry_target(s)) for s in strips[:self.record_channels]
+                   if s["rec"] not in ("wet", "dry", "follow")]
+        return {dest: changes} if changes else {}
 
     # ---- planning writes: returns {dest id: [(channel, key), ...]} in write order
     def _strip(self, n: int) -> int:
@@ -164,9 +263,17 @@ class Router:
         if source != MUTE and source.partition(":")[0] not in STRIP_KINDS:
             raise Refused(f"{source!r} can't feed a mixer strip")
         self.encode(source)
-        if self.view(records)["strips"][c]["fx"]:
-            return {self.dest_id["afx_in"]: [(c, source)]}
-        return {self.dest_id[d]: [(c, source)] for d in MIX_DESTS}
+        strip = self.view(records)["strips"][c]
+        if strip.get("role"):
+            raise Refused(f"strip {n} is the shared reverb return; turn shared reverb off to use it")
+        if strip["fx"]:
+            plan = {self.dest_id["afx_in"]: [(c, source)]}
+        else:
+            plan = {self.dest_id[d]: [(c, source)] for d in MIX_DESTS}
+        if strip["rec"] in ("dry", "follow"):   # the record channel keeps following
+            after = {**strip, "input": source, "varies": False}
+            plan.update(self._rec_change(records, c, self._dry_target(after)))
+        return plan
 
     def plan_strip_fx(self, records: dict, n: int, enabled: bool) -> dict:
         c = self._strip(n)
@@ -174,12 +281,17 @@ class Router:
         if strip["fx"] == enabled:
             return {}
         if enabled:
+            if strip.get("role"):
+                raise Refused(f"strip {n} is the shared reverb return and can't take inserts")
             if strip["varies"]:
                 raise Refused(f"strip {n} has different inputs per mix; pick one input first")
             plan = {self.dest_id["afx_in"]: [(c, strip["input"])]}
             plan.update({self.dest_id[d]: [(c, f"afx:{n}")] for d in MIX_DESTS})
             return plan
-        return {self.dest_id[d]: [(c, strip["input"])] for d in MIX_DESTS}
+        plan = {self.dest_id[d]: [(c, strip["input"])] for d in MIX_DESTS}
+        if strip["rec"] == "wet":   # nothing left to print: record the input again
+            plan.update(self._rec_change(records, c, self._dry_target(strip)))
+        return plan
 
     def plan_output(self, name: str, pair: int, source: str) -> dict:
         if name not in OUTPUTS:
@@ -223,6 +335,16 @@ class OutputSource(BaseModel):
     source: str
 
 
+class StripRec(BaseModel):
+    strip: int
+    mode: str   # dry | wet | off
+
+
+class RecordSource(BaseModel):
+    channel: int
+    source: str
+
+
 class RoutingDriver:
     """records(): cached {dest: pairs}; write(plan): read fresh, apply with
     router.apply, write each group, read back and verify. Raises on failure."""
@@ -258,3 +380,15 @@ def mount(app: FastAPI, router: Router, driver: RoutingDriver):
     @app.post("/api/orion/routing/output")
     def output(r: OutputSource):
         return run(lambda rec: router.plan_output(r.output, r.pair, r.source))
+
+    @app.post("/api/orion/routing/strip-rec")
+    def strip_rec(r: StripRec):
+        return run(lambda rec: router.plan_strip_rec(rec, r.strip, r.mode))
+
+    @app.post("/api/orion/routing/record")
+    def record(r: RecordSource):
+        return run(lambda rec: router.plan_record(rec, r.channel, r.source))
+
+    @app.post("/api/orion/routing/record-follow")
+    def record_follow():
+        return run(router.plan_record_follow_all)
