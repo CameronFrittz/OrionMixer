@@ -124,6 +124,14 @@ export type RoutingView = {
   record_sources: SourceOption[];
 };
 
+export type SessionInfo = { name: string; saved: number; auto: boolean };
+export type RecallResult = {
+  name: string;
+  changed: Record<string, number>;
+  notes: string[];
+  ui: Record<string, unknown>;
+};
+
 export type Snapshot = {
   version: number;
   online: boolean;
@@ -207,6 +215,10 @@ export const api = {
   solo: (mix: number, channel: number, on: boolean) => call("/api/orion/solo", { mix, channel, on }),
   mixCopy: (source: number, target: number) => call("/api/orion/mix-copy", { source, target }),
   mixClear: (mix: number, what: "solo" | "mute") => call("/api/orion/mix-clear", { mix, what }),
+  sessions: () => call<{ sessions: SessionInfo[] }>("/api/orion/sessions"),
+  saveSession: (name: string, ui: unknown) => call<SessionInfo>("/api/orion/sessions/save", { name, ui }),
+  recallSession: (name: string, ui: unknown) => call<RecallResult>("/api/orion/sessions/recall", { name, ui }),
+  deleteSession: (name: string) => call("/api/orion/sessions/delete", { name }),
   sharedReverb: () => call<SharedReverb>("/api/orion/shared-reverb"),
   setSharedReverb: (enabled: boolean) => call<SharedReverb>("/api/orion/shared-reverb", { enabled }),
 };

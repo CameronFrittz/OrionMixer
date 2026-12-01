@@ -167,6 +167,21 @@ class _RealMixer:
         self._check(self.s.api_mix_solo(self.s.MixSolo(mix=m, channel=ch, on=on)))
 
 
+class _RealReverb:
+    """sessions.ReverbDriver: Mix 1's Gazelle Reverb through Antelope-Ctl's handler."""
+
+    def __init__(self, server):
+        self.s = server
+
+    def current(self):
+        records = self.s.DEV.auraverb_json()
+        return records[0] if records else None
+
+    def set(self, **change):
+        change = {k: v for k, v in change.items() if v is not None}
+        _RealMixer._check(self.s.api_auraverb_change(self.s.AuraVerbChange(mix=0, **change)))
+
+
 def build_app():
     ensure_vendor_on_path()
     from .winhid import patch_transport
@@ -184,12 +199,16 @@ def build_app():
     )
 
     from . import inputs
-    inputs.mount(app, inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server))
+    rules, input_driver = inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server)
+    inputs.mount(app, rules, input_driver)
     from . import routing
     router, routes = routing.Router(server.PROFILE), _RealRouting(server)
     routing.mount(app, router, routes)
     from . import console
-    console.mount(app, console.Console(_RealMixer(server), router, routes))
+    desk = console.Console(_RealMixer(server), router, routes)
+    console.mount(app, desk)
+    from . import sessions
+    sessions.mount(app, sessions.Sessions(desk, rules, input_driver, _RealReverb(server)))
 
     @app.get("/api/orion/health")
     def health():

@@ -11,6 +11,9 @@
   } from "$lib/api";
   import ComputerView from "$lib/components/ComputerView.svelte";
   import { prefs, savePrefs, renameStrip } from "$lib/prefs.svelte";
+  import SessionsMenu from "$lib/components/SessionsMenu.svelte";
+  import Bar from "$lib/components/Bar.svelte";
+  import { inv96, type RecallResult } from "$lib/api";
   import EffectPicker from "$lib/components/EffectPicker.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import StripView from "$lib/components/Strip.svelte";
@@ -91,7 +94,28 @@
     } catch { /* offline */ }
   }
 
-  function editStrip(ch: number, patch: Partial<Strip>) {
+  // ---- stereo pairs: kept in the app, which moves both strips together
+  const partnerOf = (ch: number) =>
+    ch < 1 ? null : ch % 2 === 1 ? (prefs.pairs.includes(ch) ? ch + 1 : null) : prefs.pairs.includes(ch - 1) ? ch - 1 : null;
+  const pairSide = (ch: number) => (partnerOf(ch) === null ? null : ch % 2 === 1 ? "L" : "R");
+  function togglePair(ch: number) {
+    const left = ch % 2 === 1 ? ch : ch - 1;
+    if (left < 1 || left + 1 > 32 || routing?.strips[left - 1]?.role || routing?.strips[left]?.role) return;
+    if (prefs.pairs.includes(left)) {
+      prefs.pairs = prefs.pairs.filter((p) => p !== left);
+    } else {
+      prefs.pairs = [...prefs.pairs, left];
+      const l = mixer?.current[String(mix)][left];
+      if (l) {
+        // start the pair matched and panned hard left / right in this mix
+        editStrip(left, { pan: -30 }, false);
+        editStrip(left + 1, { pan: 30, fader: l.fader, mute: l.mute }, false);
+      }
+    }
+    savePrefs();
+  }
+
+  function editStrip(ch: number, patch: Partial<Strip>, mirror = true) {
     if (!mixer) return;
     lastEdit = Date.now();
     const m = mix;
@@ -100,7 +124,40 @@
     for (const [field, value] of Object.entries(patch)) {
       send(`${m}:${ch}:${field}`, () => api.setStrip({ mix: m, channel: ch, [field]: value }), fail);
     }
+    const partner = mirror ? partnerOf(ch) : null;
+    if (partner !== null) {
+      const { fader, mute } = patch;
+      const shared = { ...(fader !== undefined && { fader }), ...(mute !== undefined && { mute }) };
+      if (Object.keys(shared).length) editStrip(partner, shared, false);
+    }
   }
+
+  // ---- sessions
+  const sessionUi = () => ({
+    stripNames: { ...prefs.stripNames }, mixNames: { ...prefs.mixNames }, pairs: [...prefs.pairs],
+  });
+  function sessionRecalled(r: RecallResult) {
+    const ui = r.ui as Partial<ReturnType<typeof sessionUi>>;
+    prefs.stripNames = { ...(ui.stripNames ?? {}) };
+    prefs.mixNames = { ...(ui.mixNames ?? {}) };
+    prefs.pairs = [...(ui.pairs ?? [])];
+    if (r.name !== "Before last recall") prefs.session = r.name;
+    savePrefs();
+    lastEdit = lastInputEdit = 0;
+    loadMixer();
+    loadReverb();
+    loadRouting();
+    loadInputs();
+  }
+  let renamingMix = $state<number | null>(null);
+  function renameMix(i: number, name: string) {
+    renamingMix = null;
+    const clean = name.trim().slice(0, 14);
+    if (clean) prefs.mixNames[i] = clean;
+    else delete prefs.mixNames[i];
+    savePrefs();
+  }
+  const monitor = $derived(snap?.buses?.find((b) => b.bus === 0) ?? null);
 
   function selectMix(i: number) {
     mix = i;
@@ -173,7 +230,10 @@
   // ---- console features
   function soloStrip(ch: number, on: boolean) {
     lastEdit = Date.now();
-    api.solo(mix, ch, on).then(loadMixer, fail);
+    const partner = partnerOf(ch);
+    api.solo(mix, ch, on)
+      .then(() => (partner === null ? undefined : api.solo(mix, partner, on)))
+      .then(loadMixer, fail);
   }
   function clearMix(what: "solo" | "mute") {
     api.mixClear(mix, what).then(loadMixer, fail);
@@ -225,14 +285,18 @@
       if (next) view = next;
     }
   }
-  const mixName = (i: number) => (shared?.enabled && i === 0 ? "Reverb bus" : MIXES[i].name);
+  const mixName = (i: number) =>
+    shared?.enabled && i === 0 ? "Reverb bus" : (prefs.mixNames[i] ?? MIXES[i].name);
   // the reverb send lives on Mix 1's strips; with shared reverb it shows on every mix
   const sendOf = (ch: number) => mixer?.current["0"]?.[ch]?.send ?? 96;
   function editSend(ch: number, send: number) {
     if (!mixer) return;
     lastEdit = Date.now();
-    mixer.current["0"][ch].send = send;
-    sendFn(`0:${ch}:send`, () => api.setStrip({ mix: 0, channel: ch, send }), fail);
+    for (const c of [ch, partnerOf(ch)]) {
+      if (c === null) continue;
+      mixer.current["0"][c].send = send;
+      sendFn(`0:${c}:send`, () => api.setStrip({ mix: 0, channel: c, send }), fail);
+    }
   }
   async function routeStrip(strip: number, write: () => Promise<RoutingView>) {
     routeBusy.add(strip);
@@ -405,32 +469,37 @@
     </nav>
     <nav class="mixes" aria-label="Mixes" hidden={view !== "mixer"}>
       {#each MIXES as m, i (m.name)}
+        {#if renamingMix === i}
+          <!-- svelte-ignore a11y_autofocus -->
+          <input class="mixrename" style:--tab={m.color} value={mixName(i)} maxlength="14" autofocus
+            aria-label="Mix name" onfocus={(e) => e.currentTarget.select()}
+            onblur={(e) => renamingMix === i && renameMix(i, e.currentTarget.value)}
+            onkeydown={(e) => (e.key === "Enter" ? renameMix(i, e.currentTarget.value) : e.key === "Escape" && (renamingMix = null))} />
+        {:else}
         <button
           class="mixtab"
           style:--tab={m.color}
           aria-current={mix === i ? "page" : undefined}
+          title="Double-click to rename"
+          ondblclick={() => !(shared?.enabled && i === 0) && (renamingMix = i)}
           onclick={() => selectMix(i)}>{mixName(i)}</button>
+        {/if}
       {/each}
     </nav>
-    <div class="mixtools" hidden={view !== "mixer"}>
-      <button
-        aria-pressed={prefs.show === "all"}
-        title={prefs.show === "all" ? "Showing all 32 strips. Click to hide strips with no input." : "Strips with no input are hidden. Click to show all 32."}
-        onclick={() => ((prefs.show = prefs.show === "all" ? "used" : "all"), savePrefs())}>
-        {prefs.show === "all" ? "All strips" : hiddenCount ? `In use (+${hiddenCount} hidden)` : "In use"}
-      </button>
-      <button disabled={!anySolo} onclick={() => clearMix("solo")}>Clear solo</button>
-      <button disabled={anySolo || !strips.some((s) => s.ch > 0 && s.mute)} onclick={() => clearMix("mute")}>Unmute all</button>
-      <select aria-label="Copy this mix to another mix" bind:value={copyTo}
-        disabled={shared?.enabled && mix === 0}
-        onchange={() => copyTo !== "" && copyMix(Number(copyTo))}>
-        <option value="">Copy mix to…</option>
-        {#each MIXES as m, i (m.name)}
-          {#if i !== mix && !(shared?.enabled && i === 0)}<option value={i}>{mixName(i)}</option>{/if}
-        {/each}
-      </select>
-    </div>
     <div class="status">
+      {#if monitor}
+        <div class="mon" title="Monitor A level. Double-click to reset to -20 dB.">
+          <span>Monitor</span>
+          <div class="monbar">
+            <Bar label="Monitor level" min={0} max={96} value={96 - monitor.level} reset={96 - 20}
+              display="{inv96.label(monitor.level)} dB" onchange={(v) => busLevel(0, 96 - v)} />
+          </div>
+          <button aria-pressed={monitor.dim} onclick={() => busFlag(0, "dim", !monitor.dim)}>Dim</button>
+          <button class="mute" aria-pressed={monitor.mute} onclick={() => busFlag(0, "mute", !monitor.mute)}>Mute</button>
+        </div>
+      {/if}
+      <SessionsMenu current={prefs.session} disabled={!online} getUi={sessionUi} onrecalled={sessionRecalled}
+        onsaved={(n) => ((prefs.session = n), savePrefs())} onerror={fail} />
       {#if rate}<span class="rate">{rate}</span>{/if}
       <span class="pill" class:ok={online}>
         {#if online}{health?.backend === "mock" ? "Simulated Orion" : "Orion connected"}{:else}Offline{/if}
@@ -480,6 +549,24 @@
       />
     </div>
   {:else}
+    <div class="mixtools">
+      <button
+        aria-pressed={prefs.show === "all"}
+        title={prefs.show === "all" ? "Showing all 32 strips. Click to hide strips with no input." : "Strips with no input are hidden. Click to show all 32."}
+        onclick={() => ((prefs.show = prefs.show === "all" ? "used" : "all"), savePrefs())}>
+        {prefs.show === "all" ? "All strips" : hiddenCount ? `In use (+${hiddenCount} hidden)` : "In use"}
+      </button>
+      <button disabled={!anySolo} onclick={() => clearMix("solo")}>Clear solo</button>
+      <button disabled={anySolo || !strips.some((s) => s.ch > 0 && s.mute)} onclick={() => clearMix("mute")}>Unmute all</button>
+      <select aria-label="Copy this mix to another mix" bind:value={copyTo}
+        disabled={shared?.enabled && mix === 0}
+        onchange={() => copyTo !== "" && copyMix(Number(copyTo))}>
+        <option value="">Copy mix to…</option>
+        {#each MIXES as m, i (m.name)}
+          {#if i !== mix && !(shared?.enabled && i === 0)}<option value={i}>{mixName(i)}</option>{/if}
+        {/each}
+      </select>
+    </div>
   <div class="body">
     <div class="console" class:dim={!online}>
       {#if mixer?.available && strips.length}
@@ -507,6 +594,8 @@
               send={sendOf(s.ch)}
               onsend={(v) => editSend(s.ch, v)}
               onsolo={(on) => soloStrip(s.ch, on)}
+              pair={pairSide(s.ch)}
+              onpair={() => togglePair(s.ch)}
               onrec={(mode) => routeStrip(s.ch, () => api.setStripRec(s.ch, mode))}
               faderMax={mixer.ranges.fader[1]}
               panRange={mixer.ranges.pan}
@@ -620,8 +709,8 @@
   .top {
     display: flex;
     align-items: center;
-    gap: 28px;
-    padding: 0 18px;
+    gap: 18px;
+    padding: 0 16px;
     height: 52px;
     background: #0f1216;
     border-bottom: 1px solid #000;
@@ -656,14 +745,56 @@
     color: var(--ink-1);
     box-shadow: inset 0 1px 0 #ffffff14;
   }
-  .mixes[hidden],
-  .mixtools[hidden] {
+  .mixes[hidden] {
     display: none;
+  }
+  .mon {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .monbar {
+    width: 150px;
+  }
+  .mon button {
+    height: 24px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 3px;
+    background: #191e24;
+    color: var(--ink-3);
+    font: 600 13px/1 var(--legend);
+    cursor: pointer;
+  }
+  .mon button[aria-pressed="true"] {
+    background: var(--ink-1);
+    color: #101317;
+  }
+  .mon button.mute[aria-pressed="true"] {
+    background: #c9463d;
+    color: #fff;
+  }
+  .mixrename {
+    width: 96px;
+    align-self: center;
+    height: 26px;
+    border: 0;
+    border-radius: 4px;
+    background: #0e1115;
+    color: var(--ink-1);
+    font: 600 16px/1 var(--legend);
+    text-align: center;
+    outline: 2px solid var(--tab);
   }
   .mixtools {
     display: flex;
     gap: 6px;
     align-items: center;
+    padding: 8px 14px 0;
+  }
+  .top,
+  .top :global(button) {
+    white-space: nowrap;
   }
   .mixtools button,
   .mixtools select {

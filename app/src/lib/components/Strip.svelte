@@ -29,7 +29,12 @@
     gainRange = [0, 75],
     onpreamp,
     onrename,
+    pair = null,
+    onpair,
   }: {
+    /** which side of a stereo pair this strip is; the app moves both strips together */
+    pair?: "L" | "R" | null;
+    onpair?: () => void;
     /** the preamp feeding this strip, so its controls sit on the strip like UA Console */
     preamp?: Preamp | null;
     preampModes?: string[];
@@ -95,7 +100,7 @@
   const quiet = $derived(strip.mute || (anySolo && !strip.solo && !master));
 </script>
 
-<div class="strip" class:master class:quiet class:ret={isReturn}>
+<div class="strip" class:master class:quiet class:ret={isReturn} class:pairL={pair === "L"} class:pairR={pair === "R"}>
   {#if renaming}
     <!-- svelte-ignore a11y_autofocus -->
     <input class="rename" value={name} maxlength="16" autofocus aria-label="Strip name"
@@ -216,6 +221,12 @@
   </div>
   <div class="db">{fader.label(strip.fader, faderMax)}</div>
 
+  {#if onpair && !master && !isReturn}
+    <button class="st" aria-pressed={!!pair}
+      title={pair ? "Stereo pair: fader, mute, solo and send move together. Click to separate." : "Pair with the next strip as stereo"}
+      onclick={onpair}>{pair ? `Stereo ${pair}` : "Stereo"}</button>
+  {/if}
+
   <div class="buttons">
     <button class="mute" aria-pressed={strip.mute} onclick={() => onedit({ mute: !strip.mute })}>M</button>
     {#if !master}
@@ -320,6 +331,27 @@
   }
   .ins.add:hover:not(:disabled) {
     color: var(--ink-2);
+  }
+  .strip.pairL {
+    border-radius: 6px 0 0 6px;
+    margin-right: -5px;
+    box-shadow: inset 0 2px 0 var(--mix);
+  }
+  .strip.pairR {
+    border-radius: 0 6px 6px 0;
+    box-shadow: inset 0 2px 0 var(--mix);
+  }
+  .st {
+    flex: none;
+    height: 18px;
+    font: 700 10.5px/1 var(--legend);
+    color: var(--ink-3);
+    background: none;
+    box-shadow: inset 0 0 0 1px #ffffff0d;
+  }
+  .st[aria-pressed="true"] {
+    color: var(--mix);
+    box-shadow: inset 0 0 0 1px var(--mix);
   }
   .name.editable {
     cursor: text;

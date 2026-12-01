@@ -25,7 +25,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from . import ALLOWED_ORIGINS, __version__, console, inputs, mock_afx, mock_routing, vendor_root
+from . import ALLOWED_ORIGINS, __version__, console, inputs, mock_afx, mock_routing, sessions, vendor_root
 
 N_MIXES = 4
 N_STRIPS = 32
@@ -361,9 +361,21 @@ class MockMixer:
 
 mock_afx.mount(app)
 _router, _routes = mock_routing.mount(app)
-console.mount(app, console.Console(MockMixer(), _router, _routes))
-inputs.mount(app, (_rules := inputs.load_rules(
-    vendor_root() / "profiles" / "orion_studio_sc.json")), MockInputs(DEV, _rules))
+class MockReverb:
+    def current(self):
+        with DEV.lock:
+            return {"params": dict(DEV.reverb[0]["params"]), "enabled": DEV.reverb[0]["enabled"]}
+
+    def set(self, **change):
+        auraverb_change(AuraVerbChange(mix=0, **{k: v for k, v in change.items() if v is not None}))
+
+
+_desk = console.Console(MockMixer(), _router, _routes)
+console.mount(app, _desk)
+_rules = inputs.load_rules(vendor_root() / "profiles" / "orion_studio_sc.json")
+_inputs = MockInputs(DEV, _rules)
+inputs.mount(app, _rules, _inputs)
+sessions.mount(app, sessions.Sessions(_desk, _rules, _inputs, MockReverb()))
 
 
 def run(port: int):

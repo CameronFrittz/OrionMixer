@@ -16,6 +16,10 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   `routing.py` also does send-to-computer (DAW input N follows strip N, dry or with inserts).
   `console.py`: host-side solo, copy mix, clear solo/mutes, and shared reverb (Mix 1 as a
   reverb bus returned into Mix 2-4 on strips 31/32; its snapshot lives in ~/.orion-mixer).
+  `sessions.py`: named sessions in ~/.orion-mixer/sessions (mixes, routing, preamps, links,
+  reverb, app-side names). Recall never turns 48V on, skips output levels and rack effects,
+  and saves "Before last recall" first. Strip/mix names and stereo pairs are app-side only
+  (`app/src/lib/prefs.svelte.ts`); stereo pairs are mirrored by the UI, not the device link flag.
 - Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence; that the
   Gazelle Reverb send is pre-fader (shared reverb depends on it); how many of the 32 computer
   record channels the Windows driver exposes (playback is 24).

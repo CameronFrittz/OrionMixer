@@ -26,6 +26,8 @@ APP_ENDPOINTS = {
     ("POST", "/api/mix-solo"), ("POST", "/api/orion/solo"), ("POST", "/api/orion/mix-copy"),
     ("POST", "/api/orion/mix-clear"), ("GET", "/api/orion/shared-reverb"),
     ("POST", "/api/orion/shared-reverb"),
+    ("GET", "/api/orion/sessions"), ("POST", "/api/orion/sessions/save"),
+    ("POST", "/api/orion/sessions/recall"), ("POST", "/api/orion/sessions/delete"),
 }
 
 
