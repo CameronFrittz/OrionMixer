@@ -1,0 +1,58 @@
+"""Offline tests: mock API contract, and that the real server wrapper imports and
+exposes the endpoints the app depends on (no device needed)."""
+import os
+import sys
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from orion_backend import mock  # noqa: E402
+
+APP_ENDPOINTS = {
+    ("GET", "/api/orion/health"), ("GET", "/api/state"), ("GET", "/api/stream"),
+    ("GET", "/api/mixer"), ("POST", "/api/mix"), ("POST", "/api/mixer-select"),
+    ("GET", "/api/auraverb"), ("POST", "/api/auraverb"),
+    ("POST", "/api/bus"), ("POST", "/api/bus-toggle"),
+}
+
+
+def _routes(app):
+    return {(m, r.path) for r in app.routes for m in getattr(r, "methods", ())}
+
+
+def test_mock_covers_app_endpoints():
+    assert APP_ENDPOINTS <= _routes(mock.app)
+
+
+def test_mock_mix_roundtrip_and_validation():
+    c = TestClient(mock.app, base_url="http://127.0.0.1:8714")
+    assert c.post("/api/mix", json={"mix": 1, "channel": 3, "fader": 12,
+                                    "pan": -40, "mute": True}).status_code == 200
+    strip = c.get("/api/mixer").json()["current"]["1"][3]
+    assert (strip["fader"], strip["pan"], strip["mute"]) == (12, -30, True)
+    # reverb send only exists on Mix 1 input strips, as on the hardware
+    assert c.post("/api/mix", json={"mix": 1, "channel": 3, "send": 10}).status_code == 400
+    assert c.post("/api/mix", json={"mix": 0, "channel": 0, "send": 10}).status_code == 400
+    assert c.post("/api/mix", json={"mix": 0, "channel": 3, "send": 10}).status_code == 200
+
+
+def test_mock_reverb_and_meters():
+    c = TestClient(mock.app, base_url="http://127.0.0.1:8714")
+    assert c.post("/api/auraverb", json={"mix": 0, "param": "reverb_time",
+                                         "value": 70}).status_code == 200
+    assert c.get("/api/auraverb").json()["current"][0]["params"]["reverb_time"] == 70
+    c.post("/api/mixer-select", json={"mix": 2})
+    meters = c.get("/api/state").json()["mixer_meters"]
+    assert meters["mix"] == 2 and len(meters["strips"]) == 32
+
+
+def test_real_wrapper_exposes_app_endpoints():
+    os.environ["ANTELOPE_PROFILE"] = "orion_studio_sc.json"
+    from orion_backend import real
+    server = real.build_app()   # imports Antelope-Ctl; does not start the device thread
+    assert APP_ENDPOINTS <= _routes(server.app)
+    health = TestClient(server.app, base_url="http://127.0.0.1:8714").get("/api/orion/health").json()
+    assert health["backend"] == "real" and health["online"] is False
+    assert health["reason"] in {"not_found", "held_by_vendor_service"}

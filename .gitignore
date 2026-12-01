@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+backend/.venv/
+backend/build/
+.pytest_cache/
+
+# Frozen backend sidecars are build outputs (backend/build_sidecar.py)
+app/src-tauri/binaries/
+
+# Logs from the connection test
+*.log
+
+.DS_Store
+.vscode/
+.idea/

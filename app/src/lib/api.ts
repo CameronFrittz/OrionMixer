@@ -1,0 +1,138 @@
+// HTTP client for the backend (Antelope-Ctl device server API, or the mock).
+
+export const BACKEND = "http://127.0.0.1:8714";
+
+export type Strip = { ch: number; fader: number; pan: number; send: number; mute: boolean; solo: boolean };
+
+export type MixerInfo = {
+  available: boolean;
+  n_mixes: number;
+  channels_per_mix: number;
+  has_master: boolean;
+  has_send: boolean;
+  send_mixes: number[];
+  send_master: boolean;
+  ranges: { fader: [number, number]; pan: [number, number]; send: [number, number] };
+  current: Record<string, Strip[]>;
+};
+
+export type ReverbRecord = { params: Record<string, number>; enabled: boolean | null; wet: number | null };
+export type ReverbInfo = {
+  available: boolean;
+  mix: number;
+  params: string[];
+  range: [number, number];
+  current: ReverbRecord[] | null;
+};
+
+export type Bus = {
+  bus: number; name: string; label: string; level: number;
+  dim: boolean; mute: boolean; mute_ambiguous: boolean; mono: boolean;
+};
+
+export type MeterStrip = { ch: number; raw: number; silence: boolean | null };
+
+export type Snapshot = {
+  version: number;
+  online: boolean;
+  mock?: boolean;
+  rb_ver?: number;
+  buses?: Bus[];
+  mixer_meters?: { mix: number; strips: MeterStrip[]; raw_range: [number, number] } | null;
+  sample_rate_idx?: number;
+};
+
+export type Health = {
+  backend: "real" | "mock";
+  version: string;
+  device: string | null;
+  online: boolean;
+  reason: "held_by_vendor_service" | "not_found" | "connecting" | null;
+  detail: string | null;
+};
+
+export class ApiError extends Error {}
+
+async function call<T>(path: string, body?: unknown): Promise<T> {
+  const res = await fetch(BACKEND + path, body === undefined ? undefined : {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`;
+    try {
+      const j = await res.json();
+      detail = j.detail ?? j.error ?? detail;
+    } catch { /* not JSON */ }
+    throw new ApiError(typeof detail === "string" ? detail : JSON.stringify(detail));
+  }
+  return res.json() as Promise<T>;
+}
+
+export const api = {
+  health: () => call<Health>("/api/orion/health"),
+  mixer: () => call<MixerInfo>("/api/mixer"),
+  setStrip: (s: { mix: number; channel: number } & Partial<Omit<Strip, "ch">>) => call("/api/mix", s),
+  selectMix: (mix: number) => call("/api/mixer-select", { mix }),
+  reverb: () => call<ReverbInfo>("/api/auraverb"),
+  setReverb: (c: { mix: number; param?: string; value?: number; enabled?: boolean }) => call("/api/auraverb", c),
+  setBusLevel: (bus: number, level: number) => call("/api/bus", { bus, level }),
+  setBusFlag: (bus: number, param: "dim" | "mute" | "mono", on: boolean) =>
+    call("/api/bus-toggle", { bus, param, on }),
+};
+
+/** Live state over Server-Sent Events; EventSource reconnects by itself. */
+export function subscribe(onSnap: (s: Snapshot) => void, onDown: () => void): () => void {
+  const es = new EventSource(BACKEND + "/api/stream");
+  es.onmessage = (e) => onSnap(JSON.parse(e.data));
+  es.onerror = () => onDown();
+  return () => es.close();
+}
+
+/**
+ * Coalesce rapid edits (fader drags) into at most one request in flight per key,
+ * always sending the latest value -- the same discipline Antelope-Ctl's own UI uses
+ * so the device's command queue never backs up.
+ */
+export function coalescer() {
+  const pending = new Map<string, () => Promise<unknown>>();
+  const busy = new Set<string>();
+  async function pump(key: string, onError: (e: unknown) => void) {
+    if (busy.has(key)) return;
+    busy.add(key);
+    try {
+      while (pending.has(key)) {
+        const job = pending.get(key)!;
+        pending.delete(key);
+        try { await job(); } catch (e) { onError(e); }
+      }
+    } finally {
+      busy.delete(key);
+    }
+  }
+  return (key: string, job: () => Promise<unknown>, onError: (e: unknown) => void) => {
+    pending.set(key, job);
+    void pump(key, onError);
+  };
+}
+
+// ---- value conversions (Orion encodings, see Antelope-Ctl profiles/orion_studio_sc.json)
+
+/** Mixer fader: raw = dB of attenuation 0..90. Position uses an audio-taper curve. */
+export const fader = {
+  toPos: (raw: number, max = 90) => 1 - Math.sqrt(Math.min(max, Math.max(0, raw)) / max),
+  fromPos: (pos: number, max = 90) => Math.round(max * (1 - Math.min(1, Math.max(0, pos))) ** 2),
+  label: (raw: number, max = 90) => (raw >= max ? "−∞" : raw === 0 ? "0.0" : `−${raw.toFixed(1)}`),
+};
+
+/** Inverted 0..96 scales (reverb send, output level, meters): 0 = full, 96 = silent. */
+export const inv96 = {
+  toPos: (raw: number) => 1 - Math.min(96, Math.max(0, raw)) / 96,
+  fromPos: (pos: number) => Math.round(96 * (1 - Math.min(1, Math.max(0, pos)))),
+  label: (raw: number) => (raw >= 96 ? "−∞" : raw === 0 ? "0" : `−${raw}`),
+};
+
+export const SAMPLE_RATES = ["32k", "44.1k", "48k", "88.2k", "96k", "176.4k", "192k"];
+
+export const inTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

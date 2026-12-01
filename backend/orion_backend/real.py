@@ -1,0 +1,67 @@
+"""Real-device mode: Antelope-Ctl's tested device server, plus what the desktop app needs.
+
+We reuse webui/server.py unchanged (its device thread, write queue, readback
+safety checks) and only add:
+  * CORS so the Tauri webview origin may call it
+  * GET /api/orion/health -- why the device is offline, in words the UI can show
+"""
+import os
+import sys
+
+from . import ALLOWED_ORIGINS, DEFAULT_PORT, __version__, ensure_vendor_on_path
+
+
+def _offline_reason(profile) -> dict:
+    """Explain an offline device. Only called while the worker has no handle."""
+    from antelope import transport
+
+    dev = profile.get("device", {})
+    vid, pid = int(dev["vid"], 16), int(dev["pid"], 16)
+    try:
+        if sys.platform == "win32":
+            transport.find_windows_hid(vid, pid)
+        else:
+            transport.find_hidraw(vid, pid)
+    except PermissionError as e:
+        return {"reason": "held_by_vendor_service", "detail": str(e)}
+    except (FileNotFoundError, OSError) as e:
+        return {"reason": "not_found", "detail": str(e)}
+    return {"reason": "connecting", "detail": "Device found; connecting..."}
+
+
+def build_app():
+    ensure_vendor_on_path()
+    os.environ.setdefault("ANTELOPE_PROFILE", "orion_studio_sc.json")
+    from fastapi.middleware.cors import CORSMiddleware
+    from webui import server  # noqa: E402  (loads the profile on import)
+
+    app = server.app
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=ALLOWED_ORIGINS,
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/api/orion/health")
+    def health():
+        snap, _ = server.DEV.get()
+        info = {
+            "backend": "real",
+            "version": __version__,
+            "device": server.PROFILE.get("device", {}).get("name"),
+            "online": bool(snap.get("online")),
+            "reason": None,
+            "detail": None,
+        }
+        if not info["online"]:
+            info.update(_offline_reason(server.PROFILE))
+        return info
+
+    return server
+
+
+def run(port: int = DEFAULT_PORT):
+    os.environ["ANTELOPE_PORT"] = str(port)
+    server = build_app()
+    server.run_server()

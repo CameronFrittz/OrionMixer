@@ -1,0 +1,3 @@
+[submodule "vendor/Antelope-Ctl"]
+	path = vendor/Antelope-Ctl
+	url = https://github.com/diafebus/Antelope-Ctl

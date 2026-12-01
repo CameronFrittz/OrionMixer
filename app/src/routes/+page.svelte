@@ -1,0 +1,446 @@
+<script lang="ts">
+  import "@fontsource/barlow-condensed/500.css";
+  import "@fontsource/barlow-condensed/600.css";
+  import "@fontsource/barlow-condensed/700.css";
+  import { onMount } from "svelte";
+  import {
+    api, subscribe, coalescer, inTauri, SAMPLE_RATES,
+    type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
+  } from "$lib/api";
+  import StripView from "$lib/components/Strip.svelte";
+  import ReverbPanel from "$lib/components/ReverbPanel.svelte";
+  import OutputsPanel from "$lib/components/OutputsPanel.svelte";
+
+  // Each mix has its own color; switching mixes retints the whole surface.
+  const MIXES = [
+    { name: "Mix 1", color: "#e9a23b" },
+    { name: "Mix 2", color: "#3fb8d4" },
+    { name: "Mix 3", color: "#a98bf5" },
+    { name: "Mix 4", color: "#ef7491" },
+  ];
+
+  let mix = $state(0);
+  let mixer = $state<MixerInfo | null>(null);
+  let reverb = $state<ReverbInfo | null>(null);
+  let snap = $state<Snapshot | null>(null);
+  let health = $state<Health | null>(null);
+  let streamDown = $state(false);
+  let notice = $state<string | null>(null);
+  let releasing = $state(false);
+
+  const send = coalescer();
+  let lastEdit = 0;
+  let lastRb = -1;
+
+  const online = $derived(!!snap?.online && !streamDown);
+  const strips = $derived(mixer?.current[String(mix)] ?? []);
+  const anySolo = $derived(strips.some((s) => s.ch > 0 && s.solo));
+  const meters = $derived(
+    snap?.mixer_meters && snap.mixer_meters.mix === mix
+      ? new Map(snap.mixer_meters.strips.map((m) => [m.ch, Math.max(0, Math.min(1, (60 - m.raw) / 60))]))
+      : null,
+  );
+  const rate = $derived(snap?.sample_rate_idx != null ? SAMPLE_RATES[snap.sample_rate_idx] : null);
+
+  function fail(e: unknown) {
+    notice = e instanceof Error ? e.message : String(e);
+    setTimeout(() => (notice = null), 5000);
+  }
+
+  async function loadMixer() {
+    try {
+      mixer = await api.mixer();
+    } catch (e) {
+      if (online) fail(e);
+    }
+  }
+  async function loadReverb() {
+    try {
+      reverb = await api.reverb();
+    } catch { /* offline */ }
+  }
+
+  function editStrip(ch: number, patch: Partial<Strip>) {
+    if (!mixer) return;
+    lastEdit = Date.now();
+    const m = mix;
+    const s = mixer.current[String(m)][ch];
+    Object.assign(s, patch); // optimistic; the server cache matches after the write
+    for (const [field, value] of Object.entries(patch)) {
+      send(`${m}:${ch}:${field}`, () => api.setStrip({ mix: m, channel: ch, [field]: value }), fail);
+    }
+  }
+
+  function selectMix(i: number) {
+    mix = i;
+    // tells the Orion which mix's meters to report (a view selection, not routing)
+    api.selectMix(i).catch(() => {});
+  }
+
+  function editReverb(param: string, value: number) {
+    const rec = reverb?.current?.[mix];
+    if (!rec) return;
+    lastEdit = Date.now();
+    rec.params[param] = value;
+    send(`rev:${param}`, () => api.setReverb({ mix, param, value }), fail);
+  }
+  function enableReverb(on: boolean) {
+    const rec = reverb?.current?.[mix];
+    if (!rec) return;
+    rec.enabled = on;
+    api.setReverb({ mix, enabled: on }).catch(fail);
+  }
+
+  function busLevel(bus: number, level: number) {
+    const b = snap?.buses?.find((x) => x.bus === bus);
+    if (b) b.level = level;
+    lastEdit = Date.now();
+    send(`bus:${bus}`, () => api.setBusLevel(bus, level), fail);
+  }
+  function busFlag(bus: number, flag: "dim" | "mute" | "mono", on: boolean) {
+    api.setBusFlag(bus, flag, on).catch(fail);
+  }
+
+  async function releaseFromAntelope() {
+    if (!inTauri()) return;
+    releasing = true;
+    try {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await invoke("antelope_service", { action: "stop" });
+    } catch (e) {
+      fail(e);
+    } finally {
+      releasing = false;
+    }
+  }
+
+  onMount(() => {
+    const stop = subscribe(
+      (s) => {
+        streamDown = false;
+        // keep in-progress output edits from being snapped back by the stream
+        if (Date.now() - lastEdit < 600 && snap?.buses) s.buses = snap.buses;
+        snap = s;
+        if (s.online && s.rb_ver !== undefined && s.rb_ver !== lastRb) {
+          lastRb = s.rb_ver;
+          loadMixer();
+          loadReverb();
+        }
+      },
+      () => (streamDown = true),
+    );
+    const poll = setInterval(async () => {
+      try {
+        health = await api.health();
+      } catch {
+        health = null;
+      }
+      // pick up changes made elsewhere (front panel, the Mac) unless mid-gesture
+      if (online && Date.now() - lastEdit > 1500) {
+        loadMixer();
+        loadReverb();
+      }
+    }, 3000);
+    api.health().then((h) => (health = h)).catch(() => {});
+    loadMixer();
+    loadReverb();
+    return () => {
+      stop();
+      clearInterval(poll);
+    };
+  });
+</script>
+
+<main style:--mix={MIXES[mix].color}>
+  <header class="top">
+    <div class="brand">Orion Mixer</div>
+    <nav class="mixes" aria-label="Mixes">
+      {#each MIXES as m, i (m.name)}
+        <button
+          class="mixtab"
+          style:--tab={m.color}
+          aria-current={mix === i ? "page" : undefined}
+          onclick={() => selectMix(i)}>{m.name}</button>
+      {/each}
+    </nav>
+    <div class="status">
+      {#if rate}<span class="rate">{rate}</span>{/if}
+      <span class="pill" class:ok={online}>
+        {#if online}{health?.backend === "mock" ? "Simulated Orion" : "Orion connected"}{:else}Offline{/if}
+      </span>
+    </div>
+  </header>
+
+  {#if !online}
+    <div class="banner" role="status">
+      {#if streamDown && !health}
+        <p><strong>The mixer engine isn't running.</strong> It starts with the app; if this persists, restart Orion Mixer.</p>
+      {:else if health?.reason === "held_by_vendor_service"}
+        <p><strong>Antelope's service is using the Orion.</strong> Only one app can control it at a time. Releasing it stops the Antelope service and Launcher until you start them again; audio keeps playing.</p>
+        {#if inTauri()}
+          <button onclick={releaseFromAntelope} disabled={releasing}>
+            {releasing ? "Waiting for approval…" : "Release from Antelope"}
+          </button>
+        {/if}
+      {:else if health?.reason === "not_found"}
+        <p><strong>No Orion found.</strong> Check that it's powered on and connected over USB.</p>
+      {:else}
+        <p><strong>Connecting to the Orion…</strong></p>
+      {/if}
+    </div>
+  {/if}
+
+  <div class="body">
+    <div class="console" class:dim={!online}>
+      {#if mixer?.available && strips.length}
+        <div class="strips">
+          {#each strips.slice(1) as s (s.ch)}
+            <StripView
+              strip={s}
+              name="Ch {s.ch}"
+              meter={meters?.get(s.ch) ?? 0}
+              showSend={!!mixer.has_send && mixer.send_mixes.includes(mix)}
+              faderMax={mixer.ranges.fader[1]}
+              panRange={mixer.ranges.pan}
+              {anySolo}
+              onedit={(p) => editStrip(s.ch, p)}
+            />
+          {/each}
+        </div>
+        <div class="master-dock">
+          <StripView
+            strip={strips[0]}
+            name="{MIXES[mix].name} out"
+            master
+            meter={null}
+            showSend={false}
+            faderMax={mixer.ranges.fader[1]}
+            panRange={mixer.ranges.pan}
+            {anySolo}
+            onedit={(p) => editStrip(0, p)}
+          />
+        </div>
+      {:else}
+        <p class="empty">The mixer appears here once the Orion is connected.</p>
+      {/if}
+    </div>
+
+    <aside class="side">
+      <ReverbPanel info={reverb} {mix} onparam={editReverb} onenable={enableReverb} />
+      <hr />
+      <OutputsPanel buses={snap?.buses ?? []} onlevel={busLevel} onflag={busFlag} />
+    </aside>
+  </div>
+
+  {#if notice}
+    <div class="toast" role="alert">{notice}</div>
+  {/if}
+</main>
+
+<style>
+  :global(:root) {
+    --bg: #14181d;
+    --panel: #1b2027;
+    --panel-hi: #232a32;
+    --ink-1: #e6e9ed;
+    --ink-2: #a7afb9;
+    --ink-3: #6b7480;
+    --sig: #5fd38a;
+    --hot: #e6c84d;
+    --clip: #f0554a;
+    --legend: "Barlow Condensed", "Segoe UI", system-ui, sans-serif;
+    color-scheme: dark;
+  }
+  :global(html, body) {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink-1);
+    font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
+    overflow: hidden;
+    user-select: none;
+  }
+  main {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 0 18px;
+    height: 52px;
+    background: #0f1216;
+    border-bottom: 1px solid #000;
+    box-shadow: 0 1px 0 #ffffff08;
+  }
+  .brand {
+    font: 700 20px/1 var(--legend);
+    letter-spacing: 0.01em;
+  }
+  .mixes {
+    display: flex;
+    gap: 4px;
+    height: 100%;
+    align-items: stretch;
+  }
+  .mixtab {
+    position: relative;
+    border: 0;
+    background: none;
+    padding: 0 18px;
+    font: 600 17px/1 var(--legend);
+    color: var(--ink-3);
+    cursor: pointer;
+  }
+  .mixtab::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--tab);
+    opacity: 0.25;
+  }
+  .mixtab:hover {
+    color: var(--ink-2);
+  }
+  .mixtab[aria-current="page"] {
+    color: var(--tab);
+  }
+  .mixtab[aria-current="page"]::after {
+    opacity: 1;
+    box-shadow: 0 -2px 12px var(--tab);
+  }
+  .mixtab:focus-visible {
+    outline: 2px solid var(--tab);
+    outline-offset: -4px;
+  }
+  .status {
+    margin-left: auto;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font: 500 15px/1 var(--legend);
+    color: var(--ink-2);
+  }
+  .pill {
+    padding: 5px 10px 5px 22px;
+    border-radius: 12px;
+    background: #1d232a;
+    position: relative;
+  }
+  .pill::before {
+    content: "";
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: var(--clip);
+  }
+  .pill.ok::before {
+    background: var(--sig);
+    box-shadow: 0 0 6px var(--sig);
+  }
+  .banner {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 18px;
+    background: #2a2116;
+    border-bottom: 1px solid #4a3920;
+    color: #f1dcb8;
+  }
+  .banner p {
+    margin: 0;
+    max-width: 78ch;
+  }
+  .banner button {
+    margin-left: auto;
+    flex: none;
+    height: 32px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 4px;
+    background: #e9a23b;
+    color: #1a1206;
+    font: 600 15px/1 var(--legend);
+    cursor: pointer;
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+  }
+  .console {
+    min-width: 0;
+    display: flex;
+    padding: 14px 0 14px 14px;
+    gap: 12px;
+  }
+  .console.dim {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .strips {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scrollbar-color: #39414b transparent;
+  }
+  .master-dock {
+    display: flex;
+    padding: 0 14px 8px 12px;
+    border-left: 1px solid #00000080;
+    box-shadow: -1px 0 0 #ffffff08;
+  }
+  .empty {
+    margin: auto;
+    color: var(--ink-3);
+  }
+  .side {
+    padding: 18px;
+    background: #171b21;
+    border-left: 1px solid #000;
+    overflow-y: auto;
+  }
+  hr {
+    border: 0;
+    height: 1px;
+    background: #ffffff10;
+    margin: 20px 0;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    max-width: 70ch;
+    padding: 10px 16px;
+    border-radius: 6px;
+    background: #3a1c1a;
+    color: #ffd9d4;
+    box-shadow: 0 6px 20px #000a;
+  }
+  @media (max-width: 1100px) {
+    .body {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+    }
+    .side {
+      border-left: 0;
+      border-top: 1px solid #000;
+      max-height: 40vh;
+    }
+  }
+</style>
