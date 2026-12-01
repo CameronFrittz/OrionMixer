@@ -61,10 +61,12 @@ try {
         @('mix-status'),
         @('matrix-status')
     )
+    $env:PYTHONPATH = (Resolve-Path (Join-Path $here '..\backend')).Path
     Push-Location $repo
     foreach ($cmd in $readOnly) {
         Log "`n--- antelope.cli $($cmd -join ' ') ---"
-        $out = & $pyExe @pyArgs -m antelope.cli --profile $profile @cmd 2>&1
+        # orion_backend.antelope_cli = antelope.cli plus the 64-bit Windows HID fix
+        $out = & $pyExe @pyArgs -m orion_backend.antelope_cli --profile $profile @cmd 2>&1
         $out | ForEach-Object { Log "$_" }
         Log "(exit code $LASTEXITCODE)"
     }

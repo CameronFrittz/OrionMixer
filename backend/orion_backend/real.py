@@ -31,6 +31,8 @@ def _offline_reason(profile) -> dict:
 
 def build_app():
     ensure_vendor_on_path()
+    from .winhid import patch_transport
+    patch_transport()  # must precede any device scan (see winhid.py)
     os.environ.setdefault("ANTELOPE_PROFILE", "orion_studio_sc.json")
     from fastapi.middleware.cors import CORSMiddleware
     from webui import server  # noqa: E402  (loads the profile on import)

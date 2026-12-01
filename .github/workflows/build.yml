@@ -55,6 +55,7 @@ jobs:
       - name: Freeze backend sidecar
         run: |
           pip install -r backend/requirements-dev.txt
+          python -m pytest -q backend/tests
           python backend/build_sidecar.py
       - name: Build installer
         working-directory: app
