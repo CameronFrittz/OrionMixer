@@ -65,7 +65,10 @@ def _save(data: dict):
 def _pretty(effect: dict) -> str:
     name = effect["name"]
     if name == effect["id"] and name.islower():     # the catalog has no display name yet
-        return name.replace("_", " ").title()
+        import re
+        words = re.sub(r"(?<=[a-z])(?=\d)", " ", name.replace("_", " ")).split()
+        return " ".join(w.upper() if w in ("ssl", "api", "bae", "rd", "ba", "mg", "uad", "mp", "veq")
+                        else w.capitalize() for w in words)
     return name
 
 

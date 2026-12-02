@@ -101,3 +101,15 @@ def test_input_change_only_touches_mixes_that_match():
     assert set(plan) == {D["mix_ch1"], D["mix_ch3"], D["com_rec"]}
     plan = R.plan_strip_input(rec, 1, "preamp:5", mix=1)      # Mix 2's strip 1 is on its own
     assert plan == {D["mix_ch2"]: [(0, "preamp:5")]}
+
+
+def test_this_mix_only():
+    rec = real()
+    # Preamp 4 is on strip 4 in Mix 1 and Mix 3; change Mix 3 alone
+    plan = R.plan_strip_input(rec, 4, "adat:1", mix=2, only=True)
+    assert plan == {D["mix_ch3"]: [(3, "adat:1")]}
+    v = step(rec, plan)
+    assert [m["input"] for m in v["strips"][3]["mixes"]] == ["preamp:4", "mute", "adat:1", "preamp:12"]
+    # inserts on one mix only: the other mix keeps its direct input
+    plan = R.plan_strip_fx(rec, 2, True, mix=0, only=True)
+    assert D["mix_ch1"] in plan and D["mix_ch3"] not in plan

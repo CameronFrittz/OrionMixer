@@ -267,7 +267,7 @@ class Router:
             raise Refused(f"strip {n} out of range 1..{N_STRIPS}")
         return n - 1
 
-    def _mix_state(self, records: dict, n: int, mix: int):
+    def _mix_state(self, records: dict, n: int, mix: int, only: bool = False):
         """(strip view, this mix's state, mixes that carry the same thing).
 
         Mixes can be routed differently (Antelope's Launcher allows it), so a
@@ -281,8 +281,9 @@ class Router:
             raise Refused("routing hasn't been read from the Orion yet")
         strip = view["strips"][c]
         cur = strip["mixes"][mix]
-        group = [i for i, m in enumerate(strip["mixes"])
-                 if (m["input"], m["afx"]) == (cur["input"], cur["afx"])]
+        group = [mix] if only else [
+            i for i, m in enumerate(strip["mixes"])
+            if (m["input"], m["afx"]) == (cur["input"], cur["afx"])]
         return strip, cur, group
 
     def _afx_users(self, records: dict, k: int, ignore=()) -> int:
@@ -305,12 +306,13 @@ class Router:
                 return k
         raise Refused("every effect channel is already in use by other routing")
 
-    def plan_strip_input(self, records: dict, n: int, source: str, mix: int = 0) -> dict:
+    def plan_strip_input(self, records: dict, n: int, source: str, mix: int = 0,
+                         only: bool = False) -> dict:
         c = self._strip(n)
         if source != MUTE and source.partition(":")[0] not in STRIP_KINDS:
             raise Refused(f"{source!r} can't feed a mixer strip")
         self.encode(source)
-        strip, cur, group = self._mix_state(records, n, mix)
+        strip, cur, group = self._mix_state(records, n, mix, only)
         if strip.get("role"):
             raise Refused(f"strip {n} is the shared reverb return; turn shared reverb off to use it")
         if cur["fx"]:
@@ -325,9 +327,10 @@ class Router:
             plan.update(self._rec_change(records, c, self._dry_target({**strip, "input": source})))
         return plan
 
-    def plan_strip_fx(self, records: dict, n: int, enabled: bool, mix: int = 0) -> dict:
+    def plan_strip_fx(self, records: dict, n: int, enabled: bool, mix: int = 0,
+                      only: bool = False) -> dict:
         c = self._strip(n)
-        strip, cur, group = self._mix_state(records, n, mix)
+        strip, cur, group = self._mix_state(records, n, mix, only)
         if cur["fx"] == enabled:
             return {}
         dests = [self.dest_id[MIX_DESTS[i]] for i in group]
@@ -379,12 +382,14 @@ class StripInput(BaseModel):
     strip: int
     source: str
     mix: int = 0
+    only: bool = False   # change this mix alone, even if other mixes carry the same source
 
 
 class StripFx(BaseModel):
     strip: int
     enabled: bool
     mix: int = 0
+    only: bool = False
 
 
 class OutputSource(BaseModel):
@@ -429,11 +434,11 @@ def mount(app: FastAPI, router: Router, driver: RoutingDriver):
 
     @app.post("/api/orion/routing/strip-input")
     def strip_input(r: StripInput):
-        return run(lambda rec: router.plan_strip_input(rec, r.strip, r.source, r.mix))
+        return run(lambda rec: router.plan_strip_input(rec, r.strip, r.source, r.mix, r.only))
 
     @app.post("/api/orion/routing/strip-fx")
     def strip_fx(r: StripFx):
-        return run(lambda rec: router.plan_strip_fx(rec, r.strip, r.enabled, r.mix))
+        return run(lambda rec: router.plan_strip_fx(rec, r.strip, r.enabled, r.mix, r.only))
 
     @app.post("/api/orion/routing/output")
     def output(r: OutputSource):

@@ -309,7 +309,7 @@
     }
   }
   function setStripInput(strip: number, source: string) {
-    routeStrip(strip, () => api.setStripInput(strip, source, mix));
+    routeStrip(strip, () => api.setStripInput(strip, source, mix, prefs.thisMixOnly));
   }
   function setOutput(output: string, pair: number, source: string) {
     api.setOutputSource(output, pair, source).then((v) => (routing = v), fail);
@@ -330,7 +330,7 @@
     const m = mix;
     routeBusy.add(strip);
     try {
-      if (!stripMix(strip)?.fx) routing = await api.setStripFx(strip, true, m);
+      if (!stripMix(strip)?.fx) routing = await api.setStripFx(strip, true, m, prefs.thisMixOnly);
       const afx = routing?.strips[strip - 1]?.mixes[m].afx;
       if (!afx) throw new Error("No effect channel is available for this strip");
       // a stereo-linked effect channel loads on both sides: bring the other side's strip along
@@ -596,6 +596,14 @@
         title={prefs.show === "all" ? "Showing all 32 strips. Click to hide strips with no input." : "Strips with no input are hidden. Click to show all 32."}
         onclick={() => ((prefs.show = prefs.show === "all" ? "used" : "all"), savePrefs())}>
         {prefs.show === "all" ? "All strips" : hiddenCount ? `In use (+${hiddenCount} hidden)` : "In use"}
+      </button>
+      <button
+        aria-pressed={prefs.thisMixOnly}
+        title={prefs.thisMixOnly
+          ? "Input and insert changes apply to this mix only. Click to also change other mixes that carry the same source."
+          : "Input and insert changes also apply to other mixes that carry the same source. Click to change this mix only."}
+        onclick={() => ((prefs.thisMixOnly = !prefs.thisMixOnly), savePrefs())}>
+        {prefs.thisMixOnly ? "Routing: this mix only" : "Routing: matching mixes"}
       </button>
       <button disabled={!anySolo} onclick={() => clearMix("solo")}>Clear solo</button>
       <button disabled={anySolo || !strips.some((s) => s.ch > 0 && s.mute)} onclick={() => clearMix("mute")}>Unmute all</button>

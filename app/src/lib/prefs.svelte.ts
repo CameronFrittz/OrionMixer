@@ -8,12 +8,13 @@ type Prefs = {
   mixNames: Record<number, string>; // mix 0..3 -> custom name
   pairs: number[]; // left (odd) strip of each stereo pair; the app mirrors the pair's moves
   session: string; // name of the session last saved or recalled
+  thisMixOnly: boolean; // input and insert changes apply to the mix on screen alone
   show: "used" | "all"; // hide strips with no input
   view: string;
   mix: number;
 };
 
-const defaults: Prefs = { stripNames: {}, mixNames: {}, pairs: [], session: "", show: "used", view: "mixer", mix: 0 };
+const defaults: Prefs = { stripNames: {}, mixNames: {}, pairs: [], session: "", thisMixOnly: false, show: "used", view: "mixer", mix: 0 };
 
 function load(): Prefs {
   try {

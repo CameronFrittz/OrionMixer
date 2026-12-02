@@ -1,6 +1,7 @@
 // HTTP client for the backend (Antelope-Ctl device server API, or the mock).
 
-export const BACKEND = "http://127.0.0.1:8714";
+// VITE_ORION_BACKEND lets `npm run dev` use a simulator on another port while the real app is open
+export const BACKEND: string = import.meta.env.VITE_ORION_BACKEND ?? "http://127.0.0.1:8714";
 
 export type Strip = { ch: number; fader: number; pan: number; send: number; mute: boolean; solo: boolean };
 
@@ -216,10 +217,10 @@ export const api = {
     call<EffectsSettings>("/api/orion/effects/name", { type_id, name }),
   // routing writes are read back from the Orion before these return the new view
   routing: () => call<RoutingView>("/api/orion/routing"),
-  setStripInput: (strip: number, source: string, mix: number) =>
-    call<RoutingView>("/api/orion/routing/strip-input", { strip, source, mix }),
-  setStripFx: (strip: number, enabled: boolean, mix: number) =>
-    call<RoutingView>("/api/orion/routing/strip-fx", { strip, enabled, mix }),
+  setStripInput: (strip: number, source: string, mix: number, only = false) =>
+    call<RoutingView>("/api/orion/routing/strip-input", { strip, source, mix, only }),
+  setStripFx: (strip: number, enabled: boolean, mix: number, only = false) =>
+    call<RoutingView>("/api/orion/routing/strip-fx", { strip, enabled, mix, only }),
   setOutputSource: (output: string, pair: number, source: string) =>
     call<RoutingView>("/api/orion/routing/output", { output, pair, source }),
   setStripRec: (strip: number, mode: "dry" | "wet" | "off") =>

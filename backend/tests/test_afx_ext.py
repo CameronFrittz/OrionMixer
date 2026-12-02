@@ -39,7 +39,7 @@ def test_switch_on_loads_named_catalog_effects_and_owner_named_types():
         # type 41 on six channels, which is the Tubechild 670
         sib = {e["id"]: e for e in st["extra"]}
         assert len(sib) == 42 and all(e["loadable"] for e in sib.values())
-        assert (sib["tubechild670"]["type_id"], sib["tubechild670"]["name"]) == (41, "Tubechild670")
+        assert (sib["tubechild670"]["type_id"], sib["tubechild670"]["name"]) == (41, "Tubechild 670")
         by_type = {e["type_id"]: e["name"] for e in st["extra"]}
         assert sib["guitar_amp"]["name"] == "Guitar Amp" and by_type[66] == "VEQ-432C"
         assert (by_type[3], by_type[4], by_type[14]) == ("Guitar Amp", "Guitar Cab", "Lang")
