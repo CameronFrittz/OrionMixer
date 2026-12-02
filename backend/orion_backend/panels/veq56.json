@@ -10,7 +10,8 @@
    "bypassed": "Veq56BypassButton/default/released@2x.png",
    "x": 52,
    "y": 47,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

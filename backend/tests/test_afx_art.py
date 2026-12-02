@@ -90,6 +90,59 @@ def test_layout_validation():
     bad(lambda l: l.update(effect="memory_brigade"), effect_id="memory_brigade")   # no afx_params layout
 
 
+def test_bypass_toggles_and_meters():
+    panels = afx_art.panels()
+    toggles = 0
+    for eid, panel in panels.items():
+        layout = panel["layout"]
+        for face in [layout] + (layout.get("variants") or {}).get("faces", []):
+            for s in face.get("static", []):
+                if "bypassed" in s and "VuMeter/" not in s["image"]:
+                    assert s.get("toggle") == "bypass", f"{eid}: {s['image']} follows bypass but can't be clicked"
+                    toggles += 1
+                assert "toggle" not in s or "bypassed" in s
+    assert toggles >= 50
+    with_meters = {eid for eid, p in panels.items() if p["layout"].get("meters")}
+    assert {"uad_1176", "tubechild670", "opto2a", "ssl4kbus"} <= with_meters
+    for eid in with_meters:
+        for m in panels[eid]["layout"]["meters"]:
+            assert m["image"] in panels[eid]["images"] and m["clip"]["image"] in panels[eid]["images"]
+    opto = panels["opto2a"]["layout"]["meters"][0]
+    assert opto["source_control"] == {"control": "meter", "output": [1]}
+    assert panels["ssl4kbus"]["layout"]["meters"][0]["source"] == "gain_reduction"
+
+    good = copy.deepcopy(panels["tubechild670"]["layout"])
+
+    def bad(change):
+        layout = copy.deepcopy(good)
+        change(layout)
+        with pytest.raises(afx_art.Invalid):
+            afx_art.validate(layout, "tubechild670")
+
+    needle = lambda l: l["meters"][0]                                     # noqa: E731
+    afx_art.validate(good, "tubechild670")
+    bad(lambda l: l["static"][0].update(toggle="bypass"))                 # the meter picture has no bypassed picture
+    bad(lambda l: l["static"][1].update(toggle="power"))
+    bad(lambda l: needle(l).update(kind="bar"))
+    bad(lambda l: needle(l).update(source="input"))
+    bad(lambda l: needle(l).update(image="../x.png"))
+    bad(lambda l: needle(l).update(frame_w=0))
+    bad(lambda l: needle(l).update(rest="12"))
+    bad(lambda l: needle(l).pop("marks"))                                 # an output needle needs its scale
+    bad(lambda l: needle(l).update(marks=[[0, 10]]))
+    bad(lambda l: needle(l).update(marks=[[3, 40], [0, 20]]))              # readings must rise
+    bad(lambda l: needle(l).update(marks=[[0, 20], [3, 20]]))
+    bad(lambda l: needle(l).update(source_control={"control": "nope", "output": [1]}))
+    bad(lambda l: needle(l).update(source_control={"control": "time_constant", "output": [9]}))
+    bad(lambda l: needle(l).update(clip={"image": "A/b.png", "x": 1}))
+    bad(lambda l: needle(l).update(gain_reduction=True))
+    bad(lambda l: l.update(meters={}))
+    gr = copy.deepcopy(good)
+    gr["meters"][0].update(source="gain_reduction")
+    gr["meters"][0].pop("marks")
+    afx_art.validate(gr, "tubechild670")                                  # a resting GR needle needs no scale
+
+
 def test_a_bad_layout_file_is_not_served(tmp_path, monkeypatch):
     good = afx_art.panels()["lang"]["layout"]
     (tmp_path / "lang.json").write_text(json.dumps(good), encoding="utf-8")

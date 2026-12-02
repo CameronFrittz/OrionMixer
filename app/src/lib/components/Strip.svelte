@@ -16,6 +16,7 @@
     route = null,
     sources = [],
     inserts = null,
+    bypassedInserts = [],
     busy = false,
     onsource,
     onaddinsert,
@@ -54,6 +55,8 @@
     route?: StripRoute | null;
     sources?: SourceOption[];
     inserts?: string[] | null;
+    /** per insert: known to be bypassed on the Orion (read this session) */
+    bypassedInserts?: boolean[];
     busy?: boolean;
     onsource?: (key: string) => void;
     onaddinsert?: () => void;
@@ -164,7 +167,8 @@
   {#if inserts && onaddinsert && !isReturn}
     <div class="inserts" aria-label="{name} inserts">
       {#each inserts.slice(0, 3) as fx, i (i)}
-        <button class="ins" title="{fx} (open in Effects)" onclick={() => onopeninsert?.(i)}>{fx}</button>
+        <button class="ins" class:bypassed={bypassedInserts[i]}
+          title="{fx}{bypassedInserts[i] ? ' (bypassed)' : ''} (open in Effects)" onclick={() => onopeninsert?.(i)}>{fx}</button>
       {/each}
       {#if inserts.length > 3}
         <button class="ins more" onclick={() => onopeninsert?.(3)}>+{inserts.length - 3} more</button>
@@ -317,6 +321,11 @@
     color: #e7dcff;
     background: linear-gradient(#2c2540, #241f34);
     box-shadow: inset 2px 0 0 #b48df0;
+  }
+  .ins.bypassed {
+    opacity: 0.45;
+    text-decoration: line-through;
+    box-shadow: inset 2px 0 0 #6b6478;
   }
   .ins.more {
     color: var(--ink-2);

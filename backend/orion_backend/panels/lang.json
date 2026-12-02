@@ -9,7 +9,8 @@
    "image": "LangBypassButton/default/released.png",
    "bypassed": "LangBypassButton/default/pressed.png",
    "x": 80,
-   "y": 133
+   "y": 133,
+   "toggle": "bypass"
   }
  ],
  "controls": [

@@ -9,7 +9,8 @@
    "image": "Ssl4kStripBypassButton/default/pressed.png",
    "bypassed": "Ssl4kStripBypassButton/default/released.png",
    "x": 8,
-   "y": 136
+   "y": 136,
+   "toggle": "bypass"
   }
  ],
  "controls": [

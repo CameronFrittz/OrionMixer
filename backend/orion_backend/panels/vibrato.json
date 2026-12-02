@@ -10,7 +10,8 @@
    "bypassed": "VibratoBypass/default/pressed@2x.png",
    "x": 55,
    "y": 81,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

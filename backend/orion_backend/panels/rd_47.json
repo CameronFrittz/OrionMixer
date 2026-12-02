@@ -10,7 +10,8 @@
    "bypassed": "Rd47PowerSwitch/default/pressed@2x.png",
    "scale": 0.5,
    "x": 178,
-   "y": 79
+   "y": 79,
+   "toggle": "bypass"
   }
  ],
  "controls": [

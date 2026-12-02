@@ -9,7 +9,8 @@
    "image": "HeliosBypassButton/default/released.png",
    "bypassed": "HeliosBypassButton/default/pressed.png",
    "x": 54,
-   "y": 77
+   "y": 77,
+   "toggle": "bypass"
   }
  ],
  "controls": [

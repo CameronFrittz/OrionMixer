@@ -4,6 +4,7 @@
   import PluginPanel from "./PluginPanel.svelte";
   import { untrack } from "svelte";
   import { api } from "../api";
+  import { activeOf, remember, rememberChange } from "../bypass.svelte";
   import type { AfxChainChange, AfxEffect, AfxPanel, AfxState, EffectParamControl, EffectParams, EffectsSettings } from "../api";
 
   let {
@@ -16,8 +17,11 @@
     onexperimental,
     onname,
     focus = null,
+    meterFor,
   }: {
     focus?: { ch: number; slot: number } | null;
+    /** what the faceplate needles show for an AFX channel (0-based): the mixer strip it feeds */
+    meterFor?: (afx: number) => { level: number | null; note: string };
     settings?: EffectsSettings | null;
     onexperimental?: (enabled: boolean) => void;
     onname?: (type: number, name: string) => void;
@@ -94,7 +98,7 @@
     fxBusy = true;
     run(selected.ch, selected.slot)
       .then(
-        (r) => gen === fxGen && ((fx = r), (fxError = "")),
+        (r) => gen === fxGen && ((fx = r), (fxError = ""), remember(r.type_id, r.instance, r.active)),
         (e) => gen === fxGen && (fxError = e instanceof Error ? e.message : String(e)),
       )
       .finally(() => {
@@ -136,6 +140,48 @@
       .map(([raw, label]) => ({ raw: Number(raw), label }))
       .sort((a, b) => order(a.raw) - order(b.raw));
   }
+
+  // ---- experimental: bypass (backend afx_bypass.py). The state is read only when asked (or with
+  // the settings), remembered for this session, and every change is read back by the backend.
+  let bpBusy = $state(false);
+  let bpError = $state("");
+  const selActive = $derived(selSlot && selSlot.type ? activeOf(selSlot.type, selSlot.instance) : undefined);
+  $effect(() => {
+    fxKey;
+    untrack(() => (bpError = ""));
+  });
+  function bpRequest<T>(run: () => Promise<T>, done: (r: T) => void) {
+    bpBusy = true;
+    bpError = "";
+    run()
+      .then(done, (e) => (bpError = e instanceof Error ? e.message : String(e)))
+      .finally(() => (bpBusy = false));
+  }
+  function readBypass() {
+    if (!selected) return;
+    const { ch, slot } = selected;
+    bpRequest(() => api.effectBypass(ch, slot), (r) => rememberChange(r, rack));
+  }
+  function setBypass(active: boolean) {
+    if (!selected) return;
+    const { ch, slot } = selected;
+    bpRequest(() => api.setEffectBypass(ch, slot, active), (r) => {
+      rememberChange(r, rack);
+      if (fx && fx.type_id === r.type_id && fx.instance === r.instance) fx.active = r.active;
+    });
+  }
+  function setChannelBypass(active: boolean) {
+    if (!selected) return;
+    const ch = selected.ch;
+    bpRequest(() => api.setChannelBypass(ch, active), (r) => {
+      for (const e of r.effects) {
+        rememberChange(e, rack);
+        if (fx && fx.type_id === e.type_id && fx.instance === e.instance) fx.active = e.active;
+      }
+    });
+  }
+  const isBypassed = (s: { type: number; instance: number }) => !!s.type && activeOf(s.type, s.instance) === false;
+  const meter = $derived(selected && meterFor ? meterFor(selected.ch) : { level: null, note: "" });
 
   // ---- the effect's own faceplate (backend afx_art.py), where Antelope's pictures are installed.
   // Layouts are fetched once per effect type; no panel = the sliders are all there is.
@@ -262,10 +308,11 @@
                         <button
                           class="slot full"
                           class:locked={!known(s.type)}
+                          class:bypassed={isBypassed(s)}
                           class:sel={selected?.ch === ch && selected.slot === slot}
                           class:over={over?.ch === ch && over.slot === slot}
                           draggable={writable && known(s.type)}
-                          title={known(s.type) ? name(s.type) : `${name(s.type)}: loaded by Antelope's software. Orion Mixer can't move or remove it yet.`}
+                          title={(known(s.type) ? name(s.type) : `${name(s.type)}: loaded by Antelope's software. Orion Mixer can't move or remove it yet.`) + (isBypassed(s) ? " (bypassed)" : "")}
                           ondragstart={() => (drag = { ch, slot })}
                           ondragend={() => (drag = over = null)}
                           ondragover={(e) => drag?.ch === ch && (e.preventDefault(), (over = { ch, slot }))}
@@ -294,6 +341,36 @@
           <h2>{name(selSlot.type)}</h2>
           {#if selEffect?.panel?.description}<p class="desc">{selEffect.panel.description}</p>{/if}
         </div>
+        {#if settings?.experimental}
+          <div class="bypass" aria-label="Bypass">
+            {#if selActive === undefined}
+              {#if canReadFx && !fx}
+                <span class="bp-note">Reading the settings also tells whether it is bypassed.</span>
+              {:else}
+                <button class="read small" disabled={bpBusy} onclick={readBypass}>
+                  {bpBusy ? "Reading…" : "Read state"}
+                </button>
+                <span class="bp-note">Active or bypassed? Asks the Orion.</span>
+              {/if}
+            {:else}
+              <div class="seg" role="radiogroup" aria-label="Processing">
+                <button role="radio" aria-checked={selActive === true} disabled={bpBusy}
+                  onclick={() => selActive === false && setBypass(true)}>Active</button>
+                <button role="radio" class="off" aria-checked={selActive === false} disabled={bpBusy}
+                  onclick={() => selActive === true && setBypass(false)}>Bypassed</button>
+              </div>
+            {/if}
+            <div class="bp-all">
+              <button disabled={bpBusy} onclick={() => setChannelBypass(false)}
+                title="Bypass every effect on AFX {selected.ch + 1} (and its linked partner), one at a time, each read back">
+                Bypass all on AFX {selected.ch + 1}</button>
+              <button disabled={bpBusy} onclick={() => setChannelBypass(true)}>Enable all</button>
+            </div>
+            <span class="bp-note">Experimental: bypass has only been seen in captures, never sent by this app to a
+              real Orion. Each change is read back; a mismatch switches bypass off until restart.</span>
+            {#if bpError}<p class="fx-error" role="alert">{bpError}</p>{/if}
+          </div>
+        {/if}
         {#if editable && selEffect?.panel}
           <div class="controls">
             {#each selEffect.panel.controls as c (c.id)}
@@ -332,7 +409,7 @@
                 ? "Control layout: observed on an Orion."
                 : "Control layout: from Antelope's other interfaces, not yet confirmed on the Orion."}
               Untested on a real Orion.
-              {#if fx.active === false}<b>This effect is bypassed on the Orion.</b>{/if}
+              {#if selActive === false}<b>This effect is bypassed on the Orion.</b>{/if}
               {#if fx.mirrored}Linked: changes also go to the other side of the pair.{/if}
             </p>
             {#if fxPanel}
@@ -418,7 +495,7 @@
         <div class="sheet-head">
           <span class="where">AFX {selected.ch + 1} · slot {selected.slot + 1}</span>
           <h2>{fx.name}</h2>
-          {#if fx.active === false}<span class="tag">Bypassed on the Orion</span>{/if}
+          {#if selActive === false}<span class="tag">Bypassed on the Orion</span>{/if}
           {#if fx.mirrored}<span class="tag">Linked: both sides change</span>{/if}
           {#if !writable}<span class="tag">Editing is paused</span>{/if}
           <!-- svelte-ignore a11y_autofocus -->
@@ -426,7 +503,10 @@
             onclick={() => (panelOpen = false)}>✕</button>
         </div>
         <PluginPanel panel={fxPanel} params={fx} valueOf={fxValue} shown={fxShown} locked={fxLocked}
-          bypassed={fx.active === false} maxHeight={Math.max(160, viewH - 230)} onchange={panelChange} />
+          bypassed={selActive === false} maxHeight={Math.max(160, viewH - 230)} onchange={panelChange}
+          ontoggle={settings?.experimental && selActive !== undefined ? () => setBypass(selActive === false) : undefined}
+          toggleBusy={bpBusy} level={meter.level} meterNote={meter.note} />
+        {#if bpError}<p class="fx-error" role="alert">{bpError}</p>{/if}
         {#if fxError}<p class="fx-error" role="alert">{fxError}</p>{/if}
         <p class="sheet-foot">
           Drag a knob up or down (Shift for fine), scroll, or use the arrow keys; click a switch; double-click a
@@ -605,6 +685,13 @@
     box-shadow: inset 0 1px 0 #ffffff0d;
     cursor: default;
   }
+  .slot.full.bypassed {
+    opacity: 0.45;
+    box-shadow: inset 0 1px 0 #ffffff0d;
+  }
+  .slot.full.bypassed .nm {
+    text-decoration: line-through;
+  }
   .slot.sel {
     outline: 2px solid var(--accent);
     outline-offset: 1px;
@@ -716,6 +803,42 @@
     background: #232a32;
     color: var(--ink-1);
     font: 600 14px/1 var(--legend);
+    cursor: pointer;
+  }
+  .bypass {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #1d2229;
+  }
+  .bypass .seg {
+    flex: 1 1 100%;
+  }
+  .bypass .seg button.off[aria-checked="true"] {
+    background: #4a3a1c;
+    color: #f1dcb8;
+  }
+  .bp-note {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .bp-all {
+    display: flex;
+    gap: 6px;
+  }
+  .bp-all button,
+  .read.small {
+    height: 24px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 4px;
+    background: #232a32;
+    color: var(--ink-2);
+    font: 600 12.5px/1 var(--legend);
     cursor: pointer;
   }
   .read.open {

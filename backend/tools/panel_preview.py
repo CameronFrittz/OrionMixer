@@ -14,12 +14,17 @@ repository (the tool refuses a folder inside it).
 
     # a few frames of a strip (or several pictures) side by side, to see which end is the minimum
     python backend/tools/panel_preview.py --sheet LangPot/default/sprite.png --out ...
+
+    # meters: output needles at a level in dBFS (default: at rest); --bypassed shows the bypass pictures
+    python backend/tools/panel_preview.py uad_1176 --level -18 --out ...
 """
 from __future__ import annotations
 
 import argparse
 import sys
 from pathlib import Path
+
+import math
 
 from PIL import Image, ImageChops, ImageDraw
 
@@ -83,6 +88,49 @@ def draw_control(canvas: Image.Image, c: dict, p: dict, value: int, root: Path):
         put(_open(c["handle"], root), d if c["axis"] == "x" else 0, d if c["axis"] == "y" else 0)
 
 
+ZERO_VU_DBFS = -18      # the UI's assumption (PluginPanel.svelte): 0 VU = -18 dBFS
+
+
+def needle_angle(m: dict, vu: float | None) -> float:
+    """Angle of a needle for a reading in VU (None = no signal); PluginPanel does the same."""
+    marks = m.get("marks")
+    if vu is None or not marks:
+        return m["rest"]
+    if vu >= marks[-1][0]:
+        return marks[-1][1]
+    if vu < marks[0][0]:        # below the printed scale: amplitude-linear down to the rest position
+        f = 10 ** ((vu - marks[0][0]) / 20)
+        return m["rest"] + f * (marks[0][1] - m["rest"])
+    for (r0, a0), (r1, a1) in zip(marks, marks[1:]):
+        if r0 <= vu <= r1:
+            return a0 + (vu - r0) / (r1 - r0) * (a1 - a0)
+    return marks[-1][1]
+
+
+def draw_meter(canvas: Image.Image, m: dict, vu: float | None, root: Path):
+    k = m.get("scale", 1)
+    img = _open(m["image"], root)
+    if k != 1:
+        img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
+    px, py = m.get("pivot_x", m["frame_w"] / 2) * k, m.get("pivot_y", m["frame_h"]) * k
+    w, h = img.size
+    r = math.ceil(max(math.hypot(a, b) for a in (px, w - px) for b in (py, h - py))) + 2
+    pad = Image.new("RGBA", (2 * r, 2 * r), (0, 0, 0, 0))
+    pad.paste(img, (round(r - px), round(r - py)))
+    pad = pad.rotate(-needle_angle(m, vu), resample=Image.BICUBIC, center=(r, r))
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    layer.paste(pad, (round(m["x"] - r), round(m["y"] - r)))
+    clip = m.get("clip")
+    if clip:
+        cimg, ck = _open(clip["image"], root), clip.get("scale", 1)
+        if ck != 1:
+            cimg = cimg.resize((round(cimg.width * ck), round(cimg.height * ck)), Image.LANCZOS)
+        window = Image.new("L", canvas.size, 0)
+        window.paste(cimg.getchannel("A"), (clip["x"], clip["y"]))
+        layer.putalpha(ImageChops.multiply(layer.getchannel("A"), window))
+    canvas.alpha_composite(layer)
+
+
 def _paste(canvas: Image.Image, img: Image.Image, x: int, y: int):
     """alpha_composite that tolerates pictures hanging over the edge."""
     layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
@@ -100,7 +148,8 @@ def face_of(layout: dict, value: int | None) -> dict:
 
 
 def compose(effect: str, out: Path, pos: float | None, sets: dict[str, int], face_value: int | None,
-            grid: int, boxes: bool, crop: tuple[int, int, int, int] | None = None, zoom: float = 1) -> Path:
+            grid: int, boxes: bool, crop: tuple[int, int, int, int] | None = None, zoom: float = 1,
+            level: float | None = None, bypassed: bool = False) -> Path:
     root = afx_art.art_root()
     if root is None:
         sys.exit("Antelope's artwork was not found on this computer (set ORION_AFX_ART to its afx folder).")
@@ -115,9 +164,17 @@ def compose(effect: str, out: Path, pos: float | None, sets: dict[str, int], fac
         bg = bg.resize(canvas.size, Image.LANCZOS)
     _paste(canvas, bg, 0, 0)
     for s in face.get("static", []):
-        img, k = _open(s["image"], root), s.get("scale", 1)
+        img, k = _open(s["bypassed"] if bypassed and "bypassed" in s else s["image"], root), s.get("scale", 1)
         _paste(canvas, img if k == 1 else img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS),
                s["x"], s["y"])
+    for m in face.get("meters", []):
+        output = m["source"] == "output"
+        sc = m.get("source_control")
+        if sc:
+            v = sets.get(sc["control"])
+            output = v is not None and v in sc["output"]
+        vu = None if level is None or not output else level - ZERO_VU_DBFS
+        draw_meter(canvas, m, vu, root)
     for c in face["controls"]:
         p = params[c["control"]]
         value = sets.get(c["control"])
@@ -141,7 +198,7 @@ def compose(effect: str, out: Path, pos: float | None, sets: dict[str, int], fac
             d.line((0, gy, canvas.width, gy), fill=(255, 0, 255, 110))
             d.text((1, gy + 1), str(gy), fill=(255, 255, 0, 255))
     name = effect + (f"_face{face_value}" if face_value is not None else "") + \
-        ("" if pos is None else f"_pos{round(pos * 100)}") + ("_grid" if grid or boxes else "")
+        ("" if pos is None else f"_pos{round(pos * 100)}") + ("_grid" if grid or boxes else "") +         ("" if level is None else f"_level{round(level)}") + ("_bypassed" if bypassed else "")
     if crop:
         x, y, w, h = crop
         canvas = canvas.crop((x, y, x + w, y + h))
@@ -249,6 +306,8 @@ def main():
     ap.add_argument("--boxes", action="store_true", help="outline each control's box")
     ap.add_argument("--crop", metavar="X,Y,W,H", help="only this part of the preview")
     ap.add_argument("--zoom", type=float, default=1, help="enlarge the preview (to check a knob against its scale)")
+    ap.add_argument("--level", type=float, help="output level in dBFS for the meters (default: no signal)")
+    ap.add_argument("--bypassed", action="store_true", help="draw the bypass pictures")
     ap.add_argument("--measure", metavar="IMAGE", help="print a picture's size and inferred frames")
     ap.add_argument("--sheet", nargs="+", metavar="IMAGE", help="frames of a strip / several pictures side by side")
     ap.add_argument("--frames", type=int, help="with --sheet: frame count, if it can't be inferred")
@@ -267,7 +326,7 @@ def main():
         key, _, raw = item.partition("=")
         sets[key] = int(raw)
     crop = tuple(int(n) for n in a.crop.split(",")) if a.crop else None
-    compose(a.effect, a.out, a.pos, sets, a.face, a.grid, a.boxes, crop, a.zoom)
+    compose(a.effect, a.out, a.pos, sets, a.face, a.grid, a.boxes, crop, a.zoom, a.level, a.bypassed)
 
 
 if __name__ == "__main__":

@@ -10,7 +10,8 @@
    "bypassed": "Studer089Switch/default/pressed@2x.png",
    "x": 21,
    "y": 92,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   },
   {
    "image": "Studer089CutSlider/default/background@2x.png",

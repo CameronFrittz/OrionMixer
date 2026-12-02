@@ -25,7 +25,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from . import ALLOWED_ORIGINS, __version__, afx_art, afx_ext, afx_params, console, inputs, mock_afx, mock_routing, sessions, vendor_root
+from . import ALLOWED_ORIGINS, __version__, afx_art, afx_bypass, afx_ext, afx_params, console, inputs, mock_afx, mock_routing, sessions, vendor_root
 
 N_MIXES = 4
 N_STRIPS = 32
@@ -362,7 +362,11 @@ class MockMixer:
 afx_ext.mount(app)
 _rack = mock_afx.mount(app)
 _params = mock_afx.MockParams()
-afx_params.mount(app, _rack.state, _params)   # experimental effect settings
+_rack.on_unload.append(_params.unloaded)
+_param_service = afx_params.mount(app, _rack.state, _params)   # experimental effect settings
+afx_bypass.mount(app, _rack.state, _params, _param_service.lock)   # experimental effect bypass
+from . import meter_probe  # noqa: E402
+meter_probe.mount(app, available=False)       # the meter finder needs the real Orion
 afx_art.mount(app)                            # effect faceplates (layouts + Antelope's own pictures, if installed)
 _router, _routes = mock_routing.mount(app)
 class MockReverb:

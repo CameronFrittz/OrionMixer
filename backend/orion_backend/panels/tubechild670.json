@@ -1,6 +1,6 @@
 {
  "effect": "tubechild670",
- "notes": "Knobs placed on the printed scales: Input Gain, Threshold, Output Gain (the big pot strip, Output drawn at 72%: guessed size) and Time Constant (chicken-head pot, 6 steps = raw 0..5). Direction is assumed, raw minimum = fully anticlockwise: Input/Output Gain 0 points at the printed 20, Threshold 0 at the printed 0; check against the Orion. Shown but not controls: the POWER knob (follows the effect's bypass state; which picture means on is assumed) and the VU meter, whose position is a guess and whose needle is not drawn. Left out: Tubechild670Led (position unknown), the level meter slot at the right.",
+ "notes": "Knobs placed on the printed scales: Input Gain, Threshold, Output Gain (the big pot strip, Output drawn at 72%: guessed size) and Time Constant (chicken-head pot, 6 steps = raw 0..5). Direction is assumed, raw minimum = fully anticlockwise: Input/Output Gain 0 points at the printed 20, Threshold 0 at the printed 0; check against the Orion. Shown but not controls: the POWER knob (follows the effect's bypass state; which picture means on is assumed) and the VU meter, whose position is a guess and its needle shows the output level (meters; pivot and scale marks measured on the picture, 0 VU = -18 dBFS assumed). Left out: Tubechild670Led (position unknown), the level meter slot at the right.",
  "background": "Tubechild670/default/background.png",
  "width": 908,
  "height": 215,
@@ -14,7 +14,8 @@
    "image": "Tubechild670BypassPot/default/released.png",
    "bypassed": "Tubechild670BypassPot/default/pressed.png",
    "x": 278,
-   "y": 36
+   "y": 36,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -78,6 +79,53 @@
    "scale": 0.72,
    "x": 720,
    "y": 76
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "output",
+   "image": "Tubechild670VuMeter/default/layers/needle.png",
+   "frame_w": 6,
+   "frame_h": 74,
+   "scale": 0.9,
+   "pivot_x": 3,
+   "pivot_y": 73.3,
+   "x": 205,
+   "y": 133,
+   "rest": -51,
+   "marks": [
+    [
+     -20,
+     -47.5
+    ],
+    [
+     -10,
+     -35
+    ],
+    [
+     -5,
+     -16
+    ],
+    [
+     -3,
+     -4.4
+    ],
+    [
+     0,
+     23
+    ],
+    [
+     3,
+     46
+    ]
+   ],
+   "clip": {
+    "image": "Tubechild670VuMeter/default/layers/mask.png",
+    "x": 125,
+    "y": 19
+   },
+   "label": "Output level"
   }
  ]
 }

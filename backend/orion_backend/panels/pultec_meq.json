@@ -9,7 +9,8 @@
    "image": "PultecSwitch/default/released.png",
    "bypassed": "PultecSwitch/default/pressed.png",
    "x": 86,
-   "y": 134
+   "y": 134,
+   "toggle": "bypass"
   }
  ],
  "controls": [

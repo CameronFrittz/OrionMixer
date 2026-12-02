@@ -9,7 +9,8 @@
    "image": "Api550BBypassButton/default/released.png",
    "bypassed": "Api550BBypassButton/default/pressed.png",
    "x": 746,
-   "y": 141
+   "y": 141,
+   "toggle": "bypass"
   }
  ],
  "controls": [

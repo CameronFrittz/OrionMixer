@@ -13,9 +13,11 @@ where each control sits on the background and which picture shows it.
      "background": "Folder/default/background.png", "width": px, "height": px,
      "controls": [control, ...],
      "static": [{"image", "x", "y", optional "scale", "bypassed": picture shown
-                 instead while the effect is bypassed}, ...],
+                 instead while the effect is bypassed, "toggle": "bypass" (with
+                 "bypassed": clicking it bypasses / enables the effect)}, ...],
+     "meters": [meter, ...],
      "variants": {"control": "<id>", "faces": [{"value": raw, "name": "...",
-                  "background", "width", "height", "controls", "static"}, ...]}}
+                  "background", "width", "height", "controls", "static", "meters"}, ...]}}
 
 `variants` is optional: for an effect whose whole faceplate depends on one
 setting (the guitar amp's model), the face whose `value` equals that control's
@@ -45,6 +47,28 @@ The value picks the frame (angle, position) linearly between the parameter's
 min and max, frame 0 = min; "invert" swaps the ends. With "values" (raw values
 in frame order) the control only ever takes those values.
 
+A meter (optional, drawn above the statics and below the controls; it has no
+setting of its own):
+
+    {"kind": "needle", "source": "output" | "gain_reduction",
+     "image": needle picture, "frame_w", "frame_h" (its size in the file),
+     optional "scale", "pivot_x", "pivot_y" (the point it turns about, inside
+     the picture; default the middle of its bottom edge),
+     "x", "y" (where that point sits on the background),
+     "rest": angle with no signal (degrees clockwise from upright),
+     "marks": [[reading, angle], ...] printed scale marks, readings in VU (dB)
+              rising; needed unless the source is gain_reduction,
+     optional "source_control": {"control": "<id>", "output": [raw, ...]}: the
+              meter shows output only while that setting has one of those values,
+     optional "clip": {"image", "x", "y", optional "scale"}: the needle is only
+              drawn where that picture is opaque (the meter's window),
+     optional "label"}
+
+What the app can show: the Orion streams one level per mixer strip, and a strip
+fed by an AFX channel reads that channel's output (after the effects). Gain
+reduction is NOT decoded anywhere, so a gain_reduction needle (or an output one
+whose source_control says GR) stays at `rest`.
+
 Layouts are checked against afx_params when loaded; one that fails is not served.
 """
 from __future__ import annotations
@@ -67,11 +91,15 @@ KINDS = ("knob", "stepped", "switch", "slider")
 MAX_SIDE = 4096
 CACHE = "private, max-age=2592000"       # 30 days; the files only change with Antelope's installer
 
-_FACE_KEYS = {"background", "width", "height", "controls", "static"}
+_FACE_KEYS = {"background", "width", "height", "controls", "static", "meters"}
 _TOP_KEYS = _FACE_KEYS | {"effect", "notes", "variants"}
 _CONTROL_KEYS = {"control", "kind", "x", "y", "frame_w", "frame_h", "scale", "invert", "values", "label",
                  "image", "frames", "axis", "frame_min", "frame_max", "images", "pointer", "angle_min", "angle_max", "angles", "under", "over",
                  "handle", "travel"}
+_STATIC_KEYS = {"image", "x", "y", "bypassed", "scale", "toggle"}
+_METER_KEYS = {"kind", "source", "image", "frame_w", "frame_h", "scale", "pivot_x", "pivot_y", "x", "y", "rest",
+               "marks", "source_control", "clip", "label"}
+METER_SOURCES = ("output", "gain_reduction")
 _SEGMENT = re.compile(r"^[A-Za-z0-9_@+\-. ]+$")
 
 _lock = threading.Lock()
@@ -251,10 +279,55 @@ def _check_face(face, params: dict[str, dict], where: str) -> set[str]:
     static = face.get("static", [])
     _need(isinstance(static, list), f"{where}: static must be a list")
     for i, s in enumerate(static):
-        _need(isinstance(s, dict) and {"image", "x", "y"} <= set(s) <= {"image", "x", "y", "bypassed", "scale"}
+        _need(isinstance(s, dict) and {"image", "x", "y"} <= set(s) <= _STATIC_KEYS
               and _int(s["x"], -MAX_SIDE, MAX_SIDE) and _int(s["y"], -MAX_SIDE, MAX_SIDE)
               and _num(s.get("scale", 1), 0.05, 8), f"{where} static {i}: needs image, x, y")
+        _need("toggle" not in s or (s["toggle"] == "bypass" and "bypassed" in s),
+              f"{where} static {i}: toggle must be \"bypass\", on a picture with a bypassed picture")
         images.update(_image(s[k], f"{where} static {i}") for k in ("image", "bypassed") if k in s)
+    meters = face.get("meters", [])
+    _need(isinstance(meters, list) and len(meters) <= 8, f"{where}: meters must be a short list")
+    for i, m in enumerate(meters):
+        images |= _check_meter(m, params, f"{where} meter {i}")
+    return images
+
+
+def _check_meter(m, params: dict[str, dict], where: str) -> set[str]:
+    """Checks one meter; returns the pictures it uses."""
+    _need(isinstance(m, dict), f"{where}: not an object")
+    _need(not set(m) - _METER_KEYS, f"{where}: unknown keys {sorted(set(m) - _METER_KEYS)}")
+    _need(m.get("kind") == "needle", f"{where}: kind must be \"needle\"")
+    _need(m.get("source") in METER_SOURCES, f"{where}: source must be one of {METER_SOURCES}")
+    images = {_image(m.get("image"), where)}
+    _need(_int(m.get("frame_w"), 1, MAX_SIDE) and _int(m.get("frame_h"), 1, MAX_SIDE), f"{where}: frame_w / frame_h")
+    _need(_num(m.get("scale", 1), 0.05, 8), f"{where}: scale")
+    _need(_num(m.get("pivot_x", 0), -MAX_SIDE, MAX_SIDE) and _num(m.get("pivot_y", 0), -MAX_SIDE, MAX_SIDE),
+          f"{where}: pivot_x / pivot_y")
+    _need(_num(m.get("x"), -MAX_SIDE, MAX_SIDE) and _num(m.get("y"), -MAX_SIDE, MAX_SIDE), f"{where}: x / y")
+    _need(_num(m.get("rest"), -180, 180), f"{where}: rest must be an angle")
+    _need(isinstance(m.get("label", ""), str), f"{where}: label")
+    marks = m.get("marks")
+    sc = m.get("source_control")
+    if marks is not None or m["source"] == "output" or sc is not None:
+        _need(isinstance(marks, list) and 2 <= len(marks) <= 24
+              and all(isinstance(k, list) and len(k) == 2 and _num(k[0], -96, 24) and _num(k[1], -180, 180)
+                      for k in marks)
+              and all(a[0] < b[0] for a, b in zip(marks, marks[1:])),
+              f"{where}: marks must be [reading, angle] pairs with rising readings")
+        _need(all(a[1] != b[1] for a, b in zip(marks, marks[1:])), f"{where}: two marks at one angle")
+    if sc is not None:
+        _need(isinstance(sc, dict) and set(sc) == {"control", "output"}, f"{where}: source_control needs control and output")
+        p = params.get(sc["control"]) if isinstance(sc["control"], str) else None
+        _need(p is not None, f"{where}: source_control: the effect has no setting with this id")
+        out = sc["output"]
+        _need(isinstance(out, list) and out and all(type(v) is int and p["min"] <= v <= p["max"] for v in out),
+              f"{where}: source_control output must be values of {sc['control']}")
+    clip = m.get("clip")
+    if clip is not None:
+        _need(isinstance(clip, dict) and {"image", "x", "y"} <= set(clip) <= {"image", "x", "y", "scale"}
+              and _int(clip["x"], -MAX_SIDE, MAX_SIDE) and _int(clip["y"], -MAX_SIDE, MAX_SIDE)
+              and _num(clip.get("scale", 1), 0.05, 8), f"{where}: clip needs image, x, y")
+        images.add(_image(clip["image"], f"{where} clip"))
     return images
 
 

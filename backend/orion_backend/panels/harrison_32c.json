@@ -10,7 +10,8 @@
    "bypassed": "Harrison32CBypassButton/default/pressed@2x.png",
    "x": 60,
    "y": 24,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

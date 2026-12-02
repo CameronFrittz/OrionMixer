@@ -9,7 +9,8 @@
    "image": "NeveBypassButton/default/released.png",
    "bypassed": "NeveBypassButton/default/pressed.png",
    "x": 66,
-   "y": 106
+   "y": 106,
+   "toggle": "bypass"
   }
  ],
  "controls": [

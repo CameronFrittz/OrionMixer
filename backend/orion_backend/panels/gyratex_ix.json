@@ -9,7 +9,8 @@
    "image": "GyratecIXBypassButton/default/released.png",
    "bypassed": "GyratecIXBypassButton/default/pressed.png",
    "x": 703,
-   "y": 16
+   "y": 16,
+   "toggle": "bypass"
   }
  ],
  "controls": [

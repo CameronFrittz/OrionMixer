@@ -1,6 +1,6 @@
 {
  "effect": "ssl4kbus",
- "notes": "Knobs use Ssl4kBusPot (100 frames = a full turn, frame 0 = straight up); centres and step angles measured from the printed dots. Threshold, Make Up, SC Filter, Mix and Rate sweep -151..+151 degrees (SC Filter, Mix and Rate print their end values where the end dots would be). Attack: 6 steps 36 degrees apart (-90..+90), Ratio: 3 steps 62 degrees apart, Release: 5 steps about 32 degrees apart, Auto last. Assumed, check on the Orion: raw minimum = fully anticlockwise (threshold 0 = -15, make up 0 = -5, SC filter 0 = OFF, mix 0 = 0 %, rate 0 = 1 s). HR-dB is the small screw in the black hole between SC FILTER and MIX; its turn (-135..+135 degrees) is a guess. GUESSED positions, nothing is printed for them: the compression meter at the left (needle not drawn; lit / dark follows the bypass state), the IN button (follows the bypass state, lit = in is assumed) and AUTO FADE (raw 1 = lit assumed). Left out: the level meter slot at the right.",
+ "notes": "Knobs use Ssl4kBusPot (100 frames = a full turn, frame 0 = straight up); centres and step angles measured from the printed dots. Threshold, Make Up, SC Filter, Mix and Rate sweep -151..+151 degrees (SC Filter, Mix and Rate print their end values where the end dots would be). Attack: 6 steps 36 degrees apart (-90..+90), Ratio: 3 steps 62 degrees apart, Release: 5 steps about 32 degrees apart, Auto last. Assumed, check on the Orion: raw minimum = fully anticlockwise (threshold 0 = -15, make up 0 = -5, SC filter 0 = OFF, mix 0 = 0 %, rate 0 = 1 s). HR-dB is the small screw in the black hole between SC FILTER and MIX; its turn (-135..+135 degrees) is a guess. GUESSED positions, nothing is printed for them: the compression meter at the left (its needle rests at the printed 0: gain reduction isn't decoded; lit / dark follows the bypass state), the IN button (follows the bypass state, lit = in is assumed) and AUTO FADE (raw 1 = lit assumed). Left out: the level meter slot at the right.",
  "background": "Ssl4kBus/default/background.png",
  "width": 908,
  "height": 215,
@@ -15,7 +15,8 @@
    "image": "Ssl4kBusBypassButton/default/released.png",
    "bypassed": "Ssl4kBusBypassButton/default/pressed.png",
    "x": 478,
-   "y": 108
+   "y": 108,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -169,6 +170,26 @@
    "frame_h": 85,
    "x": 714,
    "y": 108
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "Ssl4kBusVuMeter/default/layers/needle.png",
+   "frame_w": 3,
+   "frame_h": 59,
+   "pivot_x": 1.5,
+   "pivot_y": 85,
+   "x": 151,
+   "y": 152,
+   "rest": -38,
+   "clip": {
+    "image": "Ssl4kBusVuMeter/default/layers/mask.png",
+    "x": 46,
+    "y": 22
+   },
+   "label": "Gain reduction"
   }
  ]
 }

@@ -9,7 +9,8 @@
    "image": "DeesserBypassButton/default/released.png",
    "bypassed": "DeesserBypassButton/default/pressed.png",
    "x": 20,
-   "y": 172
+   "y": 172,
+   "toggle": "bypass"
   }
  ],
  "controls": [

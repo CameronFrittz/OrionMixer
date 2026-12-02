@@ -9,7 +9,8 @@
    "image": "Neve1073MPBypassButton/default/released.png",
    "bypassed": "Neve1073MPBypassButton/default/pressed.png",
    "x": 150,
-   "y": 88
+   "y": 88,
+   "toggle": "bypass"
   }
  ],
  "controls": [

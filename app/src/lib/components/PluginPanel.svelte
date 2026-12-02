@@ -2,9 +2,11 @@
   // An effect's own faceplate: our layout (backend/orion_backend/panels/*.json) drawn with
   // Antelope's pictures, which the backend serves from Antelope's software on this computer.
   // Values come from the same EffectParams the sliders use; every change goes out as
-  // onchange(control id, raw value).
+  // onchange(control id, raw value). Pictures marked "toggle": "bypass" call ontoggle.
+  // Needles show `level`: the output of the mixer strip this AFX channel feeds (after the effects).
+  // Gain reduction is not decoded anywhere, so gain-reduction needles stay at rest.
   import { BACKEND } from "../api";
-  import type { AfxPanel, AfxPanelControl, AfxPanelFace, EffectParamControl, EffectParams } from "../api";
+  import type { AfxPanel, AfxPanelControl, AfxPanelFace, AfxPanelMeter, EffectParamControl, EffectParams } from "../api";
 
   let {
     panel,
@@ -15,6 +17,10 @@
     bypassed = false,
     maxHeight = 600,
     onchange,
+    ontoggle,
+    toggleBusy = false,
+    level = null,
+    meterNote = "",
   }: {
     panel: AfxPanel;
     params: EffectParams;
@@ -26,6 +32,14 @@
     bypassed?: boolean;
     maxHeight?: number;
     onchange: (control: string, value: number) => void;
+    /** bypass / enable the effect; omitted = the bypass pictures only show the state */
+    ontoggle?: () => void;
+    toggleBusy?: boolean;
+    /** the mixer meter reading for the strip this effect channel feeds: raw 0 (full) .. 96 (silent);
+     *  null = no reading (no strip, or silence) */
+    level?: number | null;
+    /** says where the needles' level comes from */
+    meterNote?: string;
   } = $props();
 
   const byId = $derived(new Map(params.controls.map((c) => [c.id, c])));
@@ -165,6 +179,69 @@
     send(c, p, p.min < 0 && p.max > 0 ? 0 : (p.min + p.max) / 2);
   }
 
+  // ---- meters
+  /** ASSUMPTION: the raw meter is dB below full scale, and 0 VU sits at -18 dBFS */
+  const ZERO_VU_DBFS = -18;
+  const vu = $derived(level === null || level === undefined || level >= 96 ? null : -level - ZERO_VU_DBFS);
+  function showsOutput(m: AfxPanelMeter) {
+    if (m.source !== "output") return false;
+    const sc = m.source_control;
+    if (!sc) return true;
+    const p = byId.get(sc.control);
+    return !!p && sc.output.includes(valueOf(p));
+  }
+  /** the needle angle for a reading in VU; the dev tool panel_preview.py does the same */
+  function needleAngle(m: AfxPanelMeter, reading: number | null) {
+    const marks = m.marks;
+    if (reading === null || !marks?.length) return m.rest;
+    const last = marks[marks.length - 1];
+    if (reading >= last[0]) return last[1];
+    if (reading < marks[0][0]) {
+      // below the printed scale: amplitude-linear down to the rest position
+      const f = Math.pow(10, (reading - marks[0][0]) / 20);
+      return m.rest + f * (marks[0][1] - m.rest);
+    }
+    for (let i = 1; i < marks.length; i++) {
+      const [r0, a0] = marks[i - 1];
+      const [r1, a1] = marks[i];
+      if (reading <= r1) return a0 + ((reading - r0) / (r1 - r0)) * (a1 - a0);
+    }
+    return last[1];
+  }
+  const meterTitle = (m: AfxPanelMeter) =>
+    showsOutput(m)
+      ? `${m.label ?? "Output level"}: ${meterNote || "the output of the mixer strip this effect channel feeds"}`
+      : m.source === "output"
+        ? "This meter is set to gain reduction, which isn't decoded yet"
+        : "Gain reduction isn't decoded yet";
+  // natural sizes of a meter's window picture (the needle is only drawn where it is opaque; a CSS
+  // mask needs its size) and of the clickable bypass pictures
+  let sizes = $state<Record<string, { w: number; h: number }>>({});
+  const asked = new Set<string>();
+  const plain = (rel: string) => `${BACKEND}/api/orion/afx-art/${encodeURI(rel)}`;
+  $effect(() => {
+    const rels = [
+      ...(face.meters ?? []).map((m) => m.clip?.image),
+      ...(face.static ?? []).filter((x) => x.toggle === "bypass").map((x) => x.image),
+    ];
+    for (const rel of rels) {
+      if (!rel || asked.has(rel)) continue;
+      asked.add(rel);
+      const im = new Image();
+      im.onload = () => (sizes[rel] = { w: im.naturalWidth, h: im.naturalHeight });
+      im.src = plain(rel);
+    }
+  });
+  function maskStyle(m: AfxPanelMeter) {
+    const c = m.clip;
+    if (!c) return "";
+    const sz = sizes[c.image];
+    if (!sz) return "visibility:hidden";
+    const k = c.scale ?? 1;
+    const v = `url('${plain(c.image)}') ${c.x}px ${c.y}px / ${sz.w * k}px ${sz.h * k}px no-repeat`;
+    return `-webkit-mask:${v};mask:${v}`;
+  }
+
   const hotText = $derived.by(() => {
     const p = hot ? byId.get(hot) : undefined;
     const c = p && face.controls.find((x) => x.control === p.id);
@@ -198,6 +275,20 @@
           style:left="{s.x}px" style:top="{s.y}px" style:transform="scale({(s.scale ?? 1) * (doubled(rel) ? 0.5 : 1)})" />
       {/each}
 
+      {#each face.meters ?? [] as m, i (i)}
+        {@const k = m.scale ?? 1}
+        {@const px = (m.pivot_x ?? m.frame_w / 2) * k}
+        {@const py = (m.pivot_y ?? m.frame_h) * k}
+        <div class="window" style={maskStyle(m)}>
+          <div class="needle" style:left="{m.x - px}px" style:top="{m.y - py}px"
+            style:width="{m.frame_w * k}px" style:height="{m.frame_h * k}px"
+            style:transform-origin="{px}px {py}px"
+            style:transform="rotate({needleAngle(m, showsOutput(m) ? vu : null)}deg)">
+            <img alt="" draggable="false" src={src(m.image)} />
+          </div>
+        </div>
+      {/each}
+
       {#each face.controls as c (c.control)}
         {@const p = byId.get(c.control)}
         {#if p}
@@ -225,6 +316,29 @@
           </div>
         {/if}
       {/each}
+
+      <!-- meters only explain themselves -->
+      {#each face.meters ?? [] as m, i (i)}
+        {@const r = Math.max(m.frame_h * (m.scale ?? 1), 24) * 0.8}
+        <div class="meter-hit" title={meterTitle(m)}
+          style:left="{m.x - r}px" style:top="{m.y - r}px" style:width="{2 * r}px" style:height="{r}px"></div>
+      {/each}
+
+      <!-- bypass pictures, under the controls: where they overlap, the control wins -->
+      {#if ontoggle}
+        {#each face.static ?? [] as s, i (i)}
+          {#if s.toggle === "bypass" && sizes[s.image]}
+            <button class="toggle" disabled={toggleBusy}
+              style:left="{s.x}px" style:top="{s.y}px"
+              style:width="{sizes[s.image].w * (s.scale ?? 1)}px"
+              style:height="{sizes[s.image].h * (s.scale ?? 1)}px"
+              aria-label={bypassed ? `Switch ${params.name} on` : `Bypass ${params.name}`}
+              aria-pressed={!bypassed}
+              title={bypassed ? "Bypassed. Click to switch the effect on (experimental)" : "On. Click to bypass the effect (experimental)"}
+              onclick={ontoggle}></button>
+          {/if}
+        {/each}
+      {/if}
 
       <!-- what the mouse and keyboard reach, above every picture -->
       {#each face.controls as c (c.control)}
@@ -261,9 +375,11 @@
           ></div>
         {/if}
       {/each}
+
     </div>
   </div>
   <p class="readout" aria-live="polite">{hotText || " "}</p>
+  {#if face.meters?.length && meterNote}<p class="meter-note">{meterNote}</p>{/if}
 </div>
 
 <style>
@@ -350,6 +466,40 @@
   }
   .grab:focus-visible {
     box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px #b48df0;
+  }
+  .window {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .needle {
+    position: absolute;
+    /* simple ballistics: the needle takes about 300 ms to settle */
+    transition: transform 300ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .meter-hit {
+    position: absolute;
+    border-radius: 50% 50% 0 0;
+  }
+  .toggle {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .toggle:disabled {
+    cursor: progress;
+  }
+  .toggle:focus-visible {
+    box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px #b48df0;
+  }
+  .meter-note {
+    margin: -4px 0 0;
+    font-size: 12px;
+    color: var(--ink-3);
+    text-align: center;
   }
   .readout {
     margin: 0;

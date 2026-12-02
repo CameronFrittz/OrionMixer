@@ -43,7 +43,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 722,
-      "y": 108
+      "y": 108,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -136,7 +137,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 110,
-      "y": 106
+      "y": 106,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -221,7 +223,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 43,
-      "y": 117
+      "y": 117,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -338,7 +341,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 94,
-      "y": 109
+      "y": 109,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -426,7 +430,8 @@
       "image": "Rock75BypassButton/default/released.png",
       "bypassed": "Rock75BypassButton/default/pressed.png",
       "x": 45,
-      "y": 104
+      "y": 104,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -525,7 +530,8 @@
       "image": "Rock75BypassButton/default/released.png",
       "bypassed": "Rock75BypassButton/default/pressed.png",
       "x": 45,
-      "y": 104
+      "y": 104,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -624,7 +630,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 95,
-      "y": 114
+      "y": 114,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -799,7 +806,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 110,
-      "y": 105
+      "y": 105,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -874,7 +882,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 719,
-      "y": 109
+      "y": 109,
+      "toggle": "bypass"
      }
     ],
     "controls": [
@@ -969,7 +978,8 @@
       "image": "GA_BurnSphere/default/layers/on.png",
       "bypassed": "GA_BurnSphere/default/layers/off.png",
       "x": 0,
-      "y": 0
+      "y": 0,
+      "toggle": "bypass"
      },
      {
       "image": "GuitarAmpLevelSlider/default/background.png",
@@ -1117,7 +1127,8 @@
       "image": "GuitarAmpSwitch/default/released.png",
       "bypassed": "GuitarAmpSwitch/default/pressed.png",
       "x": 56,
-      "y": 101
+      "y": 101,
+      "toggle": "bypass"
      }
     ],
     "controls": [

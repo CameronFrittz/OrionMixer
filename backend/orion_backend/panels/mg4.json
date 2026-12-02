@@ -9,7 +9,8 @@
    "image": "Mg4BypassButton/default/released@2x.png",
    "bypassed": "Mg4BypassButton/default/pressed@2x.png",
    "x": 50,
-   "y": 90
+   "y": 90,
+   "toggle": "bypass"
   }
  ],
  "controls": [

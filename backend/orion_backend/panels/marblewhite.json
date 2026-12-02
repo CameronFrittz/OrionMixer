@@ -10,7 +10,8 @@
    "bypassed": "MarbleWhiteBypassButton/default/pressed@2x.png",
    "x": 407,
    "y": 113,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

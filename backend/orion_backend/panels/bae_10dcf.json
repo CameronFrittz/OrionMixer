@@ -1,6 +1,6 @@
 {
  "effect": "bae_10dcf",
- "notes": "BAE 10DCF. The three big silver knobs are printed on the background; the small knob in the middle of each (24-frame strip, 15 degrees a frame) is what turns. Compressor threshold raw 0..15 = -30..0 dB in 2 dB steps (Zen Go capture notes), 15 degrees a step. Limiter threshold raw 0..21: 22 steps of 15 degrees, assumed to start at the printed -11 (so 0.5 dB a step, top = -0.5). Gain make-up raw 0..20 = the printed 0..20 dB. Ratio, attack, recovery and limiter recovery all use the one 6-position selector strip (BAE10DCFRatioPot; no other 6-position picture exists), bypass filter the 5-position one; raw 0 = first printed value (1.5:1, 2 ms, 100 ms, OFF) assumed. Guesses: where the COM and LIM buttons sit (put at the ends of the two orange bracket lines) and that the lit picture (pressed) = in = raw 1; where the VU meter sits (the empty area at the left; needle not drawn, dark picture while bypassed). Left out, position unknown: the BYP button, the clip LED; the level meter slot at the right is left empty. Note for the dev tool: the Ratio and BpFilter strips have a bad iCCP checksum, which Pillow refuses (panel_preview.py fails on this effect unless ImageFile.LOAD_TRUNCATED_IMAGES is set); browsers are expected to draw them, but check in the app.",
+ "notes": "BAE 10DCF. The three big silver knobs are printed on the background; the small knob in the middle of each (24-frame strip, 15 degrees a frame) is what turns. Compressor threshold raw 0..15 = -30..0 dB in 2 dB steps (Zen Go capture notes), 15 degrees a step. Limiter threshold raw 0..21: 22 steps of 15 degrees, assumed to start at the printed -11 (so 0.5 dB a step, top = -0.5). Gain make-up raw 0..20 = the printed 0..20 dB. Ratio, attack, recovery and limiter recovery all use the one 6-position selector strip (BAE10DCFRatioPot; no other 6-position picture exists), bypass filter the 5-position one; raw 0 = first printed value (1.5:1, 2 ms, 100 ms, OFF) assumed. Guesses: where the COM and LIM buttons sit (put at the ends of the two orange bracket lines) and that the lit picture (pressed) = in = raw 1; where the VU meter sits (the empty area at the left; its needle rests at the printed 0: gain reduction isn't decoded, dark picture while bypassed). Left out, position unknown: the BYP button, the clip LED; the level meter slot at the right is left empty. Note for the dev tool: the Ratio and BpFilter strips have a bad iCCP checksum, which Pillow refuses (panel_preview.py fails on this effect unless ImageFile.LOAD_TRUNCATED_IMAGES is set); browsers are expected to draw them, but check in the app.",
  "background": "BAE10DCF/default/background.png",
  "width": 908,
  "height": 215,
@@ -242,6 +242,26 @@
    ],
    "x": 746,
    "y": 68
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "BAE10DCFVuMeter/default/layers/needle.png",
+   "frame_w": 2,
+   "frame_h": 37,
+   "pivot_x": 1,
+   "pivot_y": 46,
+   "x": 110,
+   "y": 114,
+   "rest": 41.9,
+   "clip": {
+    "image": "BAE10DCFVuMeter/default/layers/mask.png",
+    "x": 54,
+    "y": 48
+   },
+   "label": "Gain reduction"
   }
  ]
 }

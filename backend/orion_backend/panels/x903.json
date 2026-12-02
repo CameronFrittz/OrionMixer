@@ -21,7 +21,8 @@
    "image": "Dbx903BypassButton/default/released.png",
    "bypassed": "Dbx903BypassButton/default/pressed.png",
    "x": 81,
-   "y": 80
+   "y": 80,
+   "toggle": "bypass"
   }
  ],
  "controls": [

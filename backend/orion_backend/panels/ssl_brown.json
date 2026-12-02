@@ -9,7 +9,8 @@
    "image": "SslBypassButton/default/pressed.png",
    "bypassed": "SslBypassButton/default/released.png",
    "x": 664,
-   "y": 125
+   "y": 125,
+   "toggle": "bypass"
   }
  ],
  "controls": [

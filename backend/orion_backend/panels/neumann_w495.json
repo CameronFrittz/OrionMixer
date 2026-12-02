@@ -9,7 +9,8 @@
    "image": "NeumannW495BypassButton/default/released.png",
    "bypassed": "NeumannW495BypassButton/default/pressed.png",
    "x": 44,
-   "y": 49
+   "y": 49,
+   "toggle": "bypass"
   }
  ],
  "controls": [

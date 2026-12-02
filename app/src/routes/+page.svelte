@@ -2,7 +2,7 @@
   import "@fontsource/barlow-condensed/500.css";
   import "@fontsource/barlow-condensed/600.css";
   import "@fontsource/barlow-condensed/700.css";
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import {
     api, subscribe, coalescer, inTauri, SAMPLE_RATES,
     type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
@@ -21,6 +21,7 @@
   import OutputsPanel from "$lib/components/OutputsPanel.svelte";
   import InputsView from "$lib/components/InputsView.svelte";
   import EffectsView from "$lib/components/EffectsView.svelte";
+  import { activeOf, forgetMissing } from "$lib/bypass.svelte";
 
   // Each mix has its own color; switching mixes retints the whole surface.
   const MIXES = [
@@ -323,6 +324,31 @@
     const names = new Map((rack?.effects ?? []).map((e) => [e.type_id, e.name]));
     return chain.filter((s) => s.type).map((s) => names.get(s.type) ?? `Effect #${s.type}`);
   };
+  /** inserts known (read this session) to be bypassed; nothing is polled for this */
+  const insertBypassed = (strip: number) => {
+    const afx = stripMix(strip)?.afx;
+    const chain = afx ? rack?.channels?.[String(afx - 1)] : null;
+    return (chain ?? []).filter((s) => s.type).map((s) => activeOf(s.type, s.instance) === false);
+  };
+  $effect(() => {
+    const r = rack; // a copy that left the rack comes back active
+    untrack(() => forgetMissing(r));
+  });
+  /** what a faceplate's needles show for AFX channel `afx` (0-based): the level of the first mixer
+   *  strip in the mix on screen that runs through it, i.e. the signal after the effects */
+  function meterFor(afx: number): { level: number | null; note: string } {
+    const strip = routing?.strips.find((r) => !r.role && r.mixes[mix]?.fx && r.mixes[mix]?.afx === afx + 1);
+    if (!strip) return { level: null, note: `No meter: this effect channel isn't on a mixer strip in ${mixName(mix)}.` };
+    const m = snap?.mixer_meters && snap.mixer_meters.mix === mix
+      ? snap.mixer_meters.strips.find((x) => x.ch === strip.strip)
+      : undefined;
+    const label = prefs.stripNames[strip.strip] ?? strip.mixes[mix]?.name ?? strip.name;
+    return {
+      level: m && !m.silence ? m.raw : null,
+      note: `Meter shows the output of strip ${strip.strip} (${label}) in ${mixName(mix)}, after the effects. ` +
+        "0 VU = -18 dBFS is assumed. Gain reduction isn't decoded.",
+    };
+  }
   // UA-style insert: route the strip through an effect channel first, then load the effect.
   // The backend picks the channel: one already fed by this strip's source, else a free one.
   async function addInsert(strip: number, e: AfxEffect) {
@@ -573,7 +599,7 @@
     </div>
   {:else if view === "effects"}
     <div class="inputs-body" class:dim={!online}>
-      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings}
+      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings} {meterFor}
         onexperimental={setExperimental} onname={nameEffect} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
     </div>
   {:else if view === "inputs"}
@@ -635,6 +661,7 @@
               route={r}
               sources={routing?.strip_sources ?? []}
               inserts={rack?.available ? (r?.fx ? insertNames(s.ch) : []) : null}
+              bypassedInserts={r?.fx ? insertBypassed(s.ch) : []}
               busy={routeBusy.has(s.ch) || rackBusy.has((r?.afx ?? 0) - 1)}
               onsource={(k) => setStripInput(s.ch, k)}
               onaddinsert={() => (insertFor = s.ch)}

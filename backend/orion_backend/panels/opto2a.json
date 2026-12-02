@@ -1,6 +1,6 @@
 {
  "effect": "opto2a",
- "notes": "GAIN and PEAK REDUCTION: raw 0 at the printed 0 (-150 degrees), raw 100 at the printed 100 (+150); direction assumed. LIMIT / COMPRESS toggle: raw 0 = Compress (lever down), 1 = Limit (lever up), per upstream's notes. Meter selector: raw 0 = GR (knob left), 1 = OUTPUT (knob right); its position under the GR / OUTPUT legend is a guess. The ON / POWER toggle is drawn with the Limit switch's pictures (Antelope ships no separate one; a guess) and follows the bypass state, lever up = ON. The VU meter is a still picture between the knobs (only the double-size picture exists, drawn at half size); position guessed, needle not drawn.",
+ "notes": "GAIN and PEAK REDUCTION: raw 0 at the printed 0 (-150 degrees), raw 100 at the printed 100 (+150); direction assumed. LIMIT / COMPRESS toggle: raw 0 = Compress (lever down), 1 = Limit (lever up), per upstream's notes. Meter selector: raw 0 = GR (knob left), 1 = OUTPUT (knob right); its position under the GR / OUTPUT legend is a guess. The ON / POWER toggle is drawn with the Limit switch's pictures (Antelope ships no separate one; a guess) and follows the bypass state, lever up = ON. The VU meter is a still picture between the knobs (only the double-size picture exists, drawn at half size); position guessed, its needle shows the output level (meters; pivot and scale marks measured on the picture, 0 VU = -18 dBFS assumed).",
  "background": "Opto2a/default/background.png",
  "width": 908,
  "height": 215,
@@ -15,7 +15,8 @@
    "image": "Opto2aLimitSwitch/default/released.png",
    "bypassed": "Opto2aLimitSwitch/default/pressed.png",
    "x": 756,
-   "y": 110
+   "y": 110,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -76,6 +77,72 @@
    "frame_h": 88,
    "x": 726,
    "y": 16
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "output",
+   "image": "Opto2aVuMeter/default/layers/strelka_2x.png",
+   "frame_w": 12,
+   "frame_h": 94,
+   "scale": 0.5,
+   "pivot_x": 6,
+   "pivot_y": 166,
+   "x": 453.5,
+   "y": 178,
+   "rest": -43,
+   "marks": [
+    [
+     -20,
+     -39.8
+    ],
+    [
+     -10,
+     -31.8
+    ],
+    [
+     -5,
+     -18.6
+    ],
+    [
+     -3,
+     -7.7
+    ],
+    [
+     -1,
+     3.4
+    ],
+    [
+     0,
+     11
+    ],
+    [
+     1,
+     18.8
+    ],
+    [
+     2,
+     28
+    ],
+    [
+     3,
+     39.8
+    ]
+   ],
+   "source_control": {
+    "control": "meter",
+    "output": [
+     1
+    ]
+   },
+   "clip": {
+    "image": "Opto2aVuMeter/default/layers/mask.png",
+    "x": 356,
+    "y": 40,
+    "scale": 0.5
+   },
+   "label": "Output level"
   }
  ]
 }

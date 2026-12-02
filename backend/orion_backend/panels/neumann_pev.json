@@ -9,13 +9,15 @@
    "image": "NeumannRedLed/default/released.png",
    "bypassed": "NeumannRedLed/default/pressed.png",
    "x": 67,
-   "y": 47
+   "y": 47,
+   "toggle": "bypass"
   },
   {
    "image": "NeumannPevBypassButton/default/released.png",
    "bypassed": "NeumannPevBypassButton/default/pressed.png",
    "x": 58,
-   "y": 84
+   "y": 84,
+   "toggle": "bypass"
   }
  ],
  "controls": [

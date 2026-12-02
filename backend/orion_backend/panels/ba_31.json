@@ -9,7 +9,8 @@
    "image": "Ba31PowerKnob/default/released.png",
    "bypassed": "Ba31PowerKnob/default/pressed.png",
    "x": 528,
-   "y": 80
+   "y": 80,
+   "toggle": "bypass"
   }
  ],
  "controls": [

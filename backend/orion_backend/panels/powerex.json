@@ -9,7 +9,8 @@
    "image": "PowerExBypassSwitch/default/released.png",
    "bypassed": "PowerExBypassSwitch/default/pressed.png",
    "x": 47,
-   "y": 97
+   "y": 97,
+   "toggle": "bypass"
   }
  ],
  "controls": [

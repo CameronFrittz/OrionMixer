@@ -9,7 +9,8 @@
    "image": "Sontec432BypassButton/default/released.png",
    "bypassed": "Sontec432BypassButton/default/pressed.png",
    "x": 38,
-   "y": 189
+   "y": 189,
+   "toggle": "bypass"
   }
  ],
  "controls": [

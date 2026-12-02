@@ -10,7 +10,8 @@
    "bypassed": "BBDChorusBypassButton/default/pressed@2x.png",
    "x": 751,
    "y": 55,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

@@ -58,6 +58,7 @@ class MockRack:
         self.chains = {c: [(0, 0)] * 8 for c in range(N_CHANNELS)}
         self.links = [False] * 16
         self.params: dict[int, dict] = {}
+        self.on_unload = []      # callbacks (type, instance) for copies that left the rack
         # something to look at: Memory Cat on AFX 1, a De-Esser on AFX 3, and an
         # effect we can't load (PowerGate, loaded by Antelope's software) on AFX 5
         self.chains[0] = [(MEMORY_CAT, 0)] + [(0, 0)] * 7
@@ -124,6 +125,8 @@ class MockRack:
                 for t, i in set(before) - set(after[ch]):
                     if t == MEMORY_CAT:
                         self.params.pop(i, None)
+                    for hook in self.on_unload:
+                        hook(t, i)
                 for t, i in set(after[ch]) - set(before):
                     if t == MEMORY_CAT:
                         self.params[i] = dict(MC_DEFAULTS)
@@ -155,18 +158,33 @@ class MockRack:
 
 
 class MockParams:
-    """afx_params.ParamDriver: one parameter block per (effect type, copy), all
-    zeros until written. The first Tubechild 670 starts with some settings."""
+    """afx_params.ParamDriver and afx_bypass.BypassDriver: one parameter block
+    and one processing flag per (effect type, copy); blocks are zeros until
+    written (the first Tubechild 670 starts with some settings), every effect
+    starts active."""
 
     def __init__(self):
         self.blocks: dict[tuple[int, int], bytes] = {}
+        self.active: dict[tuple[int, int], bool] = {}
         self.writes: list[tuple[int, int, bytes]] = []      # for tests
+        self.bypass_writes: list[tuple[int, int, bool]] = []
 
     def read(self, type_id, instance, n):
         key = (type_id, instance)
         if key not in self.blocks:
             self.blocks[key] = bytes([40, 55, 2, 60]) if key == (41, 0) else bytes(n)
-        return {"active": True, "block": self.blocks[key]}
+        return {"active": self.active.get(key, True), "block": self.blocks[key]}
+
+    def read_active(self, type_id, instance):
+        return self.active.get((type_id, instance), True)
+
+    def unloaded(self, type_id, instance):
+        """A copy that leaves the rack comes back active (owner-tested on the Orion)."""
+        self.active.pop((type_id, instance), None)
+
+    def write_active(self, type_id, instance, active):
+        self.active[(type_id, instance)] = bool(active)
+        self.bypass_writes.append((type_id, instance, bool(active)))
 
     def write(self, type_id, instance, block):
         self.blocks[(type_id, instance)] = bytes(block)

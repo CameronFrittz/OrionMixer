@@ -1,6 +1,6 @@
 {
  "effect": "liverpool",
- "notes": "Only double-size knob strips exist, so they are drawn at half size. Input and Threshold: an 85-frame strip that is exactly the sweep, raw 0 = printed 0, raw 100 = printed 10. Attack and Recovery: 11-frame chicken-head strip, one frame per raw value, raw 0 = printed 1 (FAST) round clockwise to raw 10 = printed 6 (SLOW), odd values on the C / H marks. Output attenuator: no picture of its own; drawn with the Input strip, six frames picked so the pointer meets the printed 30 / 20 / 15 / 10 / 5 / 0 (raw 0..5) - which knob Antelope really uses there is a guess. The MAINS POWER toggle follows the bypass state (lever up = ON, assumed). The gain-reduction meter is a still picture above the GAIN REDUCTION legend; position guessed, needle not drawn. Left out: LiverpoolLed (no printed socket, position unknown).",
+ "notes": "Only double-size knob strips exist, so they are drawn at half size. Input and Threshold: an 85-frame strip that is exactly the sweep, raw 0 = printed 0, raw 100 = printed 10. Attack and Recovery: 11-frame chicken-head strip, one frame per raw value, raw 0 = printed 1 (FAST) round clockwise to raw 10 = printed 6 (SLOW), odd values on the C / H marks. Output attenuator: no picture of its own; drawn with the Input strip, six frames picked so the pointer meets the printed 30 / 20 / 15 / 10 / 5 / 0 (raw 0..5) - which knob Antelope really uses there is a guess. The MAINS POWER toggle follows the bypass state (lever up = ON, assumed). The gain-reduction meter is a still picture above the GAIN REDUCTION legend; position guessed, its needle rests at the printed 0: gain reduction isn't decoded. Left out: LiverpoolLed (no printed socket, position unknown).",
  "background": "Liverpool/default/background.png",
  "width": 908,
  "height": 215,
@@ -14,7 +14,8 @@
    "image": "LiverpoolBypassButton/default/released.png",
    "bypassed": "LiverpoolBypassButton/default/pressed.png",
    "x": 782,
-   "y": 112
+   "y": 112,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -121,6 +122,26 @@
     4,
     5
    ]
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "LiverpoolVuMeter/default/layers/needle.png",
+   "frame_w": 4,
+   "frame_h": 90,
+   "pivot_x": 2,
+   "pivot_y": 104,
+   "x": 451,
+   "y": 154,
+   "rest": 14.3,
+   "clip": {
+    "image": "LiverpoolVuMeter/default/layers/mask.png",
+    "x": 353,
+    "y": 8
+   },
+   "label": "Gain reduction"
   }
  ]
 }

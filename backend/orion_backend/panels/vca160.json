@@ -1,6 +1,6 @@
 {
  "effect": "vca160",
- "notes": "VCA160. The knob bodies are painted on the background; only the pointer lines turn. Threshold -125..+125 degrees (printed -50 .. 0), Compression -144..+144 (printed 1 .. infinity), Output Gain -138..+138 (printed -20 .. +20). Raw minimum = fully anticlockwise is assumed: check against the Orion. The POWER button follows the bypass state (lit = on is assumed from the picture names). The VU meter is decor: its position is a guess and its needle is not drawn. Left out: Dbx160MeterButton and Dbx160Led (no printed place, positions unknown), the level meter slot at the right.",
+ "notes": "VCA160. The knob bodies are painted on the background; only the pointer lines turn. Threshold -125..+125 degrees (printed -50 .. 0), Compression -144..+144 (printed 1 .. infinity), Output Gain -138..+138 (printed -20 .. +20). Raw minimum = fully anticlockwise is assumed: check against the Orion. The POWER button follows the bypass state (lit = on is assumed from the picture names). The VU meter is decor: its position is a guess and its needle shows the output level (meters; pivot and scale marks measured on the picture, 0 VU = -18 dBFS assumed). Left out: Dbx160MeterButton and Dbx160Led (no printed place, positions unknown), the level meter slot at the right.",
  "background": "Dbx160/default/background.png",
  "width": 908,
  "height": 215,
@@ -14,7 +14,8 @@
    "image": "Dbx160BypassButton/default/released.png",
    "bypassed": "Dbx160BypassButton/default/pressed.png",
    "x": 135,
-   "y": 148
+   "y": 148,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -50,6 +51,57 @@
    "frame_h": 61,
    "x": 434,
    "y": 60
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "output",
+   "image": "Dbx160VuMeter/default/layers/needle.png",
+   "frame_w": 4,
+   "frame_h": 90,
+   "scale": 1.35,
+   "pivot_x": 2,
+   "pivot_y": 91.9,
+   "x": 667,
+   "y": 182,
+   "rest": -38,
+   "marks": [
+    [
+     -60,
+     -36
+    ],
+    [
+     -50,
+     -24.6
+    ],
+    [
+     -40,
+     -12
+    ],
+    [
+     -30,
+     0.6
+    ],
+    [
+     -20,
+     12.5
+    ],
+    [
+     -10,
+     23.6
+    ],
+    [
+     0,
+     36
+    ]
+   ],
+   "clip": {
+    "image": "Dbx160VuMeter/default/layers/mask.png",
+    "x": 558,
+    "y": 22
+   },
+   "label": "Output level"
   }
  ]
 }

@@ -1,6 +1,6 @@
 {
  "effect": "uad_1176",
- "notes": "FET-A76. The knob bodies are painted on the background; only the pointers turn. Input and Output (white triangle, -160..+160 degrees: printed infinity .. 0), Attack and Release (line, -150..+150: printed 1 .. 7). Raw minimum = fully anticlockwise is assumed (Input/Output raw 0 at the printed infinity, Attack/Release raw 0 at 1 SLOW): check against the Orion. Ratio: four dark buttons are drawn as decor and one lit button slides over them (raw 1, 2, 4, 8 = printed 4, 8, 12, 20); raw 0 (none pressed) cannot be shown and appears as 4. ON button follows the bypass state (lit = on is assumed from the picture names). The VU meter is decor: its position is a guess and its needle is not drawn. Left out: the level meter slot at the right.",
+ "notes": "FET-A76. The knob bodies are painted on the background; only the pointers turn. Input and Output (white triangle, -160..+160 degrees: printed infinity .. 0), Attack and Release (line, -150..+150: printed 1 .. 7). Raw minimum = fully anticlockwise is assumed (Input/Output raw 0 at the printed infinity, Attack/Release raw 0 at 1 SLOW): check against the Orion. Ratio: four dark buttons are drawn as decor and one lit button slides over them (raw 1, 2, 4, 8 = printed 4, 8, 12, 20); raw 0 (none pressed) cannot be shown and appears as 4. ON button follows the bypass state (lit = on is assumed from the picture names). The VU meter is decor: its position is a guess and its needle shows the output level (meters; pivot and scale marks measured on the picture, 0 VU = -18 dBFS assumed). Left out: the level meter slot at the right.",
  "background": "Uad1176/default/background.png",
  "width": 908,
  "height": 215,
@@ -34,7 +34,8 @@
    "image": "UadBypassButton/default/released.png",
    "bypassed": "UadBypassButton/default/pressed.png",
    "x": 703,
-   "y": 163
+   "y": 163,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -98,6 +99,60 @@
    "frame_h": 29,
    "x": 558,
    "y": 163
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "output",
+   "image": "UadVuMeter/default/layers/needle.png",
+   "frame_w": 4,
+   "frame_h": 90,
+   "pivot_x": 2,
+   "pivot_y": 86,
+   "x": 630,
+   "y": 144,
+   "rest": -46,
+   "marks": [
+    [
+     -20,
+     -42.5
+    ],
+    [
+     -10,
+     -31.7
+    ],
+    [
+     -7,
+     -23.8
+    ],
+    [
+     -5,
+     -14.8
+    ],
+    [
+     -3,
+     -5.9
+    ],
+    [
+     -1,
+     10
+    ],
+    [
+     0,
+     18
+    ],
+    [
+     3,
+     40.4
+    ]
+   ],
+   "clip": {
+    "image": "UadVuMeter/default/layers/mask.png",
+    "x": 530,
+    "y": 36
+   },
+   "label": "Output level"
   }
  ]
 }

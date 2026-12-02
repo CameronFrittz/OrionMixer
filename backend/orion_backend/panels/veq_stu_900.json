@@ -10,7 +10,8 @@
    "bypassed": "StuderBypassButton/default/pressed@2x.png",
    "x": 47,
    "y": 54,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

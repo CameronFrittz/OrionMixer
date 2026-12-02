@@ -10,7 +10,8 @@
    "bypassed": "TurboEnsemblerBypassButton/default/released@2x.png",
    "x": 55,
    "y": 82,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   },
   {
    "image": "TurboEnsemblerPot/default/background@2x.png",

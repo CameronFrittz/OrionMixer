@@ -1,6 +1,6 @@
 {
  "effect": "altec_436c",
- "notes": "ALT-436C. Volume = big pot on the printed 0 .. 10 dots, Release Time (.3 .. 1.3) and Threshold (0 .. +16) = mid pots, Output (dB, -24 .. +24, raw -24..24) = small pot on the dotted arc at the right. Which pot picture belongs to which control is judged from the size of the printed dot circles. Raw minimum = fully anticlockwise is assumed: check against the Orion. The big round meter is decor: its position is a guess and its needle is not drawn. Left out: the POWER knob (it has no setting, and the schema cannot show one frame of a strip as decor), Altec436CLed (position unknown), the level meter slot at the right.",
+ "notes": "ALT-436C. Volume = big pot on the printed 0 .. 10 dots, Release Time (.3 .. 1.3) and Threshold (0 .. +16) = mid pots, Output (dB, -24 .. +24, raw -24..24) = small pot on the dotted arc at the right. Which pot picture belongs to which control is judged from the size of the printed dot circles. Raw minimum = fully anticlockwise is assumed: check against the Orion. The big round meter is decor: its position is a guess and its needle rests at the printed 0: gain reduction isn't decoded. Left out: the POWER knob (it has no setting, and the schema cannot show one frame of a strip as decor), Altec436CLed (position unknown), the level meter slot at the right.",
  "background": "Altec436C/default/background.png",
  "width": 908,
  "height": 215,
@@ -63,6 +63,26 @@
    "frame_max": 125,
    "x": 786,
    "y": 112
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "Altec436CVuMeter/default/layers/needle.png",
+   "frame_w": 3,
+   "frame_h": 82,
+   "pivot_x": 1.5,
+   "pivot_y": 88,
+   "x": 451,
+   "y": 118,
+   "rest": 48.7,
+   "clip": {
+    "image": "Altec436CVuMeter/default/layers/mask.png",
+    "x": 357,
+    "y": 8
+   },
+   "label": "Gain reduction"
   }
  ]
 }

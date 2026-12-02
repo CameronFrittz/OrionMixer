@@ -148,7 +148,39 @@ export type AfxPanelFace = {
   width: number;
   height: number;
   controls: AfxPanelControl[];
-  static?: { image: string; x: number; y: number; scale?: number; bypassed?: string }[];
+  /** "toggle": "bypass" = clicking the picture bypasses / enables the effect */
+  static?: { image: string; x: number; y: number; scale?: number; bypassed?: string; toggle?: "bypass" }[];
+  meters?: AfxPanelMeter[];
+};
+/** a needle on a faceplate (backend afx_art.py). Only "output" is ever driven: it shows the
+ *  level of the mixer strip the AFX channel feeds. Gain reduction is not decoded. */
+export type AfxPanelMeter = {
+  kind: "needle";
+  source: "output" | "gain_reduction";
+  image: string;
+  frame_w: number;
+  frame_h: number;
+  scale?: number;
+  pivot_x?: number; // inside the picture (natural px); default: middle of the bottom edge
+  pivot_y?: number;
+  x: number; // the pivot on the background
+  y: number;
+  rest: number; // degrees clockwise from upright, no signal
+  marks?: [number, number][]; // [reading in VU, angle], rising
+  source_control?: { control: string; output: number[] };
+  clip?: { image: string; x: number; y: number; scale?: number };
+  label?: string;
+};
+/** experimental effect bypass (backend afx_bypass.py): read back before it returns */
+export type EffectBypass = {
+  channel: number;
+  slot: number;
+  type_id: number;
+  instance: number;
+  name: string;
+  active: boolean;
+  mirrored: boolean;
+  partner_channel: number | null;
 };
 export type AfxPanel = AfxPanelFace & {
   effect: string;
@@ -295,6 +327,13 @@ export const api = {
     call<EffectParams>(`/api/orion/effect-params?channel=${channel}&slot=${slot}`),
   setEffectParam: (channel: number, slot: number, control: string, value: number) =>
     call<EffectParams>("/api/orion/effect-params", { channel, slot, control, value }),
+  // experimental: an effect's bypass state (asks the Orion) / bypass or enable it (read back before it returns)
+  effectBypass: (channel: number, slot: number) =>
+    call<EffectBypass>(`/api/orion/effect-bypass?channel=${channel}&slot=${slot}`),
+  setEffectBypass: (channel: number, slot: number, active: boolean) =>
+    call<EffectBypass>("/api/orion/effect-bypass", { channel, slot, active }),
+  setChannelBypass: (channel: number, active: boolean) =>
+    call<{ channel: number; active: boolean; effects: EffectBypass[] }>("/api/orion/effect-bypass-channel", { channel, active }),
   // effect faceplates: read-only, nothing is asked of the Orion
   afxPanels: () => call<AfxPanelList>("/api/orion/afx-panels"),
   afxPanel: (type_id: number) => call<AfxPanel>(`/api/orion/afx-panel?type=${type_id}`),

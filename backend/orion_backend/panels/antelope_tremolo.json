@@ -45,7 +45,8 @@
    "bypassed": "AntelopeTremoloBypassButton/default/pressed@2x.png",
    "x": 780,
    "y": 80,
-   "scale": 0.5
+   "scale": 0.5,
+   "toggle": "bypass"
   }
  ],
  "controls": [

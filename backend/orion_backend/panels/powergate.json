@@ -9,7 +9,8 @@
    "image": "PowerGateBypassPot/default/released.png",
    "bypassed": "PowerGateBypassPot/default/pressed.png",
    "x": 7,
-   "y": 95
+   "y": 95,
+   "toggle": "bypass"
   }
  ],
  "controls": [

@@ -1,6 +1,6 @@
 {
  "effect": "tube_176",
- "notes": "Tube176. Only double-size knob pictures exist, so they are drawn at 50%. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 40 .. 0 scales, Attack and Release on 1 .. 7, Comp. Ratio = 4 steps (raw 0..3 = 2:1, 4:1, 8:1, 12:1) on the small pot. Raw minimum = fully anticlockwise is assumed (Input/Output raw 0 at the printed 40, Attack/Release raw 0 at 1): check against the Orion. The VU meter is decor: its position is a guess and its needle is not drawn. Left out: the POWER/OFF knob (it has no setting, and the schema cannot show one frame of a strip as decor), Tube176BypassLed (position unknown), the level meter slot at the right.",
+ "notes": "Tube176. Only double-size knob pictures exist, so they are drawn at 50%. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 40 .. 0 scales, Attack and Release on 1 .. 7, Comp. Ratio = 4 steps (raw 0..3 = 2:1, 4:1, 8:1, 12:1) on the small pot. Raw minimum = fully anticlockwise is assumed (Input/Output raw 0 at the printed 40, Attack/Release raw 0 at 1): check against the Orion. The VU meter is decor: its position is a guess and its needle shows the output level (meters; pivot and scale marks measured on the picture, 0 VU = -18 dBFS assumed). Left out: the POWER/OFF knob (it has no setting, and the schema cannot show one frame of a strip as decor), Tube176BypassLed (position unknown), the level meter slot at the right.",
  "background": "Tube176/default/background.png",
  "width": 908,
  "height": 215,
@@ -79,6 +79,53 @@
    "x": 753,
    "y": 20,
    "scale": 0.5
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "output",
+   "image": "Tube176VuMeter/default/layers/needle@2x.png",
+   "frame_w": 8,
+   "frame_h": 132,
+   "scale": 0.65,
+   "pivot_x": 4,
+   "pivot_y": 132.3,
+   "x": 453.5,
+   "y": 132,
+   "rest": -52,
+   "marks": [
+    [
+     -20,
+     -48
+    ],
+    [
+     -10,
+     -36
+    ],
+    [
+     -5,
+     -15
+    ],
+    [
+     -3,
+     -4
+    ],
+    [
+     0,
+     21
+    ],
+    [
+     3,
+     48
+    ]
+   ],
+   "clip": {
+    "image": "Tube176VuMeter/default/layers/mask.png",
+    "x": 360,
+    "y": 22
+   },
+   "label": "Output level"
   }
  ]
 }

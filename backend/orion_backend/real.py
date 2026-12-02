@@ -189,6 +189,10 @@ class _RealParams:
     captured for Memory Cat (antelope/afx.py), with another effect type and
     block length. The state reply does not echo the copy number, so after a
     missing or odd reply no further state query is sent on that connection.
+
+    Also afx_bypass.BypassDriver: the same state query for the processing flag
+    only (any effect type; Memory Cat copies 0-2, the ones upstream captured),
+    and the capture-observed 0x14/0x98 bypass frame.
     """
 
     REPLY_PREFIX = bytes.fromhex("750000004001000007000000")
@@ -233,13 +237,25 @@ class _RealParams:
                 and type(instance) is int and 0 <= instance <= 15 and type(n) is int and 1 <= n <= 64):
             raise RuntimeError("That effect is outside what Orion Mixer will ask the Orion about")
 
-    def read(self, type_id, instance, n):
-        self._check(type_id, instance, n)
+    @staticmethod
+    def _check_state(type_id, instance):
+        """Bypass state: any effect type, Memory Cat only for the copies upstream captured (0-2)."""
+        if not (type(type_id) is int and 1 <= type_id <= 255 and type(instance) is int
+                and (0 <= instance <= 2 if type_id == 73 else 0 <= instance <= 15)):
+            raise RuntimeError("That effect is outside what Orion Mixer will ask the Orion about")
+
+    def _query(self, type_id, instance, n):
+        """The tagged state query: {"active", "block": n parameter bytes (n may be 0)}."""
         request = bytearray(320)
         request[0], request[4], request[8] = 0x74, 0x11, 0x07
         request[12:16] = (0x80000000 | type_id).to_bytes(4, "little")
         request[16:20] = instance.to_bytes(4, "little")
         expected = self.REPLY_PREFIX + bytes(request[12:16])
+
+        def fail(transport):
+            self.failed_transport = transport
+            if type_id == 73:   # a late Memory Cat reply must not reach upstream's own Memory Cat reads
+                self.s.AFX_TEST.parameter_query_failed_transport = transport
 
         def job(transport):
             if transport is self.failed_transport or \
@@ -249,16 +265,43 @@ class _RealParams:
             data = transport.query(bytes(request), lambda d: d is not None and len(d) == 320
                                    and bytes(d[:16]) == expected, timeout=1.5, retries=0)
             if data is None:
-                self.failed_transport = transport
+                fail(transport)
                 raise RuntimeError("The Orion didn't answer the settings request for this effect. "
                                    "Nothing was changed. Reconnect the Orion before trying again.")
             if data[16] not in (0, 1):
-                self.failed_transport = transport
+                fail(transport)
                 raise RuntimeError("The Orion's answer about this effect didn't look right. "
                                    "Nothing was changed. Reconnect the Orion before trying again.")
             return {"active": bool(data[16]), "block": bytes(data[17:17 + n])}
 
-        return self._on_worker(job, "Reading the effect's settings")
+        return self._on_worker(job, "Reading the effect's state")
+
+    def read(self, type_id, instance, n):
+        self._check(type_id, instance, n)
+        return self._query(type_id, instance, n)
+
+    def read_active(self, type_id, instance):
+        """afx_bypass.BypassDriver: only the processing flag (reply byte 16)."""
+        self._check_state(type_id, instance)
+        return self._query(type_id, instance, 0)["active"]
+
+    def write_active(self, type_id, instance, active):
+        """frame.afx_slot.bypass: [16] 0x98, [17] copy, [18] type, [19] 1 = active / 0 = bypassed.
+        Capture-observed upstream, never sent at runtime there: experimental."""
+        import time
+
+        self._check_state(type_id, instance)
+        if type(active) is not bool:
+            raise RuntimeError("active must be true or false")
+        packet = bytearray(320)
+        packet[0], packet[4] = 0x70, 0x14
+        packet[16:20] = bytes([0x98, instance, type_id, 1 if active else 0])
+
+        def job(transport):
+            transport.write(bytes(packet))
+            time.sleep(0.05)    # profile min_write_interval_ms is 20; settle before the readback
+
+        self._on_worker(job, "Bypassing the effect")
 
     def write(self, type_id, instance, block):
         import time
@@ -296,9 +339,14 @@ def build_app():
     from . import afx_ext, inputs
     afx_ext.mount(app)   # experimental effect loading, off unless switched on
     from . import afx_params   # experimental effect settings, behind the same switch
-    afx_params.mount(app, server.AFX_TEST.state, _RealParams(server))
+    param_driver = _RealParams(server)
+    params = afx_params.mount(app, server.AFX_TEST.state, param_driver)
+    from . import afx_bypass   # experimental effect bypass, same switch, same driver and lock
+    afx_bypass.mount(app, server.AFX_TEST.state, param_driver, params.lock)
     from . import afx_art      # effect faceplates: read-only, no device I/O
     afx_art.mount(app)
+    from . import meter_probe   # read-only: records full device reports for the meter finder
+    meter_probe.mount(app, meter_probe.install(server))
     rules, input_driver = inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server)
     inputs.mount(app, rules, input_driver)
     from . import routing

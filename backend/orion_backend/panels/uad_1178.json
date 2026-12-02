@@ -29,7 +29,8 @@
    "image": "Uad1178BypassButton/default/released.png",
    "bypassed": "Uad1178BypassButton/default/pressed.png",
    "x": 66,
-   "y": 110
+   "y": 110,
+   "toggle": "bypass"
   }
  ],
  "controls": [

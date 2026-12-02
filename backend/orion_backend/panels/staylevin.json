@@ -1,6 +1,6 @@
 {
  "effect": "staylevin",
- "notes": "Stay-Levin. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 0 .. 20 scales (raw minimum = fully anticlockwise is assumed), Recovery Time = 5 steps on the small pot (raw 0 = SLOW .. 4 = FAST, from the profile), Mode toggle (raw 0 = DOUBLE = lever down, 1 = SINGLE = lever up: which picture is which is assumed). The power toggle follows the bypass state (lever up = ON is assumed). The VU meter and the POWER lamp are decor: their positions are guesses, the needle is not drawn.",
+ "notes": "Stay-Levin. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 0 .. 20 scales (raw minimum = fully anticlockwise is assumed), Recovery Time = 5 steps on the small pot (raw 0 = SLOW .. 4 = FAST, from the profile), Mode toggle (raw 0 = DOUBLE = lever down, 1 = SINGLE = lever up: which picture is which is assumed). The power toggle follows the bypass state (lever up = ON is assumed). The VU meter and the POWER lamp are decor: their positions are guesses, its needle rests at the printed 0: gain reduction isn't decoded.",
  "background": "StayLevin/default/background.png",
  "width": 908,
  "height": 215,
@@ -14,13 +14,15 @@
    "image": "StayLevinBypassSwitch/default/released.png",
    "bypassed": "StayLevinBypassSwitch/default/pressed.png",
    "x": 557,
-   "y": 111
+   "y": 111,
+   "toggle": "bypass"
   },
   {
    "image": "StayLevinLed/default/pressed.png",
    "bypassed": "StayLevinLed/default/released.png",
    "x": 560,
-   "y": 54
+   "y": 54,
+   "toggle": "bypass"
   }
  ],
  "controls": [
@@ -81,6 +83,26 @@
    "axis": "x",
    "x": 621,
    "y": 32
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "StayLevinVuMeter/default/layers/needle.png",
+   "frame_w": 3,
+   "frame_h": 52,
+   "pivot_x": 1.5,
+   "pivot_y": 58,
+   "x": 470,
+   "y": 125,
+   "rest": 41.5,
+   "clip": {
+    "image": "StayLevinVuMeter/default/layers/mask.png",
+    "x": 400,
+    "y": 25
+   },
+   "label": "Gain reduction"
   }
  ]
 }

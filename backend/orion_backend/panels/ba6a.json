@@ -1,6 +1,6 @@
 {
  "effect": "ba6a",
- "notes": "Input and Output: the same knob strip on the printed dials, raw 0 = OFF (fully anticlockwise, -150 degrees) and raw 100 = the last printed number (+150); direction assumed. Mode: 3 steps at -60 / 0 / +60 degrees, assumed raw 0 = OFF, 1 = SINGLE, 2 = DUAL (the parameter is only known as a 0..2 number). Left out: the POWER knob (ON / OFF): the effect has no setting for it and the only knob picture is a strip, which a still decoration cannot use, so its dial is empty. The gain-reduction meter (Ba6aVuMeter) is shown as a still picture between POWER and MODE; its position is a guess and the needle is not drawn.",
+ "notes": "Input and Output: the same knob strip on the printed dials, raw 0 = OFF (fully anticlockwise, -150 degrees) and raw 100 = the last printed number (+150); direction assumed. Mode: 3 steps at -60 / 0 / +60 degrees, assumed raw 0 = OFF, 1 = SINGLE, 2 = DUAL (the parameter is only known as a 0..2 number). Left out: the POWER knob (ON / OFF): the effect has no setting for it and the only knob picture is a strip, which a still decoration cannot use, so its dial is empty. The gain-reduction meter (Ba6aVuMeter) is shown as a still picture between POWER and MODE; its position is a guess and its needle rests at the printed 0: gain reduction isn't decoded.",
  "background": "Ba6a/default/background.png",
  "width": 908,
  "height": 215,
@@ -55,6 +55,26 @@
    "frame_max": 142,
    "x": 701,
    "y": 50
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "Ba6aVuMeter/default/layers/needle.png",
+   "frame_w": 6,
+   "frame_h": 74,
+   "pivot_x": 3,
+   "pivot_y": 116,
+   "x": 454.5,
+   "y": 203,
+   "rest": 37.6,
+   "clip": {
+    "image": "Ba6aVuMeter/default/layers/mask.png",
+    "x": 365,
+    "y": 54
+   },
+   "label": "Gain reduction"
   }
  ]
 }

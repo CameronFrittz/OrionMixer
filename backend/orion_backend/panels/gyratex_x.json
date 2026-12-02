@@ -1,6 +1,6 @@
 {
  "effect": "gyratex_x",
- "notes": "Gyratec X. The pot strips exist only at double size here (sprite@2x.png), so they are drawn at 50%. They hold 85 frames that are the knob's own sweep (frame 0 = anticlockwise end, frame 84 = clockwise end), not a full turn, so the whole strip is used; raw minimum = anticlockwise end is assumed. Big pot on Input Level and Output Level, small pot on Threshold, Ratio, Attack and Release, each centred on its printed circle. The VU meter is still decor: its position (the empty space in the middle) is a guess and its needle is not drawn. Left out: the POWER knob (GyratecXBypassPot is a 2-frame strip, which a still picture following the bypass state can't use) and the meter slot at the right.",
+ "notes": "Gyratec X. The pot strips exist only at double size here (sprite@2x.png), so they are drawn at 50%. They hold 85 frames that are the knob's own sweep (frame 0 = anticlockwise end, frame 84 = clockwise end), not a full turn, so the whole strip is used; raw minimum = anticlockwise end is assumed. Big pot on Input Level and Output Level, small pot on Threshold, Ratio, Attack and Release, each centred on its printed circle. The VU meter is still decor: its position (the empty space in the middle) is a guess and its needle rests at the printed 0: gain reduction isn't decoded. Left out: the POWER knob (GyratecXBypassPot is a 2-frame strip, which a still picture following the bypass state can't use) and the meter slot at the right.",
  "background": "GyratecX/default/background.png",
  "width": 908,
  "height": 215,
@@ -83,6 +83,26 @@
    "scale": 0.5,
    "x": 661,
    "y": 33
+  }
+ ],
+ "meters": [
+  {
+   "kind": "needle",
+   "source": "gain_reduction",
+   "image": "GyratecXVuMeter/default/layers/needle.png",
+   "frame_w": 4,
+   "frame_h": 56,
+   "pivot_x": 2,
+   "pivot_y": 58,
+   "x": 453,
+   "y": 115,
+   "rest": 42,
+   "clip": {
+    "image": "GyratecXVuMeter/default/layers/mask.png",
+    "x": 373,
+    "y": 15
+   },
+   "label": "Gain reduction"
   }
  ]
 }
