@@ -29,6 +29,11 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   it back whole, for layouts taken from Orion captures (30 effects) or sibling devices (36).
   Never run on hardware yet. Nothing is read until the user clicks; every write is read back,
   and a mismatch disables parameter writes until restart. No bypass, no ClearQ/Instinct.
+  `afx_art.py` + `panels/<effect_id>.json`: real plugin faceplates. Antelope's artwork is read at
+  runtime from the owner's own Antelope install (under C:/Users/Public/.AntelopeAudio) and is
+  NEVER copied into this repo or the installer (Antelope's copyright); only our layout JSONs
+  (positions, which control drives which parameter) are committed. Add an effect with
+  `backend/tools/panel_preview.py`; previews go to a scratch dir, never the repo.
   Routing is per mix (mixes can differ) and inserts use a compatible AFX channel, not N = N.
 - Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence; that the
   Gazelle Reverb send is pre-fader (shared reverb depends on it); how many of the 32 computer
