@@ -378,7 +378,10 @@
   // effects the owner named themselves aren't in the catalog: add them to the list
   const withExtra = (s: AfxState): AfxState => ({
     ...s,
-    effects: [...(s.effects ?? rack?.effects ?? []).filter((e) => !e.id.startsWith("type_")), ...(fxSettings?.extra ?? [])],
+    effects: [
+      ...(s.effects ?? rack?.effects ?? []).filter((e) => !(fxSettings?.extra ?? []).some((x) => x.id === e.id) && !e.id.startsWith("type_")),
+      ...(fxSettings?.extra ?? []),
+    ],
   });
   async function loadRack() {
     try {

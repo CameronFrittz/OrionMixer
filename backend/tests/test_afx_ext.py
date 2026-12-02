@@ -34,7 +34,19 @@ def test_off_by_default_only_the_captured_five_load():
 def test_switch_on_loads_named_catalog_effects_and_owner_named_types():
     try:
         st = post("/api/orion/effects/experimental", enabled=True).json()
-        assert st["experimental"] and st["catalog_types"] == 38
+        assert st["experimental"] and st["catalog_types"] == 80
+        # 42 effects are identified by the id sibling devices use; the owner's rack had
+        # type 41 on six channels, which is the Tubechild 670
+        sib = {e["id"]: e for e in st["extra"]}
+        assert len(sib) == 42 and all(e["loadable"] for e in sib.values())
+        assert (sib["tubechild670"]["type_id"], sib["tubechild670"]["name"]) == (41, "Tubechild670")
+        by_type = {e["type_id"]: e["name"] for e in st["extra"]}
+        assert sib["guitar_amp"]["name"] == "Guitar Amp" and by_type[66] == "VEQ-432C"
+        assert (by_type[3], by_type[4], by_type[14]) == ("Guitar Amp", "Guitar Cab", "Lang")
+        assert post("/api/afx/memorycat-test/chain", channel=23, operation="load", slot=0,
+                    effect_id="tubechild670").status_code == 200
+        assert chain(23)[0] == (41, 0)
+        post("/api/afx/memorycat-test/chain", channel=23, operation="remove", slot=0)
         loadable = {e["id"]: e for e in effects() if e["loadable"]}
         assert FIVE < set(loadable) and len(loadable) == 38 and loadable["uad_1176"]["type_id"] == 9
 
@@ -52,15 +64,15 @@ def test_switch_on_loads_named_catalog_effects_and_owner_named_types():
 
         # an effect type the catalog can't name: the owner names it, then it loads too.
         # The mock rack has type 39 (PowerGate, in the catalog) on AFX 5; 41 is unknown.
-        st = post("/api/orion/effects/name", type_id=41, name="  My Opto Comp ").json()
-        assert st["extra"] == [{"id": "type_41", "name": "My Opto Comp", "category": "Your effects",
-                                "type_id": 41, "loadable": True}]
+        st = post("/api/orion/effects/name", type_id=89, name="  My New Comp ").json()
+        assert st["extra"][-1] == {"id": "type_89", "name": "My New Comp", "category": "Your effects",
+                                   "type_id": 89, "loadable": True}
         assert post("/api/afx/memorycat-test/chain", channel=22, operation="load", slot=0,
-                    effect_id="type_41").status_code == 200
-        assert chain(22)[0] == (41, 0)
+                    effect_id="type_89").status_code == 200
+        assert chain(22)[0] == (89, 0)
         post("/api/afx/memorycat-test/chain", channel=22, operation="remove", slot=0)
         assert post("/api/orion/effects/name", type_id=300, name="x").status_code == 400
-        assert post("/api/orion/effects/name", type_id=41, name="").json()["extra"] == []
+        assert len(post("/api/orion/effects/name", type_id=89, name="").json()["extra"]) == 42
     finally:
         post("/api/orion/effects/experimental", enabled=False)
     assert {e["id"] for e in effects() if e["loadable"]} == FIVE

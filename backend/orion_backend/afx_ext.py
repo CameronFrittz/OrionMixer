@@ -7,6 +7,11 @@ The chain command itself is the same for every effect: eight (type, instance)
 pairs. With the experimental switch ON, this module widens load_effects to:
 
 * every catalog effect that has an Orion type id (profiles/afx_effects.json)
+* catalog effects whose id is only recorded for a sibling device (Discrete 4,
+  Zen Go). Antelope uses one id space across devices: every effect recorded
+  for both the Orion and a sibling has the same id (103 of 103 pairs, checked
+  2026-12-01), and all 42 sibling-only ids exist in this Orion's own instance
+  table. The owner's rack agrees too (guitar amp + cab, Lang EQ, VEQ-432C).
 * effect types the owner has named themselves (seen in their own rack)
 
 THESE LOADS ARE NOT HARDWARE-CONFIRMED. The owner (Cameron) chose to enable
@@ -57,17 +62,30 @@ def _save(data: dict):
          "effect_names": {str(t): n for t, n in data["effect_names"].items()}}), encoding="utf-8")
 
 
+def _pretty(effect: dict) -> str:
+    name = effect["name"]
+    if name == effect["id"] and name.islower():     # the catalog has no display name yet
+        return name.replace("_", " ").title()
+    return name
+
+
 def _catalog() -> dict[str, dict]:
-    """effect id -> {type_id, name} for catalog effects with an Orion type id."""
+    """effect id -> {type_id, name, category, sibling} for every catalog effect
+    with a type id: the Orion's own, else the id sibling devices agree on."""
     global _catalog_types
     if _catalog_types is None:
         from antelope.catalog import load_catalog
+        from webui.afx_catalog import MENU_CATEGORIES
         out = {}
         for e in load_catalog(str(vendor_root() / "profiles" / "afx_effects.json")).get("effects", []):
-            impl = next((i for i in e.get("implementations", [])
-                         if i.get("profile") == PROFILE_NAME), {})
-            if type(impl.get("type_id")) is int:
-                out[e["id"]] = {"type_id": impl["type_id"], "name": e["name"]}
+            ids = {i.get("profile"): i["type_id"] for i in e.get("implementations", [])
+                   if type(i.get("type_id")) is int}
+            own, others = ids.get(PROFILE_NAME), {t for p, t in ids.items() if p != PROFILE_NAME}
+            if own is None and len(others) != 1:
+                continue                             # unknown, or the siblings disagree
+            out[e["id"]] = {"type_id": own if own is not None else others.pop(),
+                            "name": _pretty(e), "sibling": own is None,
+                            "category": MENU_CATEGORIES.get(e.get("category"), "Other")}
         _catalog_types = out
     return _catalog_types
 
@@ -106,12 +124,18 @@ def install():
 
 
 def extra_choices() -> list[dict]:
-    """Picker entries for owner-named effect types the catalog doesn't know."""
+    """Picker entries Antelope-Ctl's own list can't provide: effects identified
+    by a sibling device's id, and effect types the owner named."""
     cfg = settings()
+    on = cfg["experimental_effects"]
     catalog_types = {spec["type_id"] for spec in _catalog().values()}
-    return [{"id": custom_id(t), "name": n, "category": "Your effects", "type_id": t,
-             "loadable": cfg["experimental_effects"]}
-            for t, n in sorted(cfg["effect_names"].items()) if t not in catalog_types]
+    out = [{"id": eid, "name": spec["name"], "category": spec["category"],
+            "type_id": spec["type_id"], "loadable": on}
+           for eid, spec in sorted(_catalog().items(), key=lambda kv: kv[1]["name"].casefold())
+           if spec["sibling"]]
+    return out + [{"id": custom_id(t), "name": n, "category": "Your effects", "type_id": t,
+                   "loadable": on}
+                  for t, n in sorted(cfg["effect_names"].items()) if t not in catalog_types]
 
 
 # ---- HTTP -------------------------------------------------------------------
