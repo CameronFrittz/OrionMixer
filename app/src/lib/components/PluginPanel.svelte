@@ -22,6 +22,7 @@
     level = null,
     meterNote = "",
     compact = false,
+    preview = false,
     onbroken,
   }: {
     panel: AfxPanel;
@@ -45,6 +46,9 @@
     /** inline in the rack: no frame, the readout floats over the faceplate, the meter note is
      *  only in the needles' tooltip */
     compact?: boolean;
+    /** a picture only (the effect picker's cards): no model selector, nothing to point at,
+     *  focus or read out; hidden from assistive technology */
+    preview?: boolean;
     /** a picture failed to load (Antelope's software moved or was removed) */
     onbroken?: () => void;
   } = $props();
@@ -256,8 +260,8 @@
   });
 </script>
 
-<div class="plugin" class:compact bind:clientWidth={boxW}>
-  {#if picker && panel.variants}
+<div class="plugin" class:compact class:preview bind:clientWidth={boxW} aria-hidden={preview || undefined}>
+  {#if picker && panel.variants && !preview}
     <label class="variant">
       <span>{picker.label}</span>
       <select value={String(valueOf(picker))} disabled={locked(picker)}
@@ -273,7 +277,7 @@
   {/if}
 
   <div class="fit" style:width="{face.width * k}px" style:height="{face.height * k}px">
-    <div class="stage" role="group" aria-label="{params.name} panel"
+    <div class="stage" role={preview ? undefined : "group"} aria-label={preview ? undefined : `${params.name} panel`}
       style:width="{face.width}px" style:height="{face.height}px" style:transform="scale({k})">
       <img class="bg" src={src(face.background)} alt="" draggable="false" onerror={() => onbroken?.()} />
       {#each face.static ?? [] as s, i (i)}
@@ -324,6 +328,7 @@
         {/if}
       {/each}
 
+      {#if !preview}
       <!-- meters only explain themselves -->
       {#each face.meters ?? [] as m, i (i)}
         {@const r = Math.max(m.frame_h * (m.scale ?? 1), 24) * 0.8}
@@ -382,11 +387,14 @@
           ></div>
         {/if}
       {/each}
+      {/if}
 
     </div>
   </div>
+  {#if !preview}
   <p class="readout" class:shown={!!hotText} aria-live="polite">{hotText || " "}</p>
   {#if face.meters?.length && meterNote && !compact}<p class="meter-note">{meterNote}</p>{/if}
+  {/if}
 </div>
 
 <style>
@@ -533,6 +541,12 @@
   }
   .compact .readout.shown {
     opacity: 1;
+  }
+  .preview {
+    pointer-events: none;
+  }
+  .preview .needle {
+    transition: none;
   }
   .compact .variant {
     padding: 0 10px;

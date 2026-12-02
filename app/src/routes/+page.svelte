@@ -159,6 +159,14 @@
     savePrefs();
   }
   const monitor = $derived(snap?.buses?.find((b) => b.bus === 0) ?? null);
+  // Monitor B and both headphone outs, next to Monitor A in the top bar for quick level/mute.
+  const QUICK_OUTS: [number, string][] = [[5, "Mon B"], [1, "HP 1"], [2, "HP 2"]];
+  const quickOuts = $derived(
+    QUICK_OUTS.flatMap(([id, short]) => {
+      const bus = snap?.buses?.find((b) => b.bus === id);
+      return bus ? [{ bus, short }] : [];
+    }),
+  );
 
   function selectMix(i: number) {
     mix = i;
@@ -567,6 +575,22 @@
           <button class="mute" aria-pressed={monitor.mute} onclick={() => busFlag(0, "mute", !monitor.mute)}>Mute</button>
         </div>
       {/if}
+      {#if quickOuts.length}
+        <div class="quickouts">
+          {#each quickOuts as q (q.bus.bus)}
+            {@const b = q.bus}
+            <div class="qo" title="{b.label} level. Double-click to reset to -20 dB.">
+              <span class="qlabel">{q.short}</span>
+              <div class="qbar">
+                <Bar label="{b.label} level" min={0} max={96} value={96 - b.level} reset={96 - 20}
+                  display={inv96.label(b.level)} onchange={(v) => busLevel(b.bus, 96 - v)} />
+              </div>
+              <button class="mute" aria-pressed={b.mute} aria-label="Mute {b.label}" title="Mute {b.label}"
+                onclick={() => busFlag(b.bus, "mute", !b.mute)}>M</button>
+            </div>
+          {/each}
+        </div>
+      {/if}
       <SessionsMenu current={prefs.session} disabled={!online} getUi={sessionUi} onrecalled={sessionRecalled}
         onsaved={(n) => ((prefs.session = n), savePrefs())} onerror={fail} />
       {#if rate}<span class="rate">{rate}</span>{/if}
@@ -853,6 +877,55 @@
   .mon button.mute[aria-pressed="true"] {
     background: #c9463d;
     color: #fff;
+  }
+  .quickouts {
+    display: flex;
+    gap: 10px;
+    padding-left: 12px;
+    border-left: 1px solid #ffffff12;
+  }
+  .qo {
+    display: grid;
+    grid-template-columns: 78px auto;
+    grid-template-rows: auto auto;
+    column-gap: 4px;
+    row-gap: 3px;
+    align-items: end;
+  }
+  .qlabel {
+    grid-column: 1 / -1;
+    font: 600 11px/1 var(--legend);
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    text-transform: uppercase;
+  }
+  .qo button {
+    height: 18px;
+    width: 20px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: #191e24;
+    color: var(--ink-3);
+    font: 600 11px/1 var(--legend);
+    cursor: pointer;
+  }
+  .qo button.mute[aria-pressed="true"] {
+    background: #c9463d;
+    color: #fff;
+  }
+  @media (max-width: 1700px) {
+    .monbar {
+      width: 110px;
+    }
+    .qo {
+      grid-template-columns: 62px auto;
+    }
+  }
+  @media (max-width: 1560px) {
+    .quickouts {
+      display: none;
+    }
   }
   .mixrename {
     width: 96px;

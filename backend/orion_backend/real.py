@@ -6,6 +6,7 @@ safety checks) and only add:
   * GET /api/orion/health -- why the device is offline, in words the UI can show
 """
 import os
+import time
 import sys
 
 from . import ALLOWED_ORIGINS, DEFAULT_PORT, __version__, ensure_vendor_on_path
@@ -200,6 +201,7 @@ class _RealParams:
     def __init__(self, server):
         self.s = server
         self.failed_transport = None
+        self.last_replies = {}    # (type, copy) -> (time, full 320-byte state reply)
 
     def _on_worker(self, fn, what):
         from concurrent.futures import Future
@@ -272,6 +274,9 @@ class _RealParams:
                 fail(transport)
                 raise RuntimeError("The Orion's answer about this effect didn't look right. "
                                    "Nothing was changed. Reconnect the Orion before trying again.")
+            # keep the whole answer: bytes after the parameter block may carry the
+            # effect's meters (meter finder, 2026-12-02); diagnostic only
+            self.last_replies[(type_id, instance)] = (time.time(), bytes(data))
             return {"active": bool(data[16]), "block": bytes(data[17:17 + n])}
 
         return self._on_worker(job, "Reading the effect's state")
@@ -347,6 +352,7 @@ def build_app():
     afx_art.mount(app)
     from . import meter_probe   # read-only: records full device reports for the meter finder
     meter_probe.mount(app, meter_probe.install(server))
+    meter_probe.mount_state_replies(app, server.AFX_TEST.state, param_driver)
     rules, input_driver = inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server)
     inputs.mount(app, rules, input_driver)
     from . import routing

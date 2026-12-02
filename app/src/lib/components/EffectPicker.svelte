@@ -1,10 +1,12 @@
 <script lang="ts">
   // The effect browser: category tabs, search, and a card per effect. Effects with a faceplate
   // show a small picture of it (Antelope's own art, served by the backend from their software
-  // on this computer); the others get a plain tile.
+  // on this computer): the background first, then the whole faceplate with every control at
+  // rest once the card scrolls into view (FacePreview); the others get a plain tile.
   import { onMount } from "svelte";
   import { afxPanelList, artUrl, TESTED_EFFECTS as TESTED } from "../api";
   import type { AfxEffect } from "../api";
+  import FacePreview from "./FacePreview.svelte";
 
   let {
     effects,
@@ -22,6 +24,8 @@
   let tab = $state("All");
   let thumbs = $state<Map<number, string>>(new Map());
   let broken = $state<Set<number>>(new Set());
+  /** whole faceplates that failed (no layout, missing pictures): the plain picture stays */
+  let flat = $state<Set<number>>(new Set());
 
   onMount(() => {
     afxPanelList().then(
@@ -89,6 +93,10 @@
             {#if bg}
               <img src={artUrl(bg)} alt="" loading="lazy" draggable="false"
                 onerror={() => e.type_id != null && (broken = new Set([...broken, e.type_id]))} />
+              {#if e.type_id != null && !flat.has(e.type_id)}
+                {@const t = e.type_id}
+                <FacePreview type_id={t} onfail={() => !flat.has(t) && (flat = new Set([...flat, t]))} />
+              {/if}
             {:else}
               <span class="mono" aria-hidden="true">{initials(e.name)}</span>
             {/if}
@@ -243,6 +251,7 @@
     opacity: 0.45;
   }
   .art {
+    position: relative;
     display: grid;
     place-items: center;
     flex: none;

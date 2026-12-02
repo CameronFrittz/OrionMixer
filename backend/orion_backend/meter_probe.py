@@ -152,3 +152,29 @@ def mount(app: FastAPI, available: bool = True):
     @app.get("/api/orion/probe/analyze")
     def probe_analyze(a: str, b: str, top: int = 25):
         return RECORDER.analyze(a, b, max(1, min(top, 200)))
+
+
+def mount_state_replies(app: FastAPI, rack_state, driver):
+    """GET /api/orion/probe/state-reply?channel&slot&n: ask the Orion for one
+    effect copy's state (the same read the rack already does) and return the
+    WHOLE reply, to find meter values after the parameter block. Experimental,
+    like every effect read."""
+    from . import afx_ext
+
+    @app.get("/api/orion/probe/state-reply")
+    def state_reply(channel: int, slot: int, n: int = 0):
+        if not afx_ext.settings()["experimental_effects"]:
+            raise HTTPException(status_code=400, detail='Turn on "Allow all effects" first.')
+        try:
+            entry = rack_state()["channels"][str(channel)][slot]
+        except (KeyError, IndexError, TypeError):
+            raise HTTPException(status_code=400, detail="no such slot") from None
+        if not entry or not entry.get("type"):
+            raise HTTPException(status_code=400, detail="that slot is empty")
+        t, i = entry["type"], entry["instance"]
+        try:
+            driver.read(t, i, max(0, min(n, 64)))
+        except RuntimeError as e:
+            raise HTTPException(status_code=409, detail=str(e)) from None
+        when, data = driver.last_replies[(t, i)]
+        return {"type": t, "instance": i, "time": when, "hex": data.hex()}

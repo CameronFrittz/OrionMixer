@@ -211,6 +211,19 @@ export function afxPanelList(): Promise<AfxPanelList> {
   });
   return panelList;
 }
+const panelCache = new Map<number, Promise<AfxPanel>>();
+/** one faceplate layout, asked once per app run (read-only; a failure is asked again next time) */
+export function afxPanelCached(type_id: number): Promise<AfxPanel> {
+  let p = panelCache.get(type_id);
+  if (!p) {
+    p = api.afxPanel(type_id).catch((e) => {
+      panelCache.delete(type_id);
+      throw e;
+    });
+    panelCache.set(type_id, p);
+  }
+  return p;
+}
 export type AfxChainChange = {
   channel: number;
   operation: "load" | "replace" | "remove" | "move";
