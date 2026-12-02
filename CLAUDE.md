@@ -20,6 +20,11 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   reverb, app-side names). Recall never turns 48V on, skips output levels and rack effects,
   and saves "Before last recall" first. Strip/mix names and stereo pairs are app-side only
   (`app/src/lib/prefs.svelte.ts`); stereo pairs are mirrored by the UI, not the device link flag.
+  `afx_ext.py`: EXPERIMENTAL switch (off by default, ~/.orion-mixer/settings.json) that widens
+  Antelope-Ctl's five loadable effects to every catalog effect with an Orion type id plus
+  effect types the owner names. Cameron chose this on 2026-12-01 as an explicit exception to
+  the confirmed-writes rule below; it covers chain loads only, never parameters.
+  Routing is per mix (mixes can differ) and inserts use a compatible AFX channel, not N = N.
 - Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence; that the
   Gazelle Reverb send is pre-fader (shared reverb depends on it); how many of the 32 computer
   record channels the Windows driver exposes (playback is 24).

@@ -198,7 +198,8 @@ def build_app():
         allow_headers=["*"],
     )
 
-    from . import inputs
+    from . import afx_ext, inputs
+    afx_ext.mount(app)   # experimental effect loading, off unless switched on
     rules, input_driver = inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server)
     inputs.mount(app, rules, input_driver)
     from . import routing

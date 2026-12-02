@@ -52,9 +52,8 @@ class MockRack:
         profiles = vendor_root() / "profiles"
         self.afx = afx
         self.profile = json.loads((profiles / "orion_studio_sc.json").read_text(encoding="utf-8"))
-        self.effects = afx.load_effects(self.profile)
-        self.choices = effect_choices(load_catalog(str(profiles / "afx_effects.json")),
-                                      "orion_studio_sc.json", self.profile)
+        self._catalog = load_catalog(str(profiles / "afx_effects.json"))
+        self._effect_choices = effect_choices
         self.lock = threading.Lock()
         self.chains = {c: [(0, 0)] * 8 for c in range(N_CHANNELS)}
         self.links = [False] * 16
@@ -66,8 +65,18 @@ class MockRack:
         self.chains[2] = [(27, 0)] + [(0, 0)] * 7
         self.chains[4] = [(39, 0)] + [(0, 0)] * 7
 
+    # looked up on every use: afx_ext's experimental switch can widen the set
+    @property
+    def effects(self):
+        return self.afx.load_effects(self.profile)
+
+    @property
+    def choices(self):
+        return self._effect_choices(self._catalog, "orion_studio_sc.json", self.profile)
+
     def state(self):
         with self.lock:
+            choices = self.choices
             return {
                 "available": True, "experimental": True, "online": True, "mock": True,
                 "channels": {str(c): [{"type": t, "instance": i} for t, i in chain]
@@ -78,7 +87,7 @@ class MockRack:
                 "parameter_read_errors": {},
                 "writes_enabled": True,
                 "links": list(self.links), "link_readback": True,
-                "effects": self.choices,
+                "effects": choices,
             }
 
     def _allocate(self, effect_id, reserved):

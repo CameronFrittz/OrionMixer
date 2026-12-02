@@ -78,6 +78,13 @@ export type AfxState = {
   links?: (boolean | null)[];
   effects?: AfxEffect[];
 };
+/** experimental loading of effects Antelope-Ctl hasn't captured (backend afx_ext.py) */
+export type EffectsSettings = {
+  experimental: boolean;
+  names: Record<string, string>; // effect type id -> the owner's name for it
+  extra: AfxEffect[];
+  catalog_types: number;
+};
 export type AfxChainChange = {
   channel: number;
   operation: "load" | "replace" | "remove" | "move";
@@ -202,6 +209,11 @@ export const api = {
   afxParams: (channel: number, instance: number, values: Record<string, number>) =>
     call("/api/afx/memorycat-test/parameters", { channel, instance, values }),
   afxLink: (pair: number, enabled: boolean) => call("/api/afx/link", { pair, enabled }),
+  effectsSettings: () => call<EffectsSettings>("/api/orion/effects"),
+  setExperimentalEffects: (enabled: boolean) =>
+    call<EffectsSettings>("/api/orion/effects/experimental", { enabled }),
+  nameEffect: (type_id: number, name: string) =>
+    call<EffectsSettings>("/api/orion/effects/name", { type_id, name }),
   // routing writes are read back from the Orion before these return the new view
   routing: () => call<RoutingView>("/api/orion/routing"),
   setStripInput: (strip: number, source: string, mix: number) =>

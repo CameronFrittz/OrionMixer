@@ -7,7 +7,7 @@
     api, subscribe, coalescer, inTauri, SAMPLE_RATES,
     type MixerInfo, type ReverbInfo, type Snapshot, type Health, type Strip,
     type InputsInfo, type Preamp, type Bank, type AfxState, type AfxChainChange,
-    type RoutingView, type AfxEffect, type SharedReverb,
+    type RoutingView, type AfxEffect, type SharedReverb, type EffectsSettings,
   } from "$lib/api";
   import ComputerView from "$lib/components/ComputerView.svelte";
   import { prefs, savePrefs, renameStrip } from "$lib/prefs.svelte";
@@ -374,11 +374,24 @@
     loadRack();
   }
 
+  let fxSettings = $state<EffectsSettings | null>(null);
+  // effects the owner named themselves aren't in the catalog: add them to the list
+  const withExtra = (s: AfxState): AfxState => ({
+    ...s,
+    effects: [...(s.effects ?? rack?.effects ?? []).filter((e) => !e.id.startsWith("type_")), ...(fxSettings?.extra ?? [])],
+  });
   async function loadRack() {
     try {
+      fxSettings = await api.effectsSettings();
       const next = await api.afx();
-      if (rackBusy.size === 0 && Date.now() - lastFxEdit > 1500) rack = next;
+      if (rackBusy.size === 0 && Date.now() - lastFxEdit > 1500) rack = withExtra(next);
     } catch { /* offline */ }
+  }
+  function setExperimental(on: boolean) {
+    api.setExperimentalEffects(on).then((s) => ((fxSettings = s), loadRack()), fail);
+  }
+  function nameEffect(type: number, name: string) {
+    api.nameEffect(type, name).then((s) => ((fxSettings = s), loadRack()), fail);
   }
   // Chain edits are verified by reading the rack back, so they take a moment;
   // the affected channels stay locked until the Orion confirms.
@@ -386,7 +399,7 @@
     const chs = rack?.links?.[c.channel >> 1] ? [c.channel & ~1, c.channel | 1] : [c.channel];
     chs.forEach((ch) => rackBusy.add(ch));
     api.afxChain(c)
-      .then((s) => (rack = { ...s, effects: s.effects ?? rack?.effects }))
+      .then((s) => (rack = withExtra(s)))
       .catch(fail)
       .finally(() => {
         chs.forEach((ch) => rackBusy.delete(ch));
@@ -557,7 +570,8 @@
     </div>
   {:else if view === "effects"}
     <div class="inputs-body" class:dim={!online}>
-      <EffectsView {rack} busy={rackBusy} focus={fxFocus} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
+      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings}
+        onexperimental={setExperimental} onname={nameEffect} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
     </div>
   {:else if view === "inputs"}
     <div class="inputs-body" class:dim={!online}>

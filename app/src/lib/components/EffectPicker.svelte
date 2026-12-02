@@ -13,6 +13,8 @@
     onclose: () => void;
   } = $props();
 
+  // the five effects whose loads Antelope-Ctl captured and tested on hardware
+  const TESTED = new Set(["memory_brigade", "instinct", "deesser", "turboensembler", "bbdchorus"]);
   let query = $state("");
   // effects that can be loaded today first, then the rest of the catalog by category
   const groups = $derived.by(() => {
@@ -42,7 +44,7 @@
           <button class="pk-item" disabled={!e.loadable} onclick={() => e.loadable && onpick(e)}
             title={e.loadable ? "" : "Not decoded yet: loading this effect hasn't been captured"}>
             <span>{e.name}</span>
-            {#if e.loadable}<small>{e.category}</small>{:else}<small>Not yet supported</small>{/if}
+            {#if e.loadable}<small>{e.category}{TESTED.has(e.id) ? "" : " · untested"}</small>{:else}<small>Not yet supported</small>{/if}
           </button>
         {/each}
       {:else}

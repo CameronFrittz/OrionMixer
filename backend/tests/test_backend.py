@@ -28,6 +28,8 @@ APP_ENDPOINTS = {
     ("POST", "/api/orion/shared-reverb"),
     ("GET", "/api/orion/sessions"), ("POST", "/api/orion/sessions/save"),
     ("POST", "/api/orion/sessions/recall"), ("POST", "/api/orion/sessions/delete"),
+    ("GET", "/api/orion/effects"), ("POST", "/api/orion/effects/experimental"),
+    ("POST", "/api/orion/effects/name"),
 }
 
 

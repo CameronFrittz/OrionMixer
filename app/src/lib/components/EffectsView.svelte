@@ -1,7 +1,7 @@
 <script lang="ts">
   import Bar from "./Bar.svelte";
   import EffectPicker from "./EffectPicker.svelte";
-  import type { AfxChainChange, AfxEffect, AfxState } from "../api";
+  import type { AfxChainChange, AfxEffect, AfxState, EffectsSettings } from "../api";
 
   let {
     rack,
@@ -9,9 +9,15 @@
     onchain,
     onparams,
     onlink,
+    settings = null,
+    onexperimental,
+    onname,
     focus = null,
   }: {
     focus?: { ch: number; slot: number } | null;
+    settings?: EffectsSettings | null;
+    onexperimental?: (enabled: boolean) => void;
+    onname?: (type: number, name: string) => void;
     rack: AfxState | null;
     busy: Set<number>;
     onchain: (c: AfxChainChange) => void;
@@ -69,7 +75,9 @@
     drag = over = null;
   }
 
-  const name = (type: number) => byType.get(type)?.name ?? `Effect #${type}`;
+  const name = (type: number) => byType.get(type)?.name ?? settings?.names?.[String(type)] ?? `Effect #${type}`;
+  const inCatalog = (type: number) => effects.some((e) => e.type_id === type && !e.id.startsWith("type_"));
+  let confirmExp = $state(false);
   const known = (type: number) => !!byType.get(type)?.loadable;
 </script>
 
@@ -88,6 +96,24 @@
         32 AFX channels with 8 inserts each, running on the Orion's FPGA. A channel processes whatever is routed
         through it. Drag to reorder.
       </p>
+      {#if settings && onexperimental}
+        <div class="exp" class:on={settings.experimental}>
+          {#if settings.experimental}
+            <span><b>All effects: on.</b> Effects marked untested have never been loaded by this app on a real
+              Orion. They load with their default settings; only Memory Cat's controls can be changed here.</span>
+            <button onclick={() => onexperimental(false)}>Turn off</button>
+          {:else if confirmExp}
+            <span><b>Load effects that haven't been tested?</b> Only 5 effects have been loaded this way on real
+              hardware. The others use the same command, but an untested load could be refused or hang the Orion
+              until you power-cycle it. Try the first one with your monitors down.</span>
+            <button class="go" onclick={() => ((confirmExp = false), onexperimental(true))}>Yes, turn on</button>
+            <button onclick={() => (confirmExp = false)}>Cancel</button>
+          {:else}
+            <span>Only the 5 tested effects can be added. {settings.catalog_types - 5} more are known by name.</span>
+            <button onclick={() => (confirmExp = true)}>Allow all effects…</button>
+          {/if}
+        </div>
+      {/if}
       <div class="racks">
         {#each CHANNELS.filter((c) => c % 2 === 0) as left (left)}
           {@const on = linked(left)}
@@ -186,9 +212,25 @@
           </p>
         {:else}
           <p class="muted">
-            Loaded by Antelope's software. Orion Mixer can see it but can't change, move or remove it until this
-            effect is decoded.
+            {#if inCatalog(selSlot.type)}
+              Loaded by Antelope's software. Turn on "Allow all effects" to move, remove or add this effect here.
+            {:else}
+              Orion Mixer doesn't know what effect type {selSlot.type} is. Name it, and with "Allow all effects"
+              on you can add more of it, move it and remove it.
+            {/if}
           </p>
+          {#if !inCatalog(selSlot.type) && onname}
+            {#key selSlot.type}
+              <form class="namer" onsubmit={(e) => {
+                e.preventDefault();
+                onname(selSlot!.type, new FormData(e.currentTarget).get("n") as string);
+              }}>
+                <input name="n" maxlength="40" placeholder="e.g. FET-A76 compressor"
+                  value={settings?.names?.[String(selSlot.type)] ?? ""} aria-label="Name for effect type {selSlot.type}" />
+                <button>Save name</button>
+              </form>
+            {/key}
+          {/if}
         {/if}
         {#if known(selSlot.type)}
           <div class="ed-actions">
@@ -215,6 +257,57 @@
 </div>
 
 <style>
+  .exp {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #1b2027;
+    font-size: 13px;
+    color: var(--ink-2);
+    max-width: 900px;
+  }
+  .exp.on {
+    background: #2a2116;
+    color: #f1dcb8;
+  }
+  .exp span {
+    flex: 1;
+  }
+  .exp button,
+  .namer button {
+    flex: none;
+    height: 26px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--panel-hi);
+    color: var(--ink-1);
+    font: 600 13.5px/1 var(--legend);
+    cursor: pointer;
+  }
+  .exp button.go {
+    background: #e9a23b;
+    color: #1a1206;
+  }
+  .namer {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .namer input {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid #2f3740;
+    border-radius: 4px;
+    background: #12161b;
+    color: var(--ink-1);
+    font: inherit;
+  }
   .fx {
     --accent: #b48df0;
     height: 100%;
