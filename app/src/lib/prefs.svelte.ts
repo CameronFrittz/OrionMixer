@@ -12,9 +12,12 @@ type Prefs = {
   show: "used" | "all"; // hide strips with no input
   view: string;
   mix: number;
+  fxChannel: number; // Effects view: the AFX channel (0..31) on screen, -1 = none yet
+  fxFolded: string[]; // Effects view: collapsed rack units, by "type:instance" (follows a unit that moves)
+  fxEmptyOpen: boolean; // Effects view: the "Empty channels" group is unfolded
 };
 
-const defaults: Prefs = { stripNames: {}, mixNames: {}, pairs: [], session: "", thisMixOnly: false, show: "used", view: "mixer", mix: 0 };
+const defaults: Prefs = { stripNames: {}, mixNames: {}, pairs: [], session: "", thisMixOnly: false, show: "used", view: "mixer", mix: 0, fxChannel: -1, fxFolded: [], fxEmptyOpen: false };
 
 function load(): Prefs {
   try {

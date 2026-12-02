@@ -165,6 +165,8 @@ def test_without_the_artwork_panels_are_unavailable(art):
     assert body["art"] is True                       # the (empty) folder exists
     assert {p["effect"]: p["type_id"] for p in body["panels"]}.items() >= SHIPPED.items()
     assert not any(p["available"] for p in body["panels"])
+    assert all(isinstance(p["background"], str) and p["background"].endswith(".png") for p in body["panels"])
+    assert set(SHIPPED.values()) <= set(body["params"]) and 73 not in body["params"]   # Memory Cat has its own editor
     for effect, type_id in SHIPPED.items():
         for params in ({"effect": effect}, {"type": type_id}):
             r = C.get("/api/orion/afx-panel", params=params)

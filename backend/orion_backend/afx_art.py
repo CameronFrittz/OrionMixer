@@ -413,8 +413,12 @@ def mount(app: FastAPI):
     def afx_panels():
         root = art_root()
         return {"art": root is not None,
-                "panels": [{"effect": eid, "type_id": p["type_id"], "available": status(p, root)["available"]}
-                           for eid, p in panels().items()]}
+                "panels": [{"effect": eid, "type_id": p["type_id"], "available": status(p, root)["available"],
+                            "background": p["layout"]["background"]}     # picker thumbnails
+                           for eid, p in panels().items()],
+                # effect types whose settings are decoded (afx_params): readable whether or not
+                # they have a faceplate; the others only have a bypass state
+                "params": sorted(afx_params.layouts())}
 
     @app.get("/api/orion/afx-panel")
     def afx_panel(effect: str | None = None, type: int | None = None):

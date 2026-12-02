@@ -13,7 +13,7 @@
   import { prefs, savePrefs, renameStrip } from "$lib/prefs.svelte";
   import SessionsMenu from "$lib/components/SessionsMenu.svelte";
   import Bar from "$lib/components/Bar.svelte";
-  import { inv96, type RecallResult } from "$lib/api";
+  import { inv96, effectName, type RecallResult } from "$lib/api";
   import EffectPicker from "$lib/components/EffectPicker.svelte";
   import { SvelteSet } from "svelte/reactivity";
   import StripView from "$lib/components/Strip.svelte";
@@ -395,7 +395,10 @@
   function openInsert(strip: number, index: number) {
     const afx = stripMix(strip)?.afx;
     if (!afx) return;
-    fxFocus = { ch: afx - 1, slot: index };
+    // the strip lists the effects in order without the empty slots: find the slot of the index-th one
+    const chain = rack?.channels?.[String(afx - 1)] ?? [];
+    const slot = chain.map((s, i) => (s.type ? i : -1)).filter((i) => i >= 0)[index] ?? index;
+    fxFocus = { ch: afx - 1, slot };
     view = "effects";
     loadRack();
   }
@@ -407,7 +410,7 @@
     effects: [
       ...(s.effects ?? rack?.effects ?? []).filter((e) => !(fxSettings?.extra ?? []).some((x) => x.id === e.id) && !e.id.startsWith("type_")),
       ...(fxSettings?.extra ?? []),
-    ],
+    ].map((e) => ({ ...e, name: effectName(e) })),
   });
   async function loadRack() {
     try {
@@ -599,7 +602,7 @@
     </div>
   {:else if view === "effects"}
     <div class="inputs-body" class:dim={!online}>
-      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings} {meterFor}
+      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings} {meterFor} {routing} {mixName}
         onexperimental={setExperimental} onname={nameEffect} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
     </div>
   {:else if view === "inputs"}

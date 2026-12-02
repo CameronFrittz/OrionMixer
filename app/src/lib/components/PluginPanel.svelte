@@ -21,6 +21,8 @@
     toggleBusy = false,
     level = null,
     meterNote = "",
+    compact = false,
+    onbroken,
   }: {
     panel: AfxPanel;
     params: EffectParams;
@@ -40,6 +42,11 @@
     level?: number | null;
     /** says where the needles' level comes from */
     meterNote?: string;
+    /** inline in the rack: no frame, the readout floats over the faceplate, the meter note is
+     *  only in the needles' tooltip */
+    compact?: boolean;
+    /** a picture failed to load (Antelope's software moved or was removed) */
+    onbroken?: () => void;
   } = $props();
 
   const byId = $derived(new Map(params.controls.map((c) => [c.id, c])));
@@ -249,7 +256,7 @@
   });
 </script>
 
-<div class="plugin" bind:clientWidth={boxW}>
+<div class="plugin" class:compact bind:clientWidth={boxW}>
   {#if picker && panel.variants}
     <label class="variant">
       <span>{picker.label}</span>
@@ -268,7 +275,7 @@
   <div class="fit" style:width="{face.width * k}px" style:height="{face.height * k}px">
     <div class="stage" role="group" aria-label="{params.name} panel"
       style:width="{face.width}px" style:height="{face.height}px" style:transform="scale({k})">
-      <img class="bg" src={src(face.background)} alt="" draggable="false" />
+      <img class="bg" src={src(face.background)} alt="" draggable="false" onerror={() => onbroken?.()} />
       {#each face.static ?? [] as s, i (i)}
         {@const rel = bypassed && s.bypassed ? s.bypassed : s.image}
         <img class="still" alt="" draggable="false" src={src(rel)}
@@ -378,8 +385,8 @@
 
     </div>
   </div>
-  <p class="readout" aria-live="polite">{hotText || " "}</p>
-  {#if face.meters?.length && meterNote}<p class="meter-note">{meterNote}</p>{/if}
+  <p class="readout" class:shown={!!hotText} aria-live="polite">{hotText || " "}</p>
+  {#if face.meters?.length && meterNote && !compact}<p class="meter-note">{meterNote}</p>{/if}
 </div>
 
 <style>
@@ -500,6 +507,35 @@
     font-size: 12px;
     color: var(--ink-3);
     text-align: center;
+  }
+  .compact {
+    position: relative;
+    gap: 6px;
+  }
+  .compact .fit {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .compact .readout {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    border-radius: 4px;
+    background: #0d0f12e6;
+    color: var(--ink-1);
+    box-shadow: 0 2px 10px #000a;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms;
+    white-space: nowrap;
+  }
+  .compact .readout.shown {
+    opacity: 1;
+  }
+  .compact .variant {
+    padding: 0 10px;
   }
   .readout {
     margin: 0;

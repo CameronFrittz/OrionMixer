@@ -192,7 +192,25 @@ export type AfxPanel = AfxPanelFace & {
   missing: string[];
   hidpi: string[]; // pictures that also exist as <name>@2x.png
 };
-export type AfxPanelList = { art: boolean; panels: { effect: string; type_id: number; available: boolean }[] };
+export type AfxPanelList = {
+  art: boolean;
+  panels: { effect: string; type_id: number; available: boolean; background?: string }[];
+  /** effect types whose settings are decoded (effect-params works for them); older backends omit it */
+  params?: number[];
+};
+/** the five effects whose loads Antelope-Ctl captured and tested on hardware */
+export const TESTED_EFFECTS = new Set(["memory_brigade", "instinct", "deesser", "turboensembler", "bbdchorus"]);
+/** a picture of an effect's faceplate, served from Antelope's software on this computer */
+export const artUrl = (rel: string) => `${BACKEND}/api/orion/afx-art/${encodeURI(rel)}`;
+let panelList: Promise<AfxPanelList> | null = null;
+/** the faceplate list, asked once per app run (read-only; nothing is asked of the Orion) */
+export function afxPanelList(): Promise<AfxPanelList> {
+  panelList ??= api.afxPanels().catch((e) => {
+    panelList = null; // an older backend, or it went away: ask again next time
+    throw e;
+  });
+  return panelList;
+}
 export type AfxChainChange = {
   channel: number;
   operation: "load" | "replace" | "remove" | "move";
@@ -416,3 +434,32 @@ export const inv96 = {
 export const SAMPLE_RATES = ["32k", "44.1k", "48k", "88.2k", "96k", "176.4k", "192k"];
 
 export const inTauri = () => typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+// Antelope's product names for effects the catalog only knows by an internal id.
+const PRODUCT_NAMES: Record<string, string> = {
+  uad_1176: "FET-A76", uad_1178: "FET-A78", tube_176: "Tube 176", vca160: "VCA160", x903: "X903",
+  altec_436c: "ALT-436C", staylevin: "Stay-Levin", ba6a: "BA-6A", ba_31: "BA-31", summit_100a: "SMT-100A",
+  telefunken_v76: "VPA 76", opto2a: "Opto-2A", liverpool: "Liverpool", rd_47: "RD-47",
+  gyratec_xiv: "Gyratec XIV", gyratex_ix: "Gyratec IX", gyratex_x: "Gyratec X", impresser: "Impresser",
+  diode609: "Diode609", mg4: "MG4+", powerex: "PowerEX", powergate: "PowerGate", compressor: "Compressor",
+  deesser: "Master De-Esser", gate_keeper: "VP Gate Keeper", drum_all_nite: "VP Drum-All-Nite",
+  brainiac: "VP Brainiac", bbdchorus: "BBD-Chorus", turboensembler: "V12 Chorus", vibrato: "Adaptive Vibrato",
+  antelope_tremolo: "Vari-Speed Tremolo", space_flanger: "Space Flanger", marblewhite: "MarbleWhite AutoWah",
+  audiobaton: "Audio Baton", filtek: "Filtek MK3", reel_to_reel: "Reel To Reel",
+  ssl_black: "VEQ-4K Black", ssl_brown: "VEQ-4K Brown", ssl_orange: "VEQ-4K Orange", ssl_pink: "VEQ-4K Pink",
+  ssl4kstrip: "Comp-4K Strip", ssl4kbus: "Comp-4K Bus", neve_1023: "BAE-1023", neve_1073: "BAE-1073",
+  neve_1073_mp: "BAE-1073MP", neve_1084: "BAE-1084", bae_10dcf: "BAE-10DCF", helios_69: "UK-69",
+  harrison_32c: "VEQ-HA32C", pultec_eqp: "VEQ-1A", pultec_hlf: "VEQ-HLF", pultec_meq: "VMEQ-5",
+  api_550: "VEQ-55A", api_550b: "VEQ-55B", veq56: "VEQ-56", veq_stu_089: "VEQ-STU 089",
+  veq_stu_169: "VEQ-STU 169", veq_stu_900: "VEQ-STU 900", neumann_pev: "NEU-PEV", neumann_w492: "NEU-W492",
+  neumann_w495: "NEU-W495", u473a: "NEU-473A", tubechild670: "Tubechild 670", lang: "LANG PEQ-2",
+  veq_432c: "VEQ-432C", guitar_amp: "Guitar Amp", guitar_cab: "Guitar Cab", memory_brigade: "Memory Cat Brigade",
+  instinct: "Instinct", eq: "ClearQ", atuner: "ATuner", autowah: "Auto-Wah", distortion: "Distortion",
+  pitch_shifter: "Pitch Shifter", mvchorus: "MV Chorus", multiband: "MultiBand",
+  antares_autotune: "Antares Auto-Tune", bbd_126: "BBD-126", vp_440: "VP-440", vp_610: "VP-610",
+};
+
+/** The name to show for an effect: Antelope's product name where we know it. */
+export function effectName(e: { id: string; name: string }): string {
+  return PRODUCT_NAMES[e.id] ?? e.name;
+}
