@@ -94,7 +94,10 @@ export type StripRoute = {
   input: string; // source key, e.g. "preamp:3", "compplay:5", "mute"
   per_mix: string[];
   varies: boolean; // the four mixes listen to different sources
-  fx: boolean; // runs through AFX channel N (inserts)
+  fx: boolean; // runs through an AFX channel (inserts)
+  afx: number | null; // which AFX channel, 1..32
+  /** the same four fields for each mix: mixes can be routed differently */
+  mixes: { input: string; fx: boolean; afx: number | null; name: string }[];
   name: string; // short label, e.g. "Pre 3"
   /** what DAW input N records: the strip's input (dry), its inserts (wet), following with
    *  nothing to send, off, or something else picked in the Computer view */
@@ -122,6 +125,7 @@ export type RoutingView = {
   output_sources: SourceOption[];
   record: RecordRoute[];
   record_sources: SourceOption[];
+  afx_inputs: string[]; // what feeds each AFX channel
 };
 
 export type SessionInfo = { name: string; saved: number; auto: boolean };
@@ -200,10 +204,10 @@ export const api = {
   afxLink: (pair: number, enabled: boolean) => call("/api/afx/link", { pair, enabled }),
   // routing writes are read back from the Orion before these return the new view
   routing: () => call<RoutingView>("/api/orion/routing"),
-  setStripInput: (strip: number, source: string) =>
-    call<RoutingView>("/api/orion/routing/strip-input", { strip, source }),
-  setStripFx: (strip: number, enabled: boolean) =>
-    call<RoutingView>("/api/orion/routing/strip-fx", { strip, enabled }),
+  setStripInput: (strip: number, source: string, mix: number) =>
+    call<RoutingView>("/api/orion/routing/strip-input", { strip, source, mix }),
+  setStripFx: (strip: number, enabled: boolean, mix: number) =>
+    call<RoutingView>("/api/orion/routing/strip-fx", { strip, enabled, mix }),
   setOutputSource: (output: string, pair: number, source: string) =>
     call<RoutingView>("/api/orion/routing/output", { output, pair, source }),
   setStripRec: (strip: number, mode: "dry" | "wet" | "off") =>

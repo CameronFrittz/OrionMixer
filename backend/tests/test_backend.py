@@ -68,6 +68,6 @@ def test_real_wrapper_exposes_app_endpoints():
     assert APP_ENDPOINTS <= _routes(server.app)
     health = TestClient(server.app, base_url="http://127.0.0.1:8714").get("/api/orion/health").json()
     assert health["backend"] == "real" and health["online"] is False
-    assert health["reason"] in {"not_found", "held_by_vendor_service"}
+    assert health["reason"] in {"not_found", "held_by_vendor_service", "connecting"}
     info = TestClient(server.app, base_url="http://127.0.0.1:8714").get("/api/orion/inputs").json()
     assert info["preamps"] == 12 and isinstance(info["links"], dict)

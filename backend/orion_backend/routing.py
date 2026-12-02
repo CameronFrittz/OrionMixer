@@ -5,14 +5,15 @@ group (mixer inputs, AFX inputs, physical outputs, ...) takes exactly one
 source, written as a whole group (frame.routing_command). The app never
 shows that matrix. Instead:
 
-* Strip N's input is one source shared by all four mixes. Mix 1 is the
-  monitor mix and Mixes 2-4 are cue mixes, as in UA Console: the picker
-  writes mix_ch1..4 channel N together.
-* Inserts on strip N run on AFX channel N. Adding the first insert wires
-  input -> AFX In N -> AFX Out N -> strip N in every mix, and removing the
-  last one restores the direct route. HARDWARE CHECK NEEDED: the
-  AFX In N -> rack N -> AFX Out N correspondence is Antelope-Ctl's intended
-  path, not yet a capture-confirmed contract.
+* Strip N has an input picker. Mixes may be routed differently (the
+  Launcher allows it), so a change made on one mix tab applies to that mix
+  and to every other mix where the strip carries the same source. On a
+  console where all four mixes match, that is all four, as in UA Console.
+* Inserts run on an AFX channel: one already fed by the strip's source if
+  there is one, else a free channel (preferring channel N). Adding the first
+  insert wires input -> AFX In K -> AFX Out K -> strip, and removing the last
+  one restores the direct route. An AFX channel that other routing uses (for
+  example a master chain feeding the monitors) is never re-fed.
 * Each output pair (monitors, headphones, line, S/PDIF, ADAT) plays one
   stereo source: a mix, a computer playback pair, S/PDIF in, or nothing.
 
@@ -137,18 +138,24 @@ class Router:
         ready = all(m is not None for m in mixes) and afx_in is not None
         strips = []
         if ready:
+            afx_inputs = [self.decode(p) for p in afx_in]
             for c in range(N_STRIPS):
-                keys = [self.decode(m[c]) for m in mixes]
-                fx = all(k == f"afx:{c + 1}" for k in keys)
-                if fx:
-                    keys = [self.decode(afx_in[c])] * 4
-                strip = {"strip": c + 1, "input": keys[0], "per_mix": keys,
-                         "varies": len(set(keys)) > 1, "fx": fx,
-                         "name": self.short(keys[0])}
+                raw = [self.decode(m[c]) for m in mixes]
+                per = []
+                for key in raw:
+                    # a strip listening to an AFX output is that AFX channel's input plus inserts
+                    k = int(key[4:]) if key.startswith("afx:") else None
+                    src = afx_inputs[k - 1] if k else key
+                    per.append({"input": src, "fx": k is not None, "afx": k, "name": self.short(src)})
+                inputs = [m["input"] for m in per]
+                strip = {"strip": c + 1, **per[0], "mixes": per, "per_mix": inputs,
+                         "varies": len(set(inputs)) > 1}
                 # shared reverb (console.py): Mix 2-4 listen to Mix 1's output here
                 for side in "LR":
-                    if keys == [MUTE] + [f"mix1:{side}"] * 3:
+                    if raw == [MUTE] + [f"mix1:{side}"] * 3:
                         strip.update(role="reverb_return", name=f"Reverb {side}")
+                        for m in per:
+                            m["name"] = f"Reverb {side}"
                 strip["rec"] = self._rec_mode(records, strip)
                 strips.append(strip)
         outputs = []
@@ -178,13 +185,15 @@ class Router:
                                "strip": strips[c]["name"], "fx": strips[c]["fx"]})
         return {"available": ready, "strips": strips, "outputs": outputs,
                 "strip_sources": self.strip_sources(), "output_sources": self.output_sources(),
-                "record": record, "record_sources": self.record_sources()}
+                "record": record, "record_sources": self.record_sources(),
+                "afx_inputs": [self.decode(p) for p in afx_in] if ready else []}
 
     # ---- send to computer
     def _dry_target(self, strip: dict) -> str:
-        """What a following record channel carries when not printing effects."""
+        """What a following record channel carries when not printing effects:
+        the strip's Mix 1 input, if it is a physical input."""
         kind = strip["input"].partition(":")[0]
-        return strip["input"] if kind in PHYSICAL_KINDS and not strip["varies"] else MUTE
+        return strip["input"] if kind in PHYSICAL_KINDS else MUTE
 
     def _rec_mode(self, records: dict, strip: dict):
         """wet | dry | follow (following, nothing to send) | off | other | None."""
@@ -193,7 +202,7 @@ class Router:
         if rec is None or c >= self.record_channels:
             return None
         cur = self.decode(rec[c])
-        if strip["fx"] and cur == f"afx:{c + 1}":
+        if strip["fx"] and cur == f"afx:{strip['afx']}":
             return "wet"
         target = self._dry_target(strip)
         if cur == target:
@@ -222,7 +231,7 @@ class Router:
         if mode == "wet":
             if not strip["fx"]:
                 raise Refused(f"strip {n} has no inserts to record")
-            return self._rec_change(records, c, f"afx:{n}")
+            return self._rec_change(records, c, f"afx:{strip['afx']}")
         if mode == "dry":
             return self._rec_change(records, c, self._dry_target(strip))
         if mode == "off":
@@ -258,38 +267,85 @@ class Router:
             raise Refused(f"strip {n} out of range 1..{N_STRIPS}")
         return n - 1
 
-    def plan_strip_input(self, records: dict, n: int, source: str) -> dict:
+    def _mix_state(self, records: dict, n: int, mix: int):
+        """(strip view, this mix's state, mixes that carry the same thing).
+
+        Mixes can be routed differently (Antelope's Launcher allows it), so a
+        change made on one mix tab applies to that mix and to every other mix
+        where the strip currently carries the same source the same way."""
+        c = self._strip(n)
+        if not 0 <= mix < len(MIX_DESTS):
+            raise Refused(f"mix {mix + 1} out of range")
+        view = self.view(records)
+        if not view["available"]:
+            raise Refused("routing hasn't been read from the Orion yet")
+        strip = view["strips"][c]
+        cur = strip["mixes"][mix]
+        group = [i for i, m in enumerate(strip["mixes"])
+                 if (m["input"], m["afx"]) == (cur["input"], cur["afx"])]
+        return strip, cur, group
+
+    def _afx_users(self, records: dict, k: int, ignore=()) -> int:
+        """How many destination channels listen to AFX output k, apart from `ignore`."""
+        pair = self.encode(f"afx:{k}")
+        return sum(1 for dest, pairs in records.items() for ch, p in enumerate(pairs or [])
+                   if tuple(p) == pair and (dest, ch) not in ignore)
+
+    def _pick_afx(self, records: dict, n: int, source: str) -> int:
+        """An AFX channel for strip n's inserts: one already fed by the same
+        source, else a free one (nothing routed in or out), preferring n."""
+        afx_in = [self.decode(p) for p in records[self.dest_id["afx_in"]]]
+        order = [n, *[k for k in range(1, len(afx_in) + 1) if k != n]]
+        if source != MUTE:
+            for k in order:
+                if afx_in[k - 1] == source:
+                    return k
+        for k in order:
+            if afx_in[k - 1] == MUTE and self._afx_users(records, k) == 0:
+                return k
+        raise Refused("every effect channel is already in use by other routing")
+
+    def plan_strip_input(self, records: dict, n: int, source: str, mix: int = 0) -> dict:
         c = self._strip(n)
         if source != MUTE and source.partition(":")[0] not in STRIP_KINDS:
             raise Refused(f"{source!r} can't feed a mixer strip")
         self.encode(source)
-        strip = self.view(records)["strips"][c]
+        strip, cur, group = self._mix_state(records, n, mix)
         if strip.get("role"):
             raise Refused(f"strip {n} is the shared reverb return; turn shared reverb off to use it")
-        if strip["fx"]:
-            plan = {self.dest_id["afx_in"]: [(c, source)]}
+        if cur["fx"]:
+            mine = {(self.dest_id[MIX_DESTS[i]], c) for i in group} | {(self.dest_id[REC_DEST], c)}
+            if self._afx_users(records, cur["afx"], ignore=mine):
+                raise Refused(f"AFX {cur['afx']} also feeds other outputs, so its input can't be "
+                              f"changed from this strip. Remove the strip's inserts first.")
+            plan = {self.dest_id["afx_in"]: [(cur["afx"] - 1, source)]}
         else:
-            plan = {self.dest_id[d]: [(c, source)] for d in MIX_DESTS}
-        if strip["rec"] in ("dry", "follow"):   # the record channel keeps following
-            after = {**strip, "input": source, "varies": False}
-            plan.update(self._rec_change(records, c, self._dry_target(after)))
+            plan = {self.dest_id[MIX_DESTS[i]]: [(c, source)] for i in group}
+        if 0 in group and strip["rec"] in ("dry", "follow"):   # the record channel keeps following
+            plan.update(self._rec_change(records, c, self._dry_target({**strip, "input": source})))
         return plan
 
-    def plan_strip_fx(self, records: dict, n: int, enabled: bool) -> dict:
+    def plan_strip_fx(self, records: dict, n: int, enabled: bool, mix: int = 0) -> dict:
         c = self._strip(n)
-        strip = self.view(records)["strips"][c]
-        if strip["fx"] == enabled:
+        strip, cur, group = self._mix_state(records, n, mix)
+        if cur["fx"] == enabled:
             return {}
+        dests = [self.dest_id[MIX_DESTS[i]] for i in group]
         if enabled:
             if strip.get("role"):
                 raise Refused(f"strip {n} is the shared reverb return and can't take inserts")
-            if strip["varies"]:
-                raise Refused(f"strip {n} has different inputs per mix; pick one input first")
-            plan = {self.dest_id["afx_in"]: [(c, strip["input"])]}
-            plan.update({self.dest_id[d]: [(c, f"afx:{n}")] for d in MIX_DESTS})
+            k = self._pick_afx(records, n, cur["input"])
+            plan = {}
+            if self.decode(records[self.dest_id["afx_in"]][k - 1]) != cur["input"]:
+                plan[self.dest_id["afx_in"]] = [(k - 1, cur["input"])]   # feed the effect first
+            plan.update({d: [(c, f"afx:{k}")] for d in dests})
             return plan
-        plan = {self.dest_id[d]: [(c, strip["input"])] for d in MIX_DESTS}
-        if strip["rec"] == "wet":   # nothing left to print: record the input again
+        k = cur["afx"]
+        plan = {d: [(c, cur["input"])] for d in dests}
+        mine = {(d, c) for d in dests} | {(self.dest_id[REC_DEST], c)}
+        if self._afx_users(records, k, ignore=mine) == 0:
+            plan[self.dest_id["afx_in"]] = [(k - 1, MUTE)]   # nothing else uses it: free the channel
+        if 0 in group and strip["rec"] == "wet":   # nothing left to print: record the input again
             plan.update(self._rec_change(records, c, self._dry_target(strip)))
         return plan
 
@@ -322,11 +378,13 @@ class Router:
 class StripInput(BaseModel):
     strip: int
     source: str
+    mix: int = 0
 
 
 class StripFx(BaseModel):
     strip: int
     enabled: bool
+    mix: int = 0
 
 
 class OutputSource(BaseModel):
@@ -371,11 +429,11 @@ def mount(app: FastAPI, router: Router, driver: RoutingDriver):
 
     @app.post("/api/orion/routing/strip-input")
     def strip_input(r: StripInput):
-        return run(lambda rec: router.plan_strip_input(rec, r.strip, r.source))
+        return run(lambda rec: router.plan_strip_input(rec, r.strip, r.source, r.mix))
 
     @app.post("/api/orion/routing/strip-fx")
     def strip_fx(r: StripFx):
-        return run(lambda rec: router.plan_strip_fx(rec, r.strip, r.enabled))
+        return run(lambda rec: router.plan_strip_fx(rec, r.strip, r.enabled, r.mix))
 
     @app.post("/api/orion/routing/output")
     def output(r: OutputSource):

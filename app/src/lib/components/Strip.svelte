@@ -121,7 +121,7 @@
       class:varies={route.varies}
       disabled={busy}
       aria-label="{name} input"
-      title={route.varies ? "Each mix listens to a different input here. Picking one sets all four mixes." : "Input (all mixes)"}
+      title={route.varies ? "Each mix listens to a different input here. Picking one sets all four mixes." : "Input in this mix. Other mixes that carry the same source change with it."}
       value={route.varies ? "" : route.input}
       onchange={(e) => onsource((e.currentTarget as HTMLSelectElement).value)}
     >
