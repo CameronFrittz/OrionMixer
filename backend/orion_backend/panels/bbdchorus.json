@@ -1,0 +1,104 @@
+{
+ "effect": "bbdchorus",
+ "notes": "All of this effect's pictures only exist at double size, so everything is drawn at 50%. The four knobs are printed on the background; the control draws the pointer ring over them: level control = level, chorus intensity = chorus_intensity, vibrato depth = vibrato_depth, vibrato rate = vibrato_rate. The printed dots run -150..+150 degrees; raw minimum = fully anticlockwise is assumed. Stereo type slider: its four pictures are named basic / wide / split / cross = raw 0..3 (as in Antelope-Ctl's notes); its place next to the printed names was fitted by eye (lamps line up with the four names). The round vibrato / chorus button at the left: 'released' is assumed to be raw 0 (chorus) and 'pressed' raw 1 (vibrato); the two pictures look almost the same. The pwr rocker follows the bypass state; which picture means on is assumed (released = on). Left out: the lamp above the vibrato / chorus button (BBDChorusLed / BBDChorusGainReductionLed, which one and where is unknown), the clip lamp and the level meter slot at the right.",
+ "background": "BBDChorus/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "BBDChorusBypassButton/default/released@2x.png",
+   "bypassed": "BBDChorusBypassButton/default/pressed@2x.png",
+   "x": 751,
+   "y": 55,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "vibrato_chorus",
+   "kind": "switch",
+   "images": [
+    "BBDChorusVibratoButton/default/released@2x.png",
+    "BBDChorusVibratoButton/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 124,
+   "frame_h": 124,
+   "scale": 0.5,
+   "x": 17,
+   "y": 72
+  },
+  {
+   "control": "stereo_type",
+   "kind": "switch",
+   "images": [
+    "BBDChorusStereoTypeButton/default/basic@2x.png",
+    "BBDChorusStereoTypeButton/default/wide@2x.png",
+    "BBDChorusStereoTypeButton/default/split@2x.png",
+    "BBDChorusStereoTypeButton/default/cross@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "frame_w": 80,
+   "frame_h": 136,
+   "scale": 0.5,
+   "x": 128,
+   "y": 62
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "pointer": "BBDChorusPot/default/layers/pointer@2x.png",
+   "frame_w": 210,
+   "frame_h": 210,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 210,
+   "y": 42
+  },
+  {
+   "control": "chorus_intensity",
+   "kind": "knob",
+   "pointer": "BBDChorusPot/default/layers/pointer@2x.png",
+   "frame_w": 210,
+   "frame_h": 210,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 347,
+   "y": 42
+  },
+  {
+   "control": "vibrato_depth",
+   "kind": "knob",
+   "pointer": "BBDChorusPot/default/layers/pointer@2x.png",
+   "frame_w": 210,
+   "frame_h": 210,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 493,
+   "y": 42
+  },
+  {
+   "control": "vibrato_rate",
+   "kind": "knob",
+   "pointer": "BBDChorusPot/default/layers/pointer@2x.png",
+   "frame_w": 210,
+   "frame_h": 210,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 604,
+   "y": 42
+  }
+ ]
+}

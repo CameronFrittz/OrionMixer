@@ -1,0 +1,145 @@
+{
+ "effect": "vibrato",
+ "notes": "Adaptive Vibrato. The seven small knobs are printed on the background; the control draws the dotted ring with the red line over them (that picture only exists at double size, drawn at 50%): RATE, DEPTH, DELAY, RISE, THRESHOLD, ENDFREQ (end_freq, printed x0.5 .. x2 = raw 50..200) and MIX. The printed end dots sit at about -150 / +150 degrees; raw minimum = fully anticlockwise is assumed. WAVE: the large knob picture sits in the empty middle of the five printed wave shapes and its red dot points at them, 45 degrees apart; the order sine, triangle, square, saw, reverse saw = raw 0..4 (left to right) is assumed, only that 0 is the first one is likely. MODE slide switch between LATCH and TRIGGER: 'released' (red part at the left) = raw 0 Latch, 'pressed' = raw 1 Trigger (values from Antelope-Ctl's notes; which picture is which follows the printed sides). The ON button follows the bypass state ('released' is the lit one, shown while the effect is on); its place between the two small studs at the left is a guess. Left out: the clip lamp and the level meter in the slot at the right.",
+ "background": "Vibrato/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "VibratoBypass/default/released@2x.png",
+   "bypassed": "VibratoBypass/default/pressed@2x.png",
+   "x": 55,
+   "y": 81,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "rate",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 128,
+   "y": 22
+  },
+  {
+   "control": "depth",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 128,
+   "y": 116
+  },
+  {
+   "control": "wave",
+   "kind": "stepped",
+   "pointer": "VibratoLargePot/default/layers/pointer.png",
+   "under": [
+    "VibratoLargePot/default/background.png"
+   ],
+   "frame_w": 150,
+   "frame_h": 150,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "angles": [
+    -90,
+    -45,
+    0,
+    45,
+    90
+   ],
+   "x": 225,
+   "y": 30
+  },
+  {
+   "control": "mode",
+   "kind": "switch",
+   "images": [
+    "VibratoMode/default/released@2x.png",
+    "VibratoMode/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 80,
+   "frame_h": 60,
+   "scale": 0.5,
+   "x": 407,
+   "y": 83
+  },
+  {
+   "control": "delay",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 492,
+   "y": 22
+  },
+  {
+   "control": "rise",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 492,
+   "y": 116
+  },
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 601,
+   "y": 22
+  },
+  {
+   "control": "end_freq",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 601,
+   "y": 116
+  },
+  {
+   "control": "mix",
+   "kind": "knob",
+   "pointer": "VibratoSmallPot/default/layers/pointer@2x.png",
+   "frame_w": 114,
+   "frame_h": 114,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 755,
+   "y": 74
+  }
+ ]
+}

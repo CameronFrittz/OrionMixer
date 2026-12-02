@@ -1,0 +1,55 @@
+{
+ "effect": "vca160",
+ "notes": "VCA160. The knob bodies are painted on the background; only the pointer lines turn. Threshold -125..+125 degrees (printed -50 .. 0), Compression -144..+144 (printed 1 .. infinity), Output Gain -138..+138 (printed -20 .. +20). Raw minimum = fully anticlockwise is assumed: check against the Orion. The POWER button follows the bypass state (lit = on is assumed from the picture names). The VU meter is decor: its position is a guess and its needle is not drawn. Left out: Dbx160MeterButton and Dbx160Led (no printed place, positions unknown), the level meter slot at the right.",
+ "background": "Dbx160/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Dbx160VuMeter/default/background.png",
+   "x": 558,
+   "y": 22
+  },
+  {
+   "image": "Dbx160BypassButton/default/released.png",
+   "bypassed": "Dbx160BypassButton/default/pressed.png",
+   "x": 135,
+   "y": 148
+  }
+ ],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "pointer": "Dbx160SmallPot/default/layers/pointer.png",
+   "angle_min": -125,
+   "angle_max": 125,
+   "frame_w": 61,
+   "frame_h": 61,
+   "x": 134,
+   "y": 60
+  },
+  {
+   "control": "compression",
+   "kind": "knob",
+   "pointer": "Dbx160CompressionPot/default/layers/pointer.png",
+   "angle_min": -144,
+   "angle_max": 144,
+   "frame_w": 71,
+   "frame_h": 71,
+   "x": 278,
+   "y": 54
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "pointer": "Dbx160SmallPot/default/layers/pointer.png",
+   "angle_min": -138,
+   "angle_max": 138,
+   "frame_w": 61,
+   "frame_h": 61,
+   "x": 434,
+   "y": 60
+  }
+ ]
+}

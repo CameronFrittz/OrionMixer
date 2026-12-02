@@ -1,0 +1,158 @@
+{
+ "effect": "reel_to_reel",
+ "notes": "Big knobs = Input / Output, small knobs = Hiss / Wow & Flutter; all four assumed to sweep -135..+135 degrees for raw min..max (the printed end dots / tick arcs agree). Toggles between the printed legends: Speed (raw 0 = 15 IPS = lever up, 1 = 30 IPS), EQ (0 = NAB up, 1 = IEC down), Bias (0 Under = down, 1 Normal = centre, 2 Over = up); value meanings are from the Antelope-Ctl profile note, the exact switch x positions were chosen by eye between the legends. Tape Type = the four-button I..IV picture in the black window (raw 0..3). REC/OUT slide switch = meter_rec_out (0 Out, 1 Rec, pictures named out / rec). The VU meter face is static decor placed by eye in the empty space between the two big knobs (its real position is a guess; no needle). Left out, position unknown: TapeBypassButton (probably near the ON legend), TapeClipLed, the tape reels (TapeTypeReel / TapeStandardReel).",
+ "background": "Tape/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "TapeVuMeter/default/background.png",
+   "x": 382,
+   "y": 12
+  }
+ ],
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "pointer": "TapeBigPot/default/layers/pointer.png",
+   "under": [
+    "TapeBigPot/default/background.png"
+   ],
+   "frame_w": 61,
+   "frame_h": 61,
+   "x": 304,
+   "y": 28,
+   "angle_min": -135,
+   "angle_max": 135
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "pointer": "TapeBigPot/default/layers/pointer.png",
+   "under": [
+    "TapeBigPot/default/background.png"
+   ],
+   "frame_w": 61,
+   "frame_h": 61,
+   "x": 544,
+   "y": 28,
+   "angle_min": -135,
+   "angle_max": 135
+  },
+  {
+   "control": "hiss",
+   "kind": "knob",
+   "pointer": "TapeSmallPot/default/layers/pointer.png",
+   "under": [
+    "TapeSmallPot/default/background.png"
+   ],
+   "frame_w": 38,
+   "frame_h": 38,
+   "x": 251,
+   "y": 122,
+   "angle_min": -135,
+   "angle_max": 135
+  },
+  {
+   "control": "wow_flutter",
+   "kind": "knob",
+   "pointer": "TapeSmallPot/default/layers/pointer.png",
+   "under": [
+    "TapeSmallPot/default/background.png"
+   ],
+   "frame_w": 38,
+   "frame_h": 38,
+   "x": 614,
+   "y": 122,
+   "angle_min": -135,
+   "angle_max": 135
+  },
+  {
+   "control": "speed",
+   "kind": "switch",
+   "images": [
+    "TapeSwitch/default/released.png",
+    "TapeSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 30,
+   "frame_h": 45,
+   "x": 307,
+   "y": 124
+  },
+  {
+   "control": "eq",
+   "kind": "switch",
+   "images": [
+    "TapeSwitch/default/released.png",
+    "TapeSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 30,
+   "frame_h": 45,
+   "x": 345,
+   "y": 124
+  },
+  {
+   "control": "bias",
+   "kind": "switch",
+   "images": [
+    "TapeSwitch3/default/down.png",
+    "TapeSwitch3/default/center.png",
+    "TapeSwitch3/default/up.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 30,
+   "frame_h": 45,
+   "x": 535,
+   "y": 124
+  },
+  {
+   "control": "tape_type",
+   "kind": "switch",
+   "images": [
+    "TapeTypeButton/default/0.png",
+    "TapeTypeButton/default/1.png",
+    "TapeTypeButton/default/2.png",
+    "TapeTypeButton/default/3.png"
+   ],
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "frame_w": 145,
+   "frame_h": 45,
+   "x": 383,
+   "y": 123
+  },
+  {
+   "control": "meter_rec_out",
+   "kind": "switch",
+   "images": [
+    "TapeSwitchVU/default/out.png",
+    "TapeSwitchVU/default/rec.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 25,
+   "frame_h": 18,
+   "x": 442,
+   "y": 99
+  }
+ ]
+}

@@ -1,0 +1,167 @@
+{
+ "effect": "turboensembler",
+ "notes": "V12 Chorus. All of its pictures only exist at double size (the one normal-size knob picture is not used), so everything is drawn at 50%. The faceplate prints only the names, no scales and no knob outlines, so every position is a guess: each knob is centred over its printed name (top row VOICES, DELAY, DETUNE, FEEDBACK, GAIN; bottom row SPACE, PAN, DRY/WET), and the row heights were chosen so the knob sits just above its name. The pointer dot is assumed to sweep -150..+150 degrees with raw minimum fully anticlockwise (Voices 1..12, Pan 0..180 with 90 pointing straight up = assumed centre). COLORIZE and CLR SHIFTER have no setting (greyed out in Antelope's panel, see Antelope-Ctl's notes): their knobs are drawn as still pictures without a pointer. HUMANIZE slide switch: 'released' (knob down, at the printed O) is assumed to be raw 0 = Off, 'pressed' (knob up) raw 1 = On. The round ON button follows the bypass state: 'pressed' is the lit one and is shown while the effect is on. Left out: the clip lamp and level meter in the slot at the right.",
+ "background": "TurboEnsembler/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "TurboEnsemblerBypassButton/default/pressed@2x.png",
+   "bypassed": "TurboEnsemblerBypassButton/default/released@2x.png",
+   "x": 55,
+   "y": 82,
+   "scale": 0.5
+  },
+  {
+   "image": "TurboEnsemblerPot/default/background@2x.png",
+   "x": 175,
+   "y": 110,
+   "scale": 0.5
+  },
+  {
+   "image": "TurboEnsemblerPot/default/background@2x.png",
+   "x": 294,
+   "y": 110,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "voices",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 175,
+   "y": 12
+  },
+  {
+   "control": "delay",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 294,
+   "y": 12
+  },
+  {
+   "control": "detune",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 414,
+   "y": 12
+  },
+  {
+   "control": "feedback",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 534,
+   "y": 12
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 650,
+   "y": 12
+  },
+  {
+   "control": "space",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 414,
+   "y": 110
+  },
+  {
+   "control": "pan",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 534,
+   "y": 110
+  },
+  {
+   "control": "dry_wet",
+   "kind": "knob",
+   "pointer": "TurboEnsemblerPot/default/layers/pointer@2x.png",
+   "under": [
+    "TurboEnsemblerPot/default/background@2x.png"
+   ],
+   "frame_w": 160,
+   "frame_h": 160,
+   "scale": 0.5,
+   "angle_min": -150,
+   "angle_max": 150,
+   "x": 650,
+   "y": 110
+  },
+  {
+   "control": "humanize",
+   "kind": "switch",
+   "images": [
+    "TurboEnsemblerSwitch/default/released@2x.png",
+    "TurboEnsemblerSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 90,
+   "frame_h": 90,
+   "scale": 0.5,
+   "x": 786,
+   "y": 83
+  }
+ ]
+}

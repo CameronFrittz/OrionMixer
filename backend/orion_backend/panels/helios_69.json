@@ -1,0 +1,151 @@
+{
+ "effect": "helios_69",
+ "notes": "UK-69. One knob strip (HeliosPot, a full turn, frame 0 pointing down) draws all six knobs. Bass selector: 11 steps, raw -5 = 400 Hz end .. 0 = the printed 0 .. +5 = the 15 (-dB 50 Hz) end (Zen Go capture notes), about 20..160 degrees, evenly spaced (the printed ticks are close to even). Mid frequency raw 0..8 = .7 .. 8 kHz, -120..+120 degrees. 10 kHz raw 0..10 = the printed 10 (left) .. 0 .. 10 (right), -150..+150; raw minimum = left end (cut) is assumed. Line level: raw -24..12 along the dotted arc, pointer straight down at 0 dB, drawn at 70% so the dots stay visible (size guessed). GUESSES worth a look: the Bass and Mid gain knobs have no printed scale; they are put at the end of the short printed line after each band name, drawn at 62%, sweeping -150..+150 with raw minimum anticlockwise. Mid PK/TR: lever up (released) = PK = raw 0. EQ CUT lever follows the bypass state; which picture means bypassed is assumed (released, lever down = effect on, as on Antelope's other bypass buttons). The level meter slot at the right is left empty.",
+ "background": "Helios69/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "HeliosBypassButton/default/released.png",
+   "bypassed": "HeliosBypassButton/default/pressed.png",
+   "x": 54,
+   "y": 77
+  }
+ ],
+ "controls": [
+  {
+   "control": "bass_freq",
+   "kind": "stepped",
+   "image": "HeliosPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 56,
+   "frame_max": 94,
+   "values": [
+    -5,
+    -4,
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 98,
+   "y": 84
+  },
+  {
+   "control": "bass",
+   "kind": "knob",
+   "image": "HeliosPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "scale": 0.62,
+   "x": 244,
+   "y": 35
+  },
+  {
+   "control": "mid_freq",
+   "kind": "stepped",
+   "image": "HeliosPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 17,
+   "frame_max": 83,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "x": 354,
+   "y": 86
+  },
+  {
+   "control": "mid",
+   "kind": "knob",
+   "image": "HeliosPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "scale": 0.62,
+   "x": 499,
+   "y": 35
+  },
+  {
+   "control": "mid_peak_trough",
+   "kind": "switch",
+   "images": [
+    "HeliosMidPkSwitch/default/released.png",
+    "HeliosMidPkSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 27,
+   "frame_h": 44,
+   "x": 533,
+   "y": 126
+  },
+  {
+   "control": "10_khz",
+   "kind": "stepped",
+   "image": "HeliosPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 610,
+   "y": 84
+  },
+  {
+   "control": "line_level",
+   "kind": "knob",
+   "image": "HeliosPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 72,
+   "frame_max": 114,
+   "scale": 0.7,
+   "x": 754,
+   "y": 55
+  }
+ ]
+}

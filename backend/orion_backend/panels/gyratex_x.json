@@ -1,0 +1,88 @@
+{
+ "effect": "gyratex_x",
+ "notes": "Gyratec X. The pot strips exist only at double size here (sprite@2x.png), so they are drawn at 50%. They hold 85 frames that are the knob's own sweep (frame 0 = anticlockwise end, frame 84 = clockwise end), not a full turn, so the whole strip is used; raw minimum = anticlockwise end is assumed. Big pot on Input Level and Output Level, small pot on Threshold, Ratio, Attack and Release, each centred on its printed circle. The VU meter is still decor: its position (the empty space in the middle) is a guess and its needle is not drawn. Left out: the POWER knob (GyratecXBypassPot is a 2-frame strip, which a still picture following the bypass state can't use) and the meter slot at the right.",
+ "background": "GyratecX/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "GyratecXVuMeter/default/background.png",
+   "x": 373,
+   "y": 15
+  }
+ ],
+ "controls": [
+  {
+   "control": "input_level",
+   "kind": "knob",
+   "image": "GyratecXInputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 298,
+   "frame_h": 298,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 104,
+   "y": 33
+  },
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "GyratecXThresholdPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 258,
+   "y": 8
+  },
+  {
+   "control": "ratio",
+   "kind": "knob",
+   "image": "GyratecXThresholdPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 258,
+   "y": 108
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "image": "GyratecXThresholdPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 565,
+   "y": 8
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "image": "GyratecXThresholdPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 565,
+   "y": 108
+  },
+  {
+   "control": "output_level",
+   "kind": "knob",
+   "image": "GyratecXInputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 298,
+   "frame_h": 298,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 661,
+   "y": 33
+  }
+ ]
+}

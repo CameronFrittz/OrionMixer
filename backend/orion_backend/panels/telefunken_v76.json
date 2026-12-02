@@ -1,0 +1,74 @@
+{
+ "effect": "telefunken_v76",
+ "notes": "Warmth (setting 'gain'): the slotted bar turning on the big metal knob left of the filter legends; no printed scale, -135..+135 degrees assumed (the 'Warmth %' window below it is a readout and stays empty). Trim (setting 'out_vol'): the small dial on the black disc, dot at the printed -12dB for raw 0 and +12dB for raw 100 (the picture is drawn with its dot pointing left, hence the angles). Shelf filter and high-pass filter both use the 4-frame filter dial, placed so its dot meets the printed dots: high-pass frames 0..3 = OFF / 120Hz / 300Hz / 120+300Hz; shelf uses frames 1 and 2 (OFF, 3kHz). That the shelf filter is drawn with this dial, and both dial positions, are read off the printed dots, not known. The POWER toggle at the left is only printed in the background (no picture for it).",
+ "background": "TelefunkenV76/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [],
+ "controls": [
+  {
+   "control": "gain",
+   "kind": "knob",
+   "pointer": "TelefunkenV76GainSwitch/default/layers/pointer.png",
+   "under": [
+    "TelefunkenV76GainSwitch/default/background.png"
+   ],
+   "frame_w": 45,
+   "frame_h": 45,
+   "x": 328,
+   "y": 29,
+   "angle_min": -135,
+   "angle_max": 135
+  },
+  {
+   "control": "shelf_filter",
+   "kind": "switch",
+   "image": "TelefunkenV76FilterSwitch/default/sprite.png",
+   "frames": 4,
+   "frame_w": 53,
+   "frame_h": 53,
+   "axis": "x",
+   "frame_min": 1,
+   "frame_max": 2,
+   "values": [
+    0,
+    1
+   ],
+   "x": 412,
+   "y": 25
+  },
+  {
+   "control": "high_pass_filter",
+   "kind": "stepped",
+   "image": "TelefunkenV76FilterSwitch/default/sprite.png",
+   "frames": 4,
+   "frame_w": 53,
+   "frame_h": 53,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 3,
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "x": 504,
+   "y": 25
+  },
+  {
+   "control": "out_vol",
+   "kind": "knob",
+   "pointer": "TelefunkenV76TrimSwitch/default/layers/pointer.png",
+   "under": [
+    "TelefunkenV76TrimSwitch/default/background.png"
+   ],
+   "frame_w": 27,
+   "frame_h": 27,
+   "x": 583,
+   "y": 38,
+   "angle_min": -46,
+   "angle_max": 226
+  }
+ ]
+}

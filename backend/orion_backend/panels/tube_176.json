@@ -1,0 +1,84 @@
+{
+ "effect": "tube_176",
+ "notes": "Tube176. Only double-size knob pictures exist, so they are drawn at 50%. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 40 .. 0 scales, Attack and Release on 1 .. 7, Comp. Ratio = 4 steps (raw 0..3 = 2:1, 4:1, 8:1, 12:1) on the small pot. Raw minimum = fully anticlockwise is assumed (Input/Output raw 0 at the printed 40, Attack/Release raw 0 at 1): check against the Orion. The VU meter is decor: its position is a guess and its needle is not drawn. Left out: the POWER/OFF knob (it has no setting, and the schema cannot show one frame of a strip as decor), Tube176BypassLed (position unknown), the level meter slot at the right.",
+ "background": "Tube176/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Tube176VuMeter/default/background.png",
+   "x": 360,
+   "y": 22
+  }
+ ],
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "image": "Tube176InputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 298,
+   "frame_h": 298,
+   "axis": "x",
+   "x": 136,
+   "y": 32,
+   "scale": 0.5
+  },
+  {
+   "control": "ratio",
+   "kind": "stepped",
+   "image": "Tube176AttackPot/default/sprite@2x.png",
+   "frames": 77,
+   "frame_w": 162,
+   "frame_h": 162,
+   "axis": "x",
+   "frame_min": 25,
+   "frame_max": 51,
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "x": 268,
+   "y": 20,
+   "scale": 0.5
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "image": "Tube176AttackPot/default/sprite@2x.png",
+   "frames": 77,
+   "frame_w": 162,
+   "frame_h": 162,
+   "axis": "x",
+   "x": 557,
+   "y": 20,
+   "scale": 0.5
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "Tube176InputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 298,
+   "frame_h": 298,
+   "axis": "x",
+   "x": 621,
+   "y": 32,
+   "scale": 0.5
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "image": "Tube176AttackPot/default/sprite@2x.png",
+   "frames": 77,
+   "frame_w": 162,
+   "frame_h": 162,
+   "axis": "x",
+   "x": 753,
+   "y": 20,
+   "scale": 0.5
+  }
+ ]
+}

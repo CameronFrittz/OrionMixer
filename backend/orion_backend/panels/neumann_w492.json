@@ -1,0 +1,214 @@
+{
+ "effect": "neumann_w492",
+ "notes": "Top row = the four band gains (printed 15 - 0 - 15 dB, raw 0..100, 50 = 0 dB assumed), bottom row = the four band frequencies (raw 0..100 over the printed range). All use the NeumannW492Pot strip, a full turn whose frame 0 points straight down, so frames 12..88 = 7 to 5 o'clock. The knob's own pointer is only a small notch on the rim: Antelope's coloured caps and white pointer line (NeumannW492Pot layers) sit on top of the strip, which this layout format cannot draw, so they are left out. ON slide switches: left = raw 0 (as the setting's own Left / Right names say); their position under each ON legend is a guess, and which side is on is not known. Low cut toggle: lever up / middle / down = 140 / 20 / 80 Hz = raw 0 / 1 / 2, in the printed order. Output trim: the 37-frame NeumannLevelPot strip, one frame per dB, -24 at the right round the bottom to +12. The toggle in the BYPASS box follows the bypass state (which picture is on is assumed: released = on). Left out: the peak meter slot at the right.",
+ "background": "NeumannW492/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "NeumannW492BypassButton/default/released.png",
+   "bypassed": "NeumannW492BypassButton/default/pressed.png",
+   "x": 65,
+   "y": 126
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_cut",
+   "kind": "switch",
+   "images": [
+    "NeumannLowCutButton/default/high.png",
+    "NeumannLowCutButton/default/mid.png",
+    "NeumannLowCutButton/default/low.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 19,
+   "frame_h": 42,
+   "x": 66,
+   "y": 47
+  },
+  {
+   "control": "low_gain",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 104,
+   "y": 13
+  },
+  {
+   "control": "low_freq",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 187,
+   "y": 93
+  },
+  {
+   "control": "low_on",
+   "kind": "switch",
+   "images": [
+    "NeumannSectionSwitch/default/released.png",
+    "NeumannSectionSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 35,
+   "frame_h": 35,
+   "x": 146,
+   "y": 138
+  },
+  {
+   "control": "lmid_gain",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 268,
+   "y": 13
+  },
+  {
+   "control": "lmid_freq",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 350,
+   "y": 93
+  },
+  {
+   "control": "lmid_on",
+   "kind": "switch",
+   "images": [
+    "NeumannSectionSwitch/default/released.png",
+    "NeumannSectionSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 35,
+   "frame_h": 35,
+   "x": 310,
+   "y": 138
+  },
+  {
+   "control": "hmid_gain",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 432,
+   "y": 13
+  },
+  {
+   "control": "hmid_freq",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 513,
+   "y": 93
+  },
+  {
+   "control": "hmid_on",
+   "kind": "switch",
+   "images": [
+    "NeumannSectionSwitch/default/released.png",
+    "NeumannSectionSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 35,
+   "frame_h": 35,
+   "x": 473,
+   "y": 138
+  },
+  {
+   "control": "high_gain",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 595,
+   "y": 13
+  },
+  {
+   "control": "high_freq",
+   "kind": "knob",
+   "image": "NeumannW492Pot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 110,
+   "frame_h": 110,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "x": 676,
+   "y": 93
+  },
+  {
+   "control": "high_on",
+   "kind": "switch",
+   "images": [
+    "NeumannSectionSwitch/default/released.png",
+    "NeumannSectionSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 35,
+   "frame_h": 35,
+   "x": 636,
+   "y": 138
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "image": "NeumannLevelPot/default/sprite.png",
+   "frames": 37,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "x": 747,
+   "y": 43
+  }
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "effect": "opto2a",
+ "notes": "GAIN and PEAK REDUCTION: raw 0 at the printed 0 (-150 degrees), raw 100 at the printed 100 (+150); direction assumed. LIMIT / COMPRESS toggle: raw 0 = Compress (lever down), 1 = Limit (lever up), per upstream's notes. Meter selector: raw 0 = GR (knob left), 1 = OUTPUT (knob right); its position under the GR / OUTPUT legend is a guess. The ON / POWER toggle is drawn with the Limit switch's pictures (Antelope ships no separate one; a guess) and follows the bypass state, lever up = ON. The VU meter is a still picture between the knobs (only the double-size picture exists, drawn at half size); position guessed, needle not drawn.",
+ "background": "Opto2a/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Opto2aVuMeter/default/background@2x.png",
+   "scale": 0.5,
+   "x": 356,
+   "y": 40
+  },
+  {
+   "image": "Opto2aLimitSwitch/default/released.png",
+   "bypassed": "Opto2aLimitSwitch/default/pressed.png",
+   "x": 756,
+   "y": 110
+  }
+ ],
+ "controls": [
+  {
+   "control": "limit_compress",
+   "kind": "switch",
+   "images": [
+    "Opto2aLimitSwitch/default/pressed.png",
+    "Opto2aLimitSwitch/default/released.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 70,
+   "x": 90,
+   "y": 113
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "Opto2aBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 147,
+   "frame_h": 147,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 183,
+   "y": 54
+  },
+  {
+   "control": "peak_reduction",
+   "kind": "knob",
+   "image": "Opto2aBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 147,
+   "frame_h": 147,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 573,
+   "y": 54
+  },
+  {
+   "control": "meter",
+   "kind": "switch",
+   "images": [
+    "Opto2aGAOutput/default/left.png",
+    "Opto2aGAOutput/default/right.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 88,
+   "frame_h": 88,
+   "x": 726,
+   "y": 16
+  }
+ ]
+}

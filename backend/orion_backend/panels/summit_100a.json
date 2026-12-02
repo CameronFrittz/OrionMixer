@@ -1,0 +1,84 @@
+{
+ "effect": "summit_100a",
+ "notes": "GAIN knob = setting 'output', GAIN REDUCTION knob = setting 'input' (upstream keeps those ids; the printed legends differ). Both: raw 0 at the printed 0 (-150 degrees), raw 100 at the printed 10 (+150); direction assumed. ATTACK / RELEASE toggles: raw 0 = lever right (SLOW), 1 = centre, 2 = lever left (FAST), as upstream observed on the Orion. The ON / POWER toggle follows the bypass state (lever towards ON = active, assumed). The VU meter is a still picture in the middle; its position is a guess and the needle is not drawn. Left out: Summit100ALed (no printed socket, position unknown).",
+ "background": "Summit100A/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Summit100AVuMeter/default/background.png",
+   "x": 339,
+   "y": 14
+  },
+  {
+   "image": "Summit100ABypassSwitch/default/released.png",
+   "bypassed": "Summit100ABypassSwitch/default/pressed.png",
+   "x": 765,
+   "y": 143
+  }
+ ],
+ "controls": [
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "Summit100APot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 200,
+   "frame_h": 200,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 139,
+   "y": 9
+  },
+  {
+   "control": "input",
+   "kind": "knob",
+   "image": "Summit100APot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 200,
+   "frame_h": 200,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 567,
+   "y": 9
+  },
+  {
+   "control": "attack",
+   "kind": "switch",
+   "images": [
+    "Summit100ASwitch/default/right.png",
+    "Summit100ASwitch/default/center.png",
+    "Summit100ASwitch/default/left.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 48,
+   "frame_h": 20,
+   "x": 94,
+   "y": 56
+  },
+  {
+   "control": "release",
+   "kind": "switch",
+   "images": [
+    "Summit100ASwitch/default/right.png",
+    "Summit100ASwitch/default/center.png",
+    "Summit100ASwitch/default/left.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 48,
+   "frame_h": 20,
+   "x": 94,
+   "y": 143
+  }
+ ]
+}

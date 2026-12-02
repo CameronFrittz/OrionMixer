@@ -1,0 +1,192 @@
+{
+ "effect": "ssl_black",
+ "notes": "Knob centres and scale ends were measured from the printed dots (every scale runs about -151..+151 degrees). SslPot's strip is 86 frames covering exactly that sweep, so the whole strip is used; the app shows the plain grey knob because the schema can't put the coloured cap pictures (SslPot/default/layers/<colour>.png + pointer) over a strip. Assumed, check on the Orion: raw minimum = fully anticlockwise on every knob (gain 0 = -15 dB, Q 0 = the printed 3, both filters 0 = OUT). Which printed filter is which setting is by name: high_pass = the Hz scale (top), low_pass = the kHz scale. Output: SslOutputPot has 37 frames = the 37 values -24..+12, frame 0 pointing right at the printed -24, 0 dB straight down; centred on the dotted arc. The two BELL buttons (lf_bell left, hf_bell right) sit on the ends of the brackets printed on the PINK faceplate (which tie its two buttons to the LMF and HMF frequency knobs); the other three faceplates print nothing there and are assumed to use the same two places. GUESSED position: the ON button (empty space in FILTERS; it follows the effect's bypass state, pressed picture = on is assumed). Switch released = raw 0 assumed. Left out: SslLed (position unknown; the settings are described as LED dark / lit) and the level meter slot at the right.",
+ "background": "SslBlack/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "SslBypassButton/default/pressed.png",
+   "bypassed": "SslBypassButton/default/released.png",
+   "x": 664,
+   "y": 125
+  }
+ ],
+ "controls": [
+  {
+   "control": "lf_gain",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 5,
+   "y": -10
+  },
+  {
+   "control": "lf_freq",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 58,
+   "y": 91
+  },
+  {
+   "control": "lmf_q",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 109,
+   "y": -10
+  },
+  {
+   "control": "lmf_gain",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 213,
+   "y": -10
+  },
+  {
+   "control": "lmf_freq",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 162,
+   "y": 91
+  },
+  {
+   "control": "hmf_q",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 317,
+   "y": -10
+  },
+  {
+   "control": "hmf_gain",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 421,
+   "y": -10
+  },
+  {
+   "control": "hmf_freq",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 370,
+   "y": 91
+  },
+  {
+   "control": "hf_gain",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 525,
+   "y": -10
+  },
+  {
+   "control": "hf_freq",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 473,
+   "y": 91
+  },
+  {
+   "control": "high_pass",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 630,
+   "y": -10
+  },
+  {
+   "control": "low_pass",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 682,
+   "y": 91
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "SslOutputPot/default/sprite.png",
+   "frames": 37,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 760,
+   "y": 34
+  },
+  {
+   "control": "lf_bell",
+   "kind": "switch",
+   "images": [
+    "SslBellButton/default/released.png",
+    "SslBellButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 40,
+   "frame_h": 63,
+   "x": 40,
+   "y": 125
+  },
+  {
+   "control": "hf_bell",
+   "kind": "switch",
+   "images": [
+    "SslBellButton/default/released.png",
+    "SslBellButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 40,
+   "frame_h": 63,
+   "x": 590,
+   "y": 125
+  }
+ ]
+}

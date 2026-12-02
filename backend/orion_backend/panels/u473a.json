@@ -1,0 +1,190 @@
+{
+ "effect": "u473a",
+ "notes": "Antelope ships this panel's pictures at double size only, so every picture is the @2x file drawn at 50%. Expander recovery: green 12-frame strip (30 degrees per frame, frame 0 = 12 o'clock), .03 .. 5S = raw 0..6 on frames 1..7. Output gain and attack: the small black knob (U473AFltKnob, a turning pointer) in the two round holes; output gain -135..+135 degrees for raw 0..100 (the printed -6 and +4 ticks), attack .25 / 2.5 / 25 mS = raw 0 / 1 / 2 at -30 / 0 / +30 degrees. Compr gain: black full-turn strip, 0 dB at 7 o'clock to 15 dB at 5 o'clock for raw 0..100. Compressor recovery: the same black strip, .1 (5 o'clock) clockwise to AUTO (12 o'clock) = raw 0..7, 30 degrees a step. Ratio: red 13-frame strip, 1:1 (7 o'clock) to LIM (12 o'clock) = raw 0..5. The knob pictures are drawn a few pixels above their boxes' centres so that the pointers turn about the centre of the printed scales. Which knob picture goes where was chosen by colour and size (green on the green expander scale, the big red one on ratio, black on the two remaining scales). Slide toggles: lever left = raw 0 (LIN, expander off), lever right = raw 1 (DE-ESS, BASS CUT, expander on); the De-ess and Bass cut toggles are drawn above their legends, which is a guess. The toggle in the BYPASS box follows the bypass state (lever left = on is assumed). Left out: expander THRESHOLD. Its dots are 30 degrees apart, one per raw step, but the setting only has the raw values 0 / 2 / 4 / 8 / 10 (-10 / -20 / -30 / -50 / -60 dB), an uneven set that a frame strip cannot show, so it stays a slider. Also left out: the expander and peak-limit lamps (U473AGreenLed, U473ARedLed), the gain reduction lamp row and the peak meter slot.",
+ "background": "U473A/default/background@2x.png",
+ "width": 909,
+ "height": 215,
+ "static": [
+  {
+   "image": "U473ASwitch/default/released@2x.png",
+   "bypassed": "U473ASwitch/default/pressed@2x.png",
+   "x": 105,
+   "y": 118,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "exprecovery",
+   "kind": "stepped",
+   "image": "U473AGreenKnob/default/sprite@2x.png",
+   "frames": 12,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "frame_min": 1,
+   "frame_max": 7,
+   "scale": 0.5,
+   "x": 142,
+   "y": 14,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "control": "expon",
+   "kind": "switch",
+   "images": [
+    "U473ASwitch/default/released@2x.png",
+    "U473ASwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 100,
+   "frame_h": 60,
+   "scale": 0.5,
+   "x": 224,
+   "y": 142
+  },
+  {
+   "control": "output_gain",
+   "kind": "knob",
+   "pointer": "U473AFltKnob/default/layers/pointer@2x.png",
+   "under": [
+    "U473AFltKnob/default/background@2x.png"
+   ],
+   "frame_w": 86,
+   "frame_h": 86,
+   "scale": 0.5,
+   "x": 410,
+   "y": 36,
+   "angle_min": -135,
+   "angle_max": 135
+  },
+  {
+   "control": "attack",
+   "kind": "stepped",
+   "pointer": "U473AFltKnob/default/layers/pointer@2x.png",
+   "under": [
+    "U473AFltKnob/default/background@2x.png"
+   ],
+   "frame_w": 86,
+   "frame_h": 86,
+   "scale": 0.5,
+   "x": 495,
+   "y": 36,
+   "angles": [
+    -30,
+    0,
+    30
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "control": "compr_gain",
+   "kind": "knob",
+   "image": "U473ABlackKnob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "scale": 0.5,
+   "x": 339,
+   "y": 91
+  },
+  {
+   "control": "recovery",
+   "kind": "stepped",
+   "image": "U473ABlackKnob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 180,
+   "frame_h": 180,
+   "axis": "x",
+   "frame_min": 42,
+   "frame_max": 100,
+   "scale": 0.5,
+   "x": 430,
+   "y": 91,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "control": "ratio",
+   "kind": "stepped",
+   "image": "U473ARedKnob/default/sprite@2x.png",
+   "frames": 13,
+   "frame_w": 250,
+   "frame_h": 250,
+   "axis": "x",
+   "frame_min": 7,
+   "frame_max": 12,
+   "scale": 0.5,
+   "x": 509,
+   "y": 72,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "control": "deess",
+   "kind": "switch",
+   "images": [
+    "U473ASwitch/default/released@2x.png",
+    "U473ASwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 100,
+   "frame_h": 60,
+   "scale": 0.5,
+   "x": 633,
+   "y": 104
+  },
+  {
+   "control": "basscut",
+   "kind": "switch",
+   "images": [
+    "U473ASwitch/default/released@2x.png",
+    "U473ASwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 100,
+   "frame_h": 60,
+   "scale": 0.5,
+   "x": 719,
+   "y": 104
+  }
+ ]
+}

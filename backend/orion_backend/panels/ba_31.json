@@ -1,0 +1,43 @@
+{
+ "effect": "ba_31",
+ "notes": "Gain and Trim knobs sit over the two printed shadows above the GAIN / TRIM legends; there is no printed scale, so the sweep (-150..+150 degrees, raw 10 = fully anticlockwise) and the exact position are assumed. The POWER toggle follows the bypass state (lever up = ON = effect active, assumed). Left out: Ba31Led (no printed socket, position unknown).",
+ "background": "Ba31/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Ba31PowerKnob/default/released.png",
+   "bypassed": "Ba31PowerKnob/default/pressed.png",
+   "x": 528,
+   "y": 80
+  }
+ ],
+ "controls": [
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "Ba31GainPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 112,
+   "frame_h": 112,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 115,
+   "y": 52
+  },
+  {
+   "control": "trim",
+   "kind": "knob",
+   "image": "Ba31GainPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 112,
+   "frame_h": 112,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 663,
+   "y": 52
+  }
+ ]
+}

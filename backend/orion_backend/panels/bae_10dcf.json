@@ -1,0 +1,247 @@
+{
+ "effect": "bae_10dcf",
+ "notes": "BAE 10DCF. The three big silver knobs are printed on the background; the small knob in the middle of each (24-frame strip, 15 degrees a frame) is what turns. Compressor threshold raw 0..15 = -30..0 dB in 2 dB steps (Zen Go capture notes), 15 degrees a step. Limiter threshold raw 0..21: 22 steps of 15 degrees, assumed to start at the printed -11 (so 0.5 dB a step, top = -0.5). Gain make-up raw 0..20 = the printed 0..20 dB. Ratio, attack, recovery and limiter recovery all use the one 6-position selector strip (BAE10DCFRatioPot; no other 6-position picture exists), bypass filter the 5-position one; raw 0 = first printed value (1.5:1, 2 ms, 100 ms, OFF) assumed. Guesses: where the COM and LIM buttons sit (put at the ends of the two orange bracket lines) and that the lit picture (pressed) = in = raw 1; where the VU meter sits (the empty area at the left; needle not drawn, dark picture while bypassed). Left out, position unknown: the BYP button, the clip LED; the level meter slot at the right is left empty. Note for the dev tool: the Ratio and BpFilter strips have a bad iCCP checksum, which Pillow refuses (panel_preview.py fails on this effect unless ImageFile.LOAD_TRUNCATED_IMAGES is set); browsers are expected to draw them, but check in the app.",
+ "background": "BAE10DCF/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "BAE10DCFVuMeter/default/background.png",
+   "bypassed": "BAE10DCFVuMeter/default/disabled.png",
+   "x": 54,
+   "y": 48
+  }
+ ],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "stepped",
+   "image": "BAE10DCFThresholdPot/default/sprite.png",
+   "frames": 24,
+   "frame_w": 72,
+   "frame_h": 72,
+   "axis": "x",
+   "frame_min": 16,
+   "frame_max": 31,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "x": 174,
+   "y": 68
+  },
+  {
+   "control": "ratio",
+   "kind": "stepped",
+   "image": "BAE10DCFRatioPot/default/sprite.png",
+   "frames": 6,
+   "frame_w": 71,
+   "frame_h": 71,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 250,
+   "y": 69
+  },
+  {
+   "control": "bypass_filter",
+   "kind": "stepped",
+   "image": "BAE10DCFBpFilter/default/sprite.png",
+   "frames": 5,
+   "frame_w": 71,
+   "frame_h": 71,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 328,
+   "y": 69
+  },
+  {
+   "control": "attack",
+   "kind": "stepped",
+   "image": "BAE10DCFRatioPot/default/sprite.png",
+   "frames": 6,
+   "frame_w": 71,
+   "frame_h": 71,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 405,
+   "y": 69
+  },
+  {
+   "control": "recovery",
+   "kind": "stepped",
+   "image": "BAE10DCFRatioPot/default/sprite.png",
+   "frames": 6,
+   "frame_w": 71,
+   "frame_h": 71,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 478,
+   "y": 69
+  },
+  {
+   "control": "compressor_in",
+   "kind": "switch",
+   "images": [
+    "BAE10DCFComButton/default/released.png",
+    "BAE10DCFComButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 31,
+   "frame_h": 23,
+   "x": 565,
+   "y": 90
+  },
+  {
+   "control": "limiter_in",
+   "kind": "switch",
+   "images": [
+    "BAE10DCFLimButton/default/released.png",
+    "BAE10DCFLimButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 31,
+   "frame_h": 23,
+   "x": 562,
+   "y": 117
+  },
+  {
+   "control": "limiter_threshold",
+   "kind": "stepped",
+   "image": "BAE10DCFThresholdPot/default/sprite.png",
+   "frames": 24,
+   "frame_w": 72,
+   "frame_h": 72,
+   "axis": "x",
+   "frame_min": 13,
+   "frame_max": 34,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "x": 588,
+   "y": 68
+  },
+  {
+   "control": "limiter_recovery",
+   "kind": "stepped",
+   "image": "BAE10DCFRatioPot/default/sprite.png",
+   "frames": 6,
+   "frame_w": 71,
+   "frame_h": 71,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 666,
+   "y": 69
+  },
+  {
+   "control": "gain_make_up",
+   "kind": "stepped",
+   "image": "BAE10DCFGainMakeUp/default/sprite.png",
+   "frames": 24,
+   "frame_w": 72,
+   "frame_h": 72,
+   "axis": "x",
+   "frame_min": 14,
+   "frame_max": 34,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "x": 746,
+   "y": 68
+  }
+ ]
+}

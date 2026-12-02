@@ -1,0 +1,98 @@
+{
+ "effect": "uad_1178",
+ "notes": "FET-A78. The knob bodies are painted on the background; only the pointer dots turn. Input and Output -160..+160 degrees (printed infinity .. 0), Attack and Release -150..+150 (printed 1 .. 7). Raw minimum = fully anticlockwise is assumed: check against the Orion. Ratio: there is no A78 button picture, so the FET-A76 buttons (UadButton) are used: four dark ones as decor and one lit one that slides over them (raw 1, 2, 4, 8 = printed 4, 8, 12, 20); raw 0 (none pressed) cannot be shown and appears as 4. The POWER toggle follows the bypass state (lever up = on is assumed). Left out: Uad1178Led and a VU meter (no printed place for either, positions unknown), the level meter slot at the right.",
+ "background": "Uad1178/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "UadButton/default/released.png",
+   "x": 580,
+   "y": 162
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 614,
+   "y": 162
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 647,
+   "y": 162
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 680,
+   "y": 162
+  },
+  {
+   "image": "Uad1178BypassButton/default/released.png",
+   "bypassed": "Uad1178BypassButton/default/pressed.png",
+   "x": 66,
+   "y": 110
+  }
+ ],
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "pointer": "Uad1178BigKnob/default/layers/pointer.png",
+   "angle_min": -160,
+   "angle_max": 160,
+   "frame_w": 75,
+   "frame_h": 75,
+   "x": 148,
+   "y": 64
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "pointer": "Uad1178BigKnob/default/layers/pointer.png",
+   "angle_min": -160,
+   "angle_max": 160,
+   "frame_w": 75,
+   "frame_h": 75,
+   "x": 300,
+   "y": 64
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "pointer": "Uad1178SmallKnob/default/layers/pointer.png",
+   "angle_min": -150,
+   "angle_max": 150,
+   "frame_w": 50,
+   "frame_h": 50,
+   "x": 454,
+   "y": 32
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "pointer": "Uad1178SmallKnob/default/layers/pointer.png",
+   "angle_min": -150,
+   "angle_max": 150,
+   "frame_w": 50,
+   "frame_h": 50,
+   "x": 454,
+   "y": 126
+  },
+  {
+   "control": "ratio",
+   "kind": "stepped",
+   "handle": "UadButton/default/pressed.png",
+   "axis": "x",
+   "travel": 100,
+   "values": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "frame_w": 49,
+   "frame_h": 29,
+   "x": 580,
+   "y": 162
+  }
+ ]
+}

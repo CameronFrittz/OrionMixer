@@ -1,0 +1,139 @@
+{
+ "effect": "pultec_eqp",
+ "notes": "VEQ-1A. Seven printed controls mapped by legend: Low Boost / Atten, High Boost / Atten, Bandwidth (0 Sharp .. 10 Broad), Low Frequency (CPS 20/30/60/100, 30 degrees apart), High Frequency (KCS 3..16, 30 degrees apart) and Atten Sel (5/10/20, its own 3-picture strip). Gain knobs: the PultecGain strip is not a full turn but the knob's own travel, 3 degrees a frame with frame 50 straight up; frames 5..95 put raw 0 on the printed 0 and raw 100 on the printed 10 (linear travel in between is assumed). Frequency selectors: PultecFreq strip, 72 frames = a full turn (frame 36 straight up), one printed position per raw value in the order of the parameter's option list. The ON/OFF toggle is not a parameter: it follows the effect's bypass state, lever up (towards ON) = active is assumed. Left out: PultecLed (no printed place for it on this faceplate) and the level meter slot at the right.",
+ "background": "PultecEQP/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "PultecSwitch/default/released.png",
+   "bypassed": "PultecSwitch/default/pressed.png",
+   "x": 126,
+   "y": 125
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_boost",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 158,
+   "y": 4
+  },
+  {
+   "control": "low_atten",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 283,
+   "y": 4
+  },
+  {
+   "control": "high_boost",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 442,
+   "y": 4
+  },
+  {
+   "control": "high_atten",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 567,
+   "y": 4
+  },
+  {
+   "control": "bandwidth",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 364,
+   "y": 90
+  },
+  {
+   "control": "low_freq",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 27,
+   "frame_max": 45,
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "x": 240,
+   "y": 112
+  },
+  {
+   "control": "high_freq",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 18,
+   "frame_max": 54,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "x": 526,
+   "y": 112
+  },
+  {
+   "control": "atten_sel",
+   "kind": "stepped",
+   "image": "PultecAttenSel/default/sprite.png",
+   "frames": 3,
+   "frame_w": 123,
+   "frame_h": 123,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "x": 692,
+   "y": 13
+  }
+ ]
+}

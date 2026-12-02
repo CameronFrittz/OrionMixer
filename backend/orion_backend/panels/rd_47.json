@@ -1,0 +1,45 @@
+{
+ "effect": "rd_47",
+ "notes": "Both knobs have their gap facing right: the three printed dots are read as minimum (lower right), middle (left, next to the legend) and maximum (upper right), a 300 degree sweep clockwise through the bottom and left. This reading of the dots, and raw 10 = minimum, are assumptions. Voltage Gain: chicken-head strip whose frame 0 points left (frames 58 -> 142, wrapping). Output Trim: dotted ring with a dot, drawn pointing left, turned -150..+150. The ON toggle follows the bypass state (lever up = ON, assumed; only a double-size picture exists, drawn at half size). Left out: Rd47Led (no printed socket, position unknown).",
+ "background": "Rd47/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Rd47PowerSwitch/default/released@2x.png",
+   "bypassed": "Rd47PowerSwitch/default/pressed@2x.png",
+   "scale": 0.5,
+   "x": 178,
+   "y": 79
+  }
+ ],
+ "controls": [
+  {
+   "control": "voltage_gain",
+   "kind": "knob",
+   "image": "Rd47GainPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 154,
+   "frame_h": 154,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 457,
+   "y": 2
+  },
+  {
+   "control": "output_trim",
+   "kind": "knob",
+   "pointer": "Rd47TrimPot/default/layers/pointer.png",
+   "under": [
+    "Rd47TrimPot/default/background.png"
+   ],
+   "frame_w": 48,
+   "frame_h": 48,
+   "x": 510,
+   "y": 126,
+   "angle_min": -150,
+   "angle_max": 150
+  }
+ ]
+}

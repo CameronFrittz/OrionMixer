@@ -1,0 +1,125 @@
+{
+ "effect": "antelope_tremolo",
+ "notes": "Vari-Speed Tremolo. The faceplate itself is an empty plate: the scales and names are separate pictures (drawn here as still pictures under the knobs), and nothing says where Antelope puts them. THE WHOLE ARRANGEMENT IS A GUESS: one row in the order of the settings, WAVE, RATE, DEPTH, VARI-SPEED RATE, MIX, then the ON button, spread evenly inside the engraved frame; the WAVE and MIX name plates are placed under their small knobs by eye. What is measured: each knob sits exactly on its own scale picture (same size, same centre); the big scales run -150..+150 degrees (DEPTH prints 0..100 = raw 0..100; RATE and VARI-SPEED RATE print SLOW..FAST; MIX prints DRY..WET), raw minimum = fully anticlockwise assumed. WAVE has five printed shapes 60 degrees apart from -120 to +120: sine, triangle, square, saw, reverse saw, assumed to be raw 0..4 in that order (anticlockwise to clockwise). The ON button follows the bypass state ('released' is the lit one, shown while the effect is on; it only exists at double size, drawn at 50%). Left out: the silver knob caps (an alternative look for the same knobs) and the level meter in the slot at the right. Antelope's pictures for this effect carry a damaged colour-profile chunk; browsers show them, but Pillow (panel_preview.py) refuses them unless ImageFile.LOAD_TRUNCATED_IMAGES is set.",
+ "background": "AntelopeTremolo/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "AntelopeTremoloSmallPot/default/background_wave.png",
+   "x": 90,
+   "y": 62
+  },
+  {
+   "image": "AntelopeTremoloLabel/default/wave.png",
+   "x": 90,
+   "y": 134
+  },
+  {
+   "image": "AntelopeTremoloBigPot/default/background_rate.png",
+   "x": 186,
+   "y": 28
+  },
+  {
+   "image": "AntelopeTremoloBigPot/default/background_depth.png",
+   "x": 350,
+   "y": 28
+  },
+  {
+   "image": "AntelopeTremoloBigPot/default/background_vari.png",
+   "x": 514,
+   "y": 28
+  },
+  {
+   "image": "AntelopeTremoloSmallPot/default/background_drywet.png",
+   "x": 678,
+   "y": 62
+  },
+  {
+   "image": "AntelopeTremoloLabel/default/mix.png",
+   "x": 678,
+   "y": 144
+  },
+  {
+   "image": "AntelopeTremoloBypassButton/default/released@2x.png",
+   "bypassed": "AntelopeTremoloBypassButton/default/pressed@2x.png",
+   "x": 780,
+   "y": 80,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "wave",
+   "kind": "stepped",
+   "image": "AntelopeTremoloSmallPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 81,
+   "frame_h": 81,
+   "axis": "x",
+   "frame_min": 67,
+   "frame_max": 133,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 90,
+   "y": 62
+  },
+  {
+   "control": "rate",
+   "kind": "knob",
+   "image": "AntelopeTremoloBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 149,
+   "frame_h": 149,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 186,
+   "y": 28
+  },
+  {
+   "control": "depth",
+   "kind": "knob",
+   "image": "AntelopeTremoloBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 149,
+   "frame_h": 149,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 350,
+   "y": 28
+  },
+  {
+   "control": "vari_speed_rate",
+   "kind": "knob",
+   "image": "AntelopeTremoloBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 149,
+   "frame_h": 149,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 514,
+   "y": 28
+  },
+  {
+   "control": "mix",
+   "kind": "knob",
+   "image": "AntelopeTremoloSmallPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 81,
+   "frame_h": 81,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 678,
+   "y": 62
+  }
+ ]
+}

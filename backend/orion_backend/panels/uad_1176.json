@@ -1,0 +1,103 @@
+{
+ "effect": "uad_1176",
+ "notes": "FET-A76. The knob bodies are painted on the background; only the pointers turn. Input and Output (white triangle, -160..+160 degrees: printed infinity .. 0), Attack and Release (line, -150..+150: printed 1 .. 7). Raw minimum = fully anticlockwise is assumed (Input/Output raw 0 at the printed infinity, Attack/Release raw 0 at 1 SLOW): check against the Orion. Ratio: four dark buttons are drawn as decor and one lit button slides over them (raw 1, 2, 4, 8 = printed 4, 8, 12, 20); raw 0 (none pressed) cannot be shown and appears as 4. ON button follows the bypass state (lit = on is assumed from the picture names). The VU meter is decor: its position is a guess and its needle is not drawn. Left out: the level meter slot at the right.",
+ "background": "Uad1176/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "UadVuMeter/default/background.png",
+   "x": 530,
+   "y": 36
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 558,
+   "y": 163
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 592,
+   "y": 163
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 625,
+   "y": 163
+  },
+  {
+   "image": "UadButton/default/released.png",
+   "x": 658,
+   "y": 163
+  },
+  {
+   "image": "UadBypassButton/default/released.png",
+   "bypassed": "UadBypassButton/default/pressed.png",
+   "x": 703,
+   "y": 163
+  }
+ ],
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "pointer": "UadPotLarge/default/layers/pointer.png",
+   "angle_min": -160,
+   "angle_max": 160,
+   "frame_w": 100,
+   "frame_h": 100,
+   "x": 94,
+   "y": 49
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "pointer": "UadPotLarge/default/layers/pointer.png",
+   "angle_min": -160,
+   "angle_max": 160,
+   "frame_w": 100,
+   "frame_h": 100,
+   "x": 284,
+   "y": 49
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "pointer": "UadPotSmall/default/layers/pointer.png",
+   "angle_min": -150,
+   "angle_max": 150,
+   "frame_w": 50,
+   "frame_h": 50,
+   "x": 444,
+   "y": 31
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "pointer": "UadPotSmall/default/layers/pointer.png",
+   "angle_min": -150,
+   "angle_max": 150,
+   "frame_w": 50,
+   "frame_h": 50,
+   "x": 444,
+   "y": 112
+  },
+  {
+   "control": "ratio",
+   "kind": "stepped",
+   "handle": "UadButton/default/pressed.png",
+   "axis": "x",
+   "travel": 100,
+   "values": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "frame_w": 49,
+   "frame_h": 29,
+   "x": 558,
+   "y": 163
+  }
+ ]
+}

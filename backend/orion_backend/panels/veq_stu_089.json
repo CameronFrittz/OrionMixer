@@ -1,0 +1,179 @@
+{
+ "effect": "veq_stu_089",
+ "notes": "Antelope ships this panel's pictures at double size only, so every picture is the @2x file drawn at 50%. Five sliders, the handle's tip on the printed value: LF cut (- / 60 / 100 / 150 / 250 Hz = raw 0..4, top to bottom), HF cut (- / 12 / 8 / 5 / 3 kHz = raw 0..4, top to bottom), 80 Hz and 8 kHz shelves (+8..-8 dB in 2 dB steps, raw 4..0 then 255..252, top to bottom), presence frequency (- at the bottom = raw 0 up to 6.8 kHz = raw 6). The two shelf sliders are kind switch on purpose: their raw values wrap (252..255 below 0), which dragging a slider handle cannot follow, so a click steps to the next value and the wheel / arrow keys step up and down. Presence gain: the 77-frame Studer089MfPot strip, which sweeps exactly the printed scale (frame 0 points at the right-hand 9, the last frame at the left-hand +9, 0 at the bottom); raw 0 = -9 (right end) is assumed, check against the Orion. Output trim: the 37-frame Studer169LevelPot strip (this effect has no level pot picture of its own), one frame per dB, -24 at the right round the bottom to +12. The toggle under ON follows the bypass state; its position is a guess, lever up (released) = on is assumed. Left out: the peak meter slot at the right.",
+ "background": "Studer089/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Studer089Switch/default/released@2x.png",
+   "bypassed": "Studer089Switch/default/pressed@2x.png",
+   "x": 21,
+   "y": 92,
+   "scale": 0.5
+  },
+  {
+   "image": "Studer089CutSlider/default/background@2x.png",
+   "x": 128,
+   "y": 52,
+   "scale": 0.5
+  },
+  {
+   "image": "Studer089CutSlider/default/background@2x.png",
+   "x": 235,
+   "y": 52,
+   "scale": 0.5
+  },
+  {
+   "image": "Studer089LfShelfSlider/default/background@2x.png",
+   "x": 350,
+   "y": 33,
+   "scale": 0.5
+  },
+  {
+   "image": "Studer089LfShelfSlider/default/background@2x.png",
+   "x": 457,
+   "y": 33,
+   "scale": 0.5
+  },
+  {
+   "image": "Studer089LfShelfSlider/default/background@2x.png",
+   "x": 685,
+   "y": 33,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "lf_cut",
+   "kind": "slider",
+   "handle": "Studer089CutSlider/default/layers/handle@2x.png",
+   "axis": "y",
+   "travel": -58,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "frame_w": 98,
+   "frame_h": 88,
+   "scale": 0.5,
+   "x": 128,
+   "y": 110,
+   "invert": true
+  },
+  {
+   "control": "hf_cut",
+   "kind": "slider",
+   "handle": "Studer089CutSlider/default/layers/handle@2x.png",
+   "axis": "y",
+   "travel": -58,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "frame_w": 98,
+   "frame_h": 88,
+   "scale": 0.5,
+   "x": 235,
+   "y": 110,
+   "invert": true
+  },
+  {
+   "control": "lf_shelf",
+   "kind": "switch",
+   "handle": "Studer089LfShelfSlider/default/layers/handle@2x.png",
+   "axis": "y",
+   "travel": -92,
+   "values": [
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "frame_w": 98,
+   "frame_h": 88,
+   "scale": 0.5,
+   "x": 350,
+   "y": 125
+  },
+  {
+   "control": "hf_shelf",
+   "kind": "switch",
+   "handle": "Studer089LfShelfSlider/default/layers/handle@2x.png",
+   "axis": "y",
+   "travel": -92,
+   "values": [
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "frame_w": 98,
+   "frame_h": 88,
+   "scale": 0.5,
+   "x": 457,
+   "y": 125
+  },
+  {
+   "control": "mf_gain",
+   "kind": "knob",
+   "image": "Studer089MfPot/default/sprite@2x.png",
+   "frames": 77,
+   "frame_w": 360,
+   "frame_h": 360,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 503,
+   "y": 15
+  },
+  {
+   "control": "mf_freq",
+   "kind": "slider",
+   "handle": "Studer089LfShelfSlider/default/layers/handle@2x.png",
+   "axis": "y",
+   "travel": -92,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "frame_w": 98,
+   "frame_h": 88,
+   "scale": 0.5,
+   "x": 685,
+   "y": 125
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "image": "Studer169LevelPot/default/sprite@2x.png",
+   "frames": 37,
+   "frame_w": 260,
+   "frame_h": 260,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 744,
+   "y": 39
+  }
+ ]
+}

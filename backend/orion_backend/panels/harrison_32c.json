@@ -1,0 +1,218 @@
+{
+ "effect": "harrison_32c",
+ "notes": "VEQ-HA32C. Antelope ships only double-size pictures for this effect (@2x files); everything is drawn at half size on a 908 x 215 face. The ten cream knobs use the 85-frame strip, which is the whole sweep (-150..+150 degrees, pointer up at the middle), raw 0..100, minimum anticlockwise assumed. Output: 37-frame strip = raw -24..12 along the dotted arc (-24 at the right, 0 dB straight down). HP IN / LP IN: the button picture in the printed slots, pushed in (pressed) = in = raw 1 assumed. Low / Hi shape: slide switch between the printed shelf and bell symbols (position guessed), slider up (released) = shelf = raw 0, down = bell = raw 1 (value meaning from the Zen Go capture notes). POWER button follows the bypass state; raised (released) = on is assumed. Left out, position unknown: Harrison32CLed; the level meter slot at the right is left empty.",
+ "background": "Harrison32C/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Harrison32CBypassButton/default/released@2x.png",
+   "bypassed": "Harrison32CBypassButton/default/pressed@2x.png",
+   "x": 60,
+   "y": 24,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "hp_in",
+   "kind": "switch",
+   "images": [
+    "Harrison32CBypassButton/default/released@2x.png",
+    "Harrison32CBypassButton/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 78,
+   "frame_h": 48,
+   "x": 60,
+   "y": 79,
+   "scale": 0.5
+  },
+  {
+   "control": "hp_freq",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 11,
+   "y": 90
+  },
+  {
+   "control": "lp_in",
+   "kind": "switch",
+   "images": [
+    "Harrison32CBypassButton/default/released@2x.png",
+    "Harrison32CBypassButton/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 78,
+   "frame_h": 48,
+   "x": 167,
+   "y": 79,
+   "scale": 0.5
+  },
+  {
+   "control": "lp_freq",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 116,
+   "y": 90
+  },
+  {
+   "control": "low_freq",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 201,
+   "y": -10
+  },
+  {
+   "control": "low_gain",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 263,
+   "y": 90
+  },
+  {
+   "control": "low_shape",
+   "kind": "switch",
+   "images": [
+    "Harrison32CFreqSwitch/default/released@2x.png",
+    "Harrison32CFreqSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 58,
+   "x": 268,
+   "y": 104,
+   "scale": 0.5
+  },
+  {
+   "control": "lo_mid_freq",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 327,
+   "y": -10
+  },
+  {
+   "control": "lo_mid_gain",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 390,
+   "y": 90
+  },
+  {
+   "control": "hi_mid_freq",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 453,
+   "y": -10
+  },
+  {
+   "control": "hi_mid_gain",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 516,
+   "y": 90
+  },
+  {
+   "control": "hi_freq",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 578,
+   "y": -10
+  },
+  {
+   "control": "hi_gain",
+   "kind": "knob",
+   "image": "Harrison32CPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 641,
+   "y": 90
+  },
+  {
+   "control": "hi_shape",
+   "kind": "switch",
+   "images": [
+    "Harrison32CFreqSwitch/default/released@2x.png",
+    "Harrison32CFreqSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 58,
+   "x": 648,
+   "y": 104,
+   "scale": 0.5
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "Harrison32CLevelPot/default/sprite@2x.png",
+   "frames": 37,
+   "frame_w": 260,
+   "frame_h": 260,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 739,
+   "y": 40
+  }
+ ]
+}

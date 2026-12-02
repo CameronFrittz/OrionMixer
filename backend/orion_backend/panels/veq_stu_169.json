@@ -1,0 +1,95 @@
+{
+ "effect": "veq_stu_169",
+ "notes": "Antelope ships this panel's pictures at double size only, so every picture is the @2x file drawn at 50%. Left knob = LF gain and right knob = HF gain, decided by the shelf symbols printed under them (the profile only names the settings); both use the 69-frame Studer169HfPot strip, which sweeps exactly the printed - 4 .. 0 .. 4 + scale, raw 0 = - 4 assumed. Centre, a double knob in the round hole: the red knob with the white line (75-frame Studer169MfPot strip, 8 to 4 o'clock) is taken to be MF gain, clockwise = boost as the red + / - arrow legend shows (raw 0 = fully anticlockwise assumed); the red triangle that runs round its edge is MF frequency, 150 Hz (-128 degrees, raw 0) to 7 kHz (+128 degrees, raw 100), spread evenly although the printed frequencies are not evenly spaced, so it will not sit exactly on the middle legends. Which of the two is gain and which is frequency follows the profile's labels (gain = inner knob, frequency = outer red ring) and is worth a look on the Orion. The frequency triangle can only be grabbed on the thin ring outside the gain knob. Filter toggle: lever up = raw 0 (Upper), lever down = raw 1 (Lower); its position above the high-pass symbol is a guess. The toggle under ON follows the bypass state; its position is a guess and lever up (released) = on is assumed. Output trim: the 37-frame Studer169LevelPot strip, one frame per dB, -24 at the right round the bottom to +12. Left out: Studer169Led (position unknown) and the peak meter slot.",
+ "background": "Studer169/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Studer169Switch/default/released@2x.png",
+   "bypassed": "Studer169Switch/default/pressed@2x.png",
+   "x": 38,
+   "y": 85,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "hpf_switch",
+   "kind": "switch",
+   "images": [
+    "Studer169FilterSwitch/default/released@2x.png",
+    "Studer169FilterSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 122,
+   "frame_h": 122,
+   "scale": 0.5,
+   "x": 142,
+   "y": 87
+  },
+  {
+   "control": "lf_gain",
+   "kind": "knob",
+   "image": "Studer169HfPot/default/sprite@2x.png",
+   "frames": 69,
+   "frame_w": 360,
+   "frame_h": 360,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 218,
+   "y": 18
+  },
+  {
+   "control": "mf_freq",
+   "kind": "knob",
+   "pointer": "Studer169MfFreq/default/layers/pointer@2x.png",
+   "angle_min": -128,
+   "angle_max": 128,
+   "frame_w": 228,
+   "frame_h": 228,
+   "scale": 0.5,
+   "x": 426,
+   "y": 50
+  },
+  {
+   "control": "mf_gain",
+   "kind": "knob",
+   "image": "Studer169MfPot/default/sprite@2x.png",
+   "frames": 75,
+   "frame_w": 360,
+   "frame_h": 360,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 393,
+   "y": 14
+  },
+  {
+   "control": "hf_gain",
+   "kind": "knob",
+   "image": "Studer169HfPot/default/sprite@2x.png",
+   "frames": 69,
+   "frame_w": 360,
+   "frame_h": 360,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 566,
+   "y": 18
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "image": "Studer169LevelPot/default/sprite@2x.png",
+   "frames": 37,
+   "frame_w": 260,
+   "frame_h": 260,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 744,
+   "y": 39
+  }
+ ]
+}

@@ -1,0 +1,86 @@
+{
+ "effect": "staylevin",
+ "notes": "Stay-Levin. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 0 .. 20 scales (raw minimum = fully anticlockwise is assumed), Recovery Time = 5 steps on the small pot (raw 0 = SLOW .. 4 = FAST, from the profile), Mode toggle (raw 0 = DOUBLE = lever down, 1 = SINGLE = lever up: which picture is which is assumed). The power toggle follows the bypass state (lever up = ON is assumed). The VU meter and the POWER lamp are decor: their positions are guesses, the needle is not drawn.",
+ "background": "StayLevin/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "StayLevinVuMeter/default/background.png",
+   "x": 400,
+   "y": 25
+  },
+  {
+   "image": "StayLevinBypassSwitch/default/released.png",
+   "bypassed": "StayLevinBypassSwitch/default/pressed.png",
+   "x": 557,
+   "y": 111
+  },
+  {
+   "image": "StayLevinLed/default/pressed.png",
+   "bypassed": "StayLevinLed/default/released.png",
+   "x": 560,
+   "y": 54
+  }
+ ],
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "image": "StayLevinBigPot/default/sprite.png",
+   "frames": 85,
+   "frame_w": 149,
+   "frame_h": 149,
+   "axis": "x",
+   "x": 135,
+   "y": 32
+  },
+  {
+   "control": "release",
+   "kind": "stepped",
+   "image": "StayLevinSmallPot/default/sprite.png",
+   "frames": 77,
+   "frame_w": 81,
+   "frame_h": 81,
+   "axis": "x",
+   "frame_min": 21,
+   "frame_max": 55,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 281,
+   "y": 37
+  },
+  {
+   "control": "attack",
+   "kind": "switch",
+   "images": [
+    "StayLevinAttackSwitch/default/released.png",
+    "StayLevinAttackSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 55,
+   "frame_h": 55,
+   "x": 294,
+   "y": 111
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "StayLevinBigPot/default/sprite.png",
+   "frames": 85,
+   "frame_w": 149,
+   "frame_h": 149,
+   "axis": "x",
+   "x": 621,
+   "y": 32
+  }
+ ]
+}

@@ -1,0 +1,301 @@
+{
+ "effect": "filtek",
+ "notes": "Artwork only exists at double size, so the background is drawn at 908x215 and every part at 50%. All selectors are frame strips (100 frames = one turn). Frequency and +dB- selectors: 12 positions 30 degrees apart, the two ends either side of straight up; raw 0 is assumed to be the top-left end (-15 degrees: 50 Hz / 380 Hz / 1.8 kHz, and 16 on the + side) with raw rising ANTICLOCKWISE through the bottom to the top-right end (500 Hz / 3.8k / 18 kHz, 16 on the - side). For the frequencies that is simply lowest raw = lowest printed frequency; for the gains the direction (raw 0 = +16 boost) is a guess by analogy and may be reversed. High-pass (top left): raw 0 = the bar straight up (off), 1..5 = 80..500 Hz going anticlockwise 30 degrees a step; low-pass (bottom right): raw 0..4 = 5..15 kHz, raw 5 = the bar straight down (off); both orders assumed. Bandwidth = the three-way lever between the two curve symbols: 0 left (narrow peak), 1 middle, 2 right (wide bell), per the Antelope-Ctl note. Output = small grey knob, -135..+135 degrees for raw 0..100 (-12..+12 dB printed). Which knob colour goes where is NOT known: red / yellow / white were put on the low / mid / high frequency selectors and black on the gains and the two filters. The LED on the printed dot follows the bypass state (lit = active assumed). Left out: FiltekBypassButton (position unknown, probably in the empty box bottom left) and the peak meter.",
+ "background": "Filtek/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "FiltekBypassLed/default/released@2x.png",
+   "bypassed": "FiltekBypassLed/default/pressed@2x.png",
+   "x": 37,
+   "y": 116,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "high_pass",
+   "kind": "stepped",
+   "image": "FiltekBlackPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": -42,
+   "scale": 0.5,
+   "x": 20,
+   "y": 7,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "control": "low_freq",
+   "kind": "stepped",
+   "image": "FiltekRedPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 96,
+   "frame_max": 4,
+   "scale": 0.5,
+   "x": 155,
+   "y": 78,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "control": "low_gain",
+   "kind": "stepped",
+   "image": "FiltekBlackPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 96,
+   "frame_max": 4,
+   "scale": 0.5,
+   "x": 242,
+   "y": 0,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "control": "low_bandwidth",
+   "kind": "switch",
+   "images": [
+    "FiltekButton/default/left@2x.png",
+    "FiltekButton/default/mid@2x.png",
+    "FiltekButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 74,
+   "frame_h": 74,
+   "x": 288,
+   "y": 166,
+   "scale": 0.5
+  },
+  {
+   "control": "mid_freq",
+   "kind": "stepped",
+   "image": "FiltekYellowPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 96,
+   "frame_max": 4,
+   "scale": 0.5,
+   "x": 354,
+   "y": 78,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "control": "mid_gain",
+   "kind": "stepped",
+   "image": "FiltekBlackPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 96,
+   "frame_max": 4,
+   "scale": 0.5,
+   "x": 440,
+   "y": 0,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "control": "mid_bandwidth",
+   "kind": "switch",
+   "images": [
+    "FiltekButton/default/left@2x.png",
+    "FiltekButton/default/mid@2x.png",
+    "FiltekButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 74,
+   "frame_h": 74,
+   "x": 486,
+   "y": 166,
+   "scale": 0.5
+  },
+  {
+   "control": "high_freq",
+   "kind": "stepped",
+   "image": "FiltekWhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 96,
+   "frame_max": 4,
+   "scale": 0.5,
+   "x": 550,
+   "y": 78,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "control": "high_gain",
+   "kind": "stepped",
+   "image": "FiltekBlackPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 96,
+   "frame_max": 4,
+   "scale": 0.5,
+   "x": 636,
+   "y": 0,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "control": "high_bandwidth",
+   "kind": "switch",
+   "images": [
+    "FiltekButton/default/left@2x.png",
+    "FiltekButton/default/mid@2x.png",
+    "FiltekButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 74,
+   "frame_h": 74,
+   "x": 682,
+   "y": 166,
+   "scale": 0.5
+  },
+  {
+   "control": "low_pass",
+   "kind": "stepped",
+   "image": "FiltekBlackPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 244,
+   "frame_h": 244,
+   "axis": "x",
+   "frame_min": 92,
+   "frame_max": 50,
+   "scale": 0.5,
+   "x": 748,
+   "y": 82,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "FiltekGrayPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 260,
+   "frame_h": 260,
+   "axis": "x",
+   "frame_min": 13,
+   "frame_max": 87,
+   "scale": 0.5,
+   "x": 742,
+   "y": -15
+  }
+ ]
+}

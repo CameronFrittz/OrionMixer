@@ -1,0 +1,69 @@
+{
+ "effect": "pultec_hlf",
+ "notes": "VEQ-HLF. Both printed selectors mapped: Low Cut-off (Off, 50 .. 2000 CPS) and High Cut-off (1.5 .. 15 KCS, Off), 11 positions 30 degrees apart from -150 to +150 degrees. Selectors: PultecFreq strip, 72 frames = a full turn (frame 36 straight up), raw 0 = fully anticlockwise as in the parameter's option list. The ON/OFF toggle is not a parameter: it follows the effect's bypass state, lever up (towards ON) = active is assumed. Left out: PultecLed (no printed place for it) and the level meter slot at the right.",
+ "background": "PultecHLF/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "PultecSwitch/default/released.png",
+   "bypassed": "PultecSwitch/default/pressed.png",
+   "x": 110,
+   "y": 85
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_shelf",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 66,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 278,
+   "y": 53
+  },
+  {
+   "control": "high_shelf",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 66,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 540,
+   "y": 53
+  }
+ ]
+}

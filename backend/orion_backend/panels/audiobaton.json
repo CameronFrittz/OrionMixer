@@ -1,0 +1,173 @@
+{
+ "effect": "audiobaton",
+ "notes": "Artwork only exists at double size, so the background is drawn at 908x215 and the round knob at 50%. The nine red marks in the slots are the band gains (sg40..sg10240, left to right, raw 0..100 = -14..+14 on the printed scale, raw 0 at the bottom assumed); the mark travels between the two ends of the slot, 86 px (Antelope's exact travel is not known; the +14/-14 legends sit about 4 px further out). In Antelope's panel the thumbwheels under the bars are the real controls and the bars only display; here the mark itself is the slider and the thumbwheel texture is static decor. VOLUME knob = drive, sweep -45..+45 degrees guessed from the three printed ticks (-24dB, 0, +24dB). The BATON OUT/IN knob gets a still pointer (pointing up): it is the bypass and the schema cannot turn a static picture. Left out: the white bar picture (AudioBatonSlider background, would need clipping to the value), the magic-eye AUDIO LEVEL display and peak meters.",
+ "background": "AudioBaton/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 80,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 166,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 252,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 338,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 424,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 510,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 596,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 682,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonHorizontalPot/default/background.png",
+   "x": 768,
+   "y": 150
+  },
+  {
+   "image": "AudioBatonRoundPot/default/layers/pointer@2x.png",
+   "x": 4,
+   "y": 151,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "sg40",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 106,
+   "y": 123
+  },
+  {
+   "control": "sg80",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 192,
+   "y": 123
+  },
+  {
+   "control": "sg160",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 278,
+   "y": 123
+  },
+  {
+   "control": "sg320",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 364,
+   "y": 123
+  },
+  {
+   "control": "sg640",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 450,
+   "y": 123
+  },
+  {
+   "control": "sg1280",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 536,
+   "y": 123
+  },
+  {
+   "control": "sg2560",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 622,
+   "y": 123
+  },
+  {
+   "control": "sg5120",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 708,
+   "y": 123
+  },
+  {
+   "control": "sg10240",
+   "kind": "slider",
+   "handle": "AudioBatonSlider/default/layers/handle_on.png",
+   "frame_w": 8,
+   "frame_h": 15,
+   "axis": "y",
+   "travel": -86,
+   "x": 794,
+   "y": 123
+  },
+  {
+   "control": "drive",
+   "kind": "knob",
+   "pointer": "AudioBatonRoundPot/default/layers/pointer@2x.png",
+   "frame_w": 122,
+   "frame_h": 122,
+   "scale": 0.5,
+   "x": 838,
+   "y": 151,
+   "angle_min": -45,
+   "angle_max": 45
+  }
+ ]
+}

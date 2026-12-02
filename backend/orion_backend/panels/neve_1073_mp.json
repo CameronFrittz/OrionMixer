@@ -1,0 +1,57 @@
+{
+ "effect": "neve_1073_mp",
+ "notes": "BAE 1073MP. Gain: its 100-frame strip is the whole sweep (-150..+150 degrees, the 11 printed dots), not a full turn. Output: full-turn strip, -150..+150 degrees used. Raw minimum = fully anticlockwise is assumed for both. Impedance: lever down (released) = 300 ohm = raw 0, lever up = 1200 ohm = raw 1 (value meaning from the Zen Go capture notes). The ON button follows the bypass state; its position is a guess (nothing is printed for it) and the lit picture (released) is assumed to mean on. The level meter slot at the right is left empty.",
+ "background": "Neve1073MP/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Neve1073MPBypassButton/default/released.png",
+   "bypassed": "Neve1073MPBypassButton/default/pressed.png",
+   "x": 150,
+   "y": 88
+  }
+ ],
+ "controls": [
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "Neve1073MPGainKnob/default/sprite.png",
+   "frames": 100,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 258,
+   "y": 53
+  },
+  {
+   "control": "impedance",
+   "kind": "switch",
+   "images": [
+    "Neve1073MPImpedanceSwitch/default/released.png",
+    "Neve1073MPImpedanceSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 41,
+   "frame_h": 41,
+   "x": 433,
+   "y": 85
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "Neve1073MPOutputKnob/default/sprite.png",
+   "frames": 100,
+   "frame_w": 117,
+   "frame_h": 117,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 524,
+   "y": 48
+  }
+ ]
+}

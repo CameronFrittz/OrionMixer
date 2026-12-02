@@ -1,0 +1,279 @@
+{
+ "effect": "diode609",
+ "notes": "Diode 609. Antelope ships this faceplate and its parts only at double size (the @2x files), so the layout is in those pixels: 1816 x 430, everything at 100%. All seven knobs are the one blue knob strip, centred on the apex of each printed fan, one step per printed line (15 degrees), raw 0 at the anticlockwise end (assumed): limit threshold 23 steps -165..+165 (4..15 dBu), limit recovery 6 steps -75..+75 (50 ms..a2), compress threshold 16 steps -120..+105 (printed -20 at raw 0), compress recovery 7 steps -90..+90, gain 6 steps -75..+75 (raw 0, 2 .. 10 = 0..20), ratio 6 steps -75..+75, hpf 8 steps -120..+90 (raw 0, 2 .. 14 = off..800 Hz). Toggles sit between their printed legends, lever towards the legend of the current value: limit / compress lever up = OUT (raw 0), down = IN (raw 1); attack lever up = FAST (raw 1), down = SLOW (raw 0). SC preview lamp between the sc and preview legends (position guessed from the gap), lit = raw 1. The red POWER button follows the bypass state (lit = effect on: assumed). The gain reduction meter is still decor (position guessed inside its box, needle not drawn). Left out: the peak lamp (Diode609PeakLed, no setting), the clip lamp and the peak meter slot.",
+ "background": "Diode609/default/background@2x.png",
+ "width": 1816,
+ "height": 430,
+ "static": [
+  {
+   "image": "Diode609VuMeter/default/background@2x.png",
+   "x": 1444,
+   "y": 114
+  },
+  {
+   "image": "Diode609BypassButton/default/released@2x.png",
+   "bypassed": "Diode609BypassButton/default/pressed@2x.png",
+   "x": 48,
+   "y": 150
+  }
+ ],
+ "controls": [
+  {
+   "control": "limit_threshold",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 54,
+   "frame_max": 146,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "x": 132,
+   "y": 97
+  },
+  {
+   "control": "limit_recovery",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 79,
+   "frame_max": 121,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 268,
+   "y": 97
+  },
+  {
+   "control": "limOut",
+   "kind": "switch",
+   "images": [
+    "Diode609Button/default/released@2x.png",
+    "Diode609Button/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 80,
+   "x": 443,
+   "y": 154
+  },
+  {
+   "control": "limAttack",
+   "kind": "switch",
+   "images": [
+    "Diode609Button/default/pressed@2x.png",
+    "Diode609Button/default/released@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 80,
+   "x": 510,
+   "y": 154
+  },
+  {
+   "control": "comp_threshold",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 67,
+   "frame_max": 129,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "x": 557,
+   "y": 97
+  },
+  {
+   "control": "compRecovery",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 75,
+   "frame_max": 125,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "x": 692,
+   "y": 97
+  },
+  {
+   "control": "compGain",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 79,
+   "frame_max": 121,
+   "values": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+   ],
+   "x": 829,
+   "y": 97
+  },
+  {
+   "control": "compRatio",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 79,
+   "frame_max": 121,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 964,
+   "y": 97
+  },
+  {
+   "control": "compHPF",
+   "kind": "stepped",
+   "image": "Diode609Knob/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 226,
+   "frame_h": 226,
+   "axis": "x",
+   "frame_min": 67,
+   "frame_max": 125,
+   "values": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14
+   ],
+   "x": 1099,
+   "y": 97
+  },
+  {
+   "control": "compOut",
+   "kind": "switch",
+   "images": [
+    "Diode609Button/default/released@2x.png",
+    "Diode609Button/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 80,
+   "x": 1280,
+   "y": 154
+  },
+  {
+   "control": "compAttack",
+   "kind": "switch",
+   "images": [
+    "Diode609Button/default/pressed@2x.png",
+    "Diode609Button/default/released@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 80,
+   "x": 1347,
+   "y": 154
+  },
+  {
+   "control": "preview",
+   "kind": "switch",
+   "images": [
+    "Diode609PreviewButton/default/released@2x.png",
+    "Diode609PreviewButton/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 48,
+   "x": 1191,
+   "y": 268
+  }
+ ]
+}

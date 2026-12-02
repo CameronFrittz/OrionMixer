@@ -1,0 +1,105 @@
+{
+ "effect": "deesser",
+ "notes": "The knobs are printed on the background; each gets Antelope's pointer line turned around the knob's centre: Threshold, Frequency (crit_f), Q (q_factor), Attack, Release, Ratio, Soft Knee (knee_width) with the 38 px pointer and Dry/Wet (wd_control) with the 30 px one, by their printed legends. The printed tick arcs carry no numbers; the sweep is +-140 degrees (measured from the ends of the arc) and raw minimum = fully anticlockwise is assumed; Frequency and Q are shown linearly although Antelope's taper is surely logarithmic. The BYPASS button follows the bypass state (lit = bypassed is assumed) and its position left of the legend is a guess. Left out: Filter Type and Monitor / Out (ctrl), which have no picture (the top-left box and the display are drawn by Antelope's program), the number boxes under the knobs, the two plots and the GR / OUT meters.",
+ "background": "Deesser/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "DeesserBypassButton/default/released.png",
+   "bypassed": "DeesserBypassButton/default/pressed.png",
+   "x": 20,
+   "y": 172
+  }
+ ],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 35,
+   "y": 85
+  },
+  {
+   "control": "crit_f",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 121,
+   "y": 43
+  },
+  {
+   "control": "q_factor",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 121,
+   "y": 129
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 665,
+   "y": 43
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 736,
+   "y": 43
+  },
+  {
+   "control": "ratio",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 665,
+   "y": 129
+  },
+  {
+   "control": "knee_width",
+   "kind": "knob",
+   "pointer": "DeesserBigPot/default/layers/pointer.png",
+   "frame_w": 38,
+   "frame_h": 38,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 736,
+   "y": 129
+  },
+  {
+   "control": "wd_control",
+   "kind": "knob",
+   "pointer": "DeesserSmallPot/default/layers/pointer.png",
+   "frame_w": 30,
+   "frame_h": 30,
+   "angle_min": -140,
+   "angle_max": 140,
+   "x": 834,
+   "y": 140
+  }
+ ]
+}

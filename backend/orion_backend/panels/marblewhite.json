@@ -1,0 +1,74 @@
+{
+ "effect": "marblewhite",
+ "notes": "Marble White AutoWah. All of its pictures only exist at double size, so everything is drawn at 50%. The faceplate prints only the four names (SENSITIVITY, BIAS, RESONANCE, DECAY), no scales and no knob outlines, so the knob positions are a guess: each knob is centred under its printed name. The knob strip is a full turn whose frame 0 points straight down; frames 8..92 are used, i.e. the line sweeps -150..+150 degrees around straight up, with raw minimum fully anticlockwise (assumed; Decay's raw range is 10..100). The foot switch follows the bypass state; its place between the two printed wings and which picture means on ('released' = on) are guesses. Left out: MarbleWhiteBypassLED (position unknown) and the level meter in the slot at the right.",
+ "background": "MarbleWhite/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "MarbleWhiteBypassButton/default/released@2x.png",
+   "bypassed": "MarbleWhiteBypassButton/default/pressed@2x.png",
+   "x": 407,
+   "y": 113,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "sensitivity",
+   "kind": "knob",
+   "image": "MarbleWhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 220,
+   "frame_h": 220,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "scale": 0.5,
+   "x": 231,
+   "y": 6
+  },
+  {
+   "control": "bias",
+   "kind": "knob",
+   "image": "MarbleWhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 220,
+   "frame_h": 220,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "scale": 0.5,
+   "x": 565,
+   "y": 6
+  },
+  {
+   "control": "resonance",
+   "kind": "knob",
+   "image": "MarbleWhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 220,
+   "frame_h": 220,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "scale": 0.5,
+   "x": 231,
+   "y": 101
+  },
+  {
+   "control": "decay",
+   "kind": "knob",
+   "image": "MarbleWhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 220,
+   "frame_h": 220,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "scale": 0.5,
+   "x": 565,
+   "y": 101
+  }
+ ]
+}

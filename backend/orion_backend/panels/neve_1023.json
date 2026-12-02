@@ -1,0 +1,163 @@
+{
+ "effect": "neve_1023",
+ "notes": "BAE 1023. Antelope ships only the double-size background for this one (background@2x.png), drawn here at 908 x 215. High-pass: OFF, 50, 80, 160, 300 (raw 0..4). The rings point at the printed value that the app's own value names give: high raw 0..5 = OFF, 10k, 12k, 16k, 20k, 24k (clockwise); low raw 0..4 = OFF, 220, 110, 60, 35 and peak raw 0..11 = OFF, 10k, 8k2, 7k2, 4k8, 3k2, 1k6, 700, 510, 360, 270, 160, which runs anticlockwise on the print (hence the reordered values). CHECK ON THE ORION: the Zen Go capture notes in Antelope-Ctl give the opposite order for low and peak (raw 1 = 35 / 160, clockwise); if those are right for the Orion too, the value names and these two rings both need reversing. Each band is two knobs on one centre: the frequency ring (12-frame strip, 30 degrees a frame) with the gain knob drawn over it. Gain: the 75-frame strip is the whole sweep, 60 degrees (printed -) clockwise through the printed 0 at the bottom to 300 degrees (printed +); raw minimum = full cut is assumed. Known limit: the gain knob's mouse area has the same size as the ring's and lies over it, so with the mouse only the gain is reached; the ring answers to the keyboard (Tab, arrows) and the plain sliders. Output: 31-frame strip = raw -20..10 on the printed LINE scale (-20 at the top); the greyed MIC half of that scale has no setting. Guesses: where the phase button and the EQ button sit (nothing is printed for them; placed in the empty area at the left), and that the lit EQ picture (released) means the effect is on. The level meter slot at the right is left empty.",
+ "background": "Neve1023/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "NeveBypassButton/default/released.png",
+   "bypassed": "NeveBypassButton/default/pressed.png",
+   "x": 66,
+   "y": 106
+  }
+ ],
+ "controls": [
+  {
+   "control": "phase_inv",
+   "kind": "switch",
+   "images": [
+    "NevePhaseInv/default/released.png",
+    "NevePhaseInv/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 40,
+   "x": 66,
+   "y": 58
+  },
+  {
+   "control": "high_pass",
+   "kind": "stepped",
+   "image": "NeveHighpassFreq/default/sprite.png",
+   "frames": 5,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 134,
+   "y": 50
+  },
+  {
+   "control": "low_freq",
+   "kind": "stepped",
+   "image": "NeveFreq/default/sprite.png",
+   "frames": 12,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "frame_min": 3,
+   "frame_max": 7,
+   "values": [
+    0,
+    4,
+    3,
+    2,
+    1
+   ],
+   "x": 267,
+   "y": 50
+  },
+  {
+   "control": "low_gain",
+   "kind": "knob",
+   "image": "NeveGain/default/sprite.png",
+   "frames": 75,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 267,
+   "y": 50
+  },
+  {
+   "control": "peak_freq",
+   "kind": "stepped",
+   "image": "NeveFreq/default/sprite.png",
+   "frames": 12,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "frame_min": 3,
+   "frame_max": 14,
+   "values": [
+    0,
+    11,
+    10,
+    9,
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+   ],
+   "x": 400,
+   "y": 50
+  },
+  {
+   "control": "peak_gain",
+   "kind": "knob",
+   "image": "NeveGain/default/sprite.png",
+   "frames": 75,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 400,
+   "y": 50
+  },
+  {
+   "control": "high_freq",
+   "kind": "stepped",
+   "image": "NeveFreq/default/sprite.png",
+   "frames": 12,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "frame_min": 3,
+   "frame_max": 8,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 534,
+   "y": 50
+  },
+  {
+   "control": "high_gain",
+   "kind": "knob",
+   "image": "NeveGain/default/sprite.png",
+   "frames": 75,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 534,
+   "y": 50
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "NeveOutputGain/default/sprite.png",
+   "frames": 31,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 672,
+   "y": 51
+  }
+ ]
+}

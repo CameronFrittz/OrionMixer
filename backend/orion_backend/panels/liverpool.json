@@ -1,0 +1,126 @@
+{
+ "effect": "liverpool",
+ "notes": "Only double-size knob strips exist, so they are drawn at half size. Input and Threshold: an 85-frame strip that is exactly the sweep, raw 0 = printed 0, raw 100 = printed 10. Attack and Recovery: 11-frame chicken-head strip, one frame per raw value, raw 0 = printed 1 (FAST) round clockwise to raw 10 = printed 6 (SLOW), odd values on the C / H marks. Output attenuator: no picture of its own; drawn with the Input strip, six frames picked so the pointer meets the printed 30 / 20 / 15 / 10 / 5 / 0 (raw 0..5) - which knob Antelope really uses there is a guess. The MAINS POWER toggle follows the bypass state (lever up = ON, assumed). The gain-reduction meter is a still picture above the GAIN REDUCTION legend; position guessed, needle not drawn. Left out: LiverpoolLed (no printed socket, position unknown).",
+ "background": "Liverpool/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "LiverpoolVuMeter/default/background.png",
+   "x": 353,
+   "y": 8
+  },
+  {
+   "image": "LiverpoolBypassButton/default/released.png",
+   "bypassed": "LiverpoolBypassButton/default/pressed.png",
+   "x": 782,
+   "y": 112
+  }
+ ],
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "image": "LiverpoolInputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 320,
+   "frame_h": 320,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 84,
+   "x": 10,
+   "y": 27,
+   "scale": 0.5
+  },
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "LiverpoolInputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 320,
+   "frame_h": 320,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 84,
+   "x": 118,
+   "y": 27,
+   "scale": 0.5
+  },
+  {
+   "control": "attack",
+   "kind": "stepped",
+   "image": "LiverpoolAttackPot/default/sprite@2x.png",
+   "frames": 11,
+   "frame_w": 306,
+   "frame_h": 306,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 10,
+   "scale": 0.5,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 222,
+   "y": 29
+  },
+  {
+   "control": "recovery",
+   "kind": "stepped",
+   "image": "LiverpoolAttackPot/default/sprite@2x.png",
+   "frames": 11,
+   "frame_w": 306,
+   "frame_h": 306,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 10,
+   "scale": 0.5,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 536,
+   "y": 29
+  },
+  {
+   "control": "output",
+   "kind": "stepped",
+   "image": "LiverpoolInputPot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 320,
+   "frame_h": 320,
+   "axis": "x",
+   "frame_min": 21,
+   "frame_max": 63,
+   "x": 646,
+   "y": 27,
+   "scale": 0.5,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ ]
+}

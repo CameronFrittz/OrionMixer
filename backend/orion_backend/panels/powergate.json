@@ -1,0 +1,95 @@
+{
+ "effect": "powergate",
+ "notes": "Six knobs on the printed tick rings, all drawn with the PowerGatePan strip: Threshold, Attack, Hold (top row), Range, Decay, Gain (bottom row) by their printed legends. The rings have no numbers; the sweep is taken as +-151 degrees (the gap in the printed ticks) and raw minimum = fully anticlockwise is assumed. Attack / Decay / Hold are 2-byte settings shown linearly along the sweep; Antelope's own taper is not known. The OFF / ON chicken-head knob follows the bypass state (released = pointing at ON is assumed) and its position under the legend is a guess. Left out: PowerGateLed (position unknown), the meter at the right and the plot (PowerGatePlot) that Antelope draws in the empty middle of the panel.",
+ "background": "PowerGate/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "PowerGateBypassPot/default/released.png",
+   "bypassed": "PowerGateBypassPot/default/pressed.png",
+   "x": 7,
+   "y": 95
+  }
+ ],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "PowerGatePan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 110,
+   "y": -13
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "image": "PowerGatePan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 217,
+   "y": -13
+  },
+  {
+   "control": "hold",
+   "kind": "knob",
+   "image": "PowerGatePan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 324,
+   "y": -13
+  },
+  {
+   "control": "range",
+   "kind": "knob",
+   "image": "PowerGatePan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 110,
+   "y": 85
+  },
+  {
+   "control": "decay",
+   "kind": "knob",
+   "image": "PowerGatePan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 217,
+   "y": 85
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "PowerGatePan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 324,
+   "y": 85
+  }
+ ]
+}

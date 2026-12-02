@@ -1,0 +1,125 @@
+{
+ "effect": "neumann_pev",
+ "notes": "The four chicken-head selectors use the 10-frame NeumannPevPot strip, whose frames are 30 degrees apart from 7 o'clock (frame 0) to 4 o'clock (frame 9), matching the printed dots: 60 Hz gain -15..+9 dB (raw 251..255, 0..3) on frames 0..8, Presence dB 0..8 on frames 5..9, Presence kHz 0.7..5.6 on frames 2..8, 10 kHz gain -15..+9 and m (raw 251..255, 0..4) on frames 0..9. Output trim: the 37-frame NeumannLevelPot strip, one frame per dB, -24 (frame 0, pointing right) round the bottom to +12 (left) as printed. Guesses: the red LED sits in the hole at the top left and the rocker switch under it (the rocker's position is not marked on the background); both follow the bypass state, the lit LED picture is 'released', which rocker picture means on is assumed (released = on). Left out: the coloured knob caps (NeumannPevPot layers red / yellow / blue would have to be drawn on top of the knobs, which static decor cannot do) and the peak meter slot at the right.",
+ "background": "NeumannPev/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "NeumannRedLed/default/released.png",
+   "bypassed": "NeumannRedLed/default/pressed.png",
+   "x": 67,
+   "y": 47
+  },
+  {
+   "image": "NeumannPevBypassButton/default/released.png",
+   "bypassed": "NeumannPevBypassButton/default/pressed.png",
+   "x": 58,
+   "y": 84
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_gain",
+   "kind": "stepped",
+   "image": "NeumannPevPot/default/sprite.png",
+   "frames": 10,
+   "frame_w": 170,
+   "frame_h": 170,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 8,
+   "values": [
+    251,
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3
+   ],
+   "x": 104,
+   "y": 26
+  },
+  {
+   "control": "pres_gain",
+   "kind": "stepped",
+   "image": "NeumannPevPot/default/sprite.png",
+   "frames": 10,
+   "frame_w": 170,
+   "frame_h": 170,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 9,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 273,
+   "y": 26
+  },
+  {
+   "control": "pres_freq",
+   "kind": "stepped",
+   "image": "NeumannPevPot/default/sprite.png",
+   "frames": 10,
+   "frame_w": 170,
+   "frame_h": 170,
+   "axis": "x",
+   "frame_min": 2,
+   "frame_max": 8,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "x": 446,
+   "y": 26
+  },
+  {
+   "control": "high_gain",
+   "kind": "stepped",
+   "image": "NeumannPevPot/default/sprite.png",
+   "frames": 10,
+   "frame_w": 170,
+   "frame_h": 170,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 9,
+   "values": [
+    251,
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 616,
+   "y": 26
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "image": "NeumannLevelPot/default/sprite.png",
+   "frames": 37,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "x": 747,
+   "y": 43
+  }
+ ]
+}

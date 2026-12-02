@@ -1,0 +1,142 @@
+{
+ "effect": "veq56",
+ "notes": "VEQ-56 graphic EQ. The faceplate and the output knob only exist as @2x art here, so the @2x background is drawn at 908 x 215 and the knob at scale 0.5. Ten band sliders by the printed frequencies: raw 0 = the printed -12 line (bottom), raw 100 = +12 (top), 50 = 0 assumed. Output knob (Veq56DrivePot strip, 100 frames = a full turn, frame 50 straight up): raw 0..100 swept from the printed -12 to +12 (about -148 to +148 degrees, read off the printed rays), 50 = the printed 0 assumed. The IN button with its lamp is not a parameter and follows the effect's bypass state (lit = active); its position above the IN print is a GUESS. The slider caps always use the lit picture (handle_on); handle_off is unused. Left out: the level meter slot.",
+ "background": "Veq56/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Veq56BypassButton/default/pressed@2x.png",
+   "bypassed": "Veq56BypassButton/default/released@2x.png",
+   "x": 52,
+   "y": 47,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "31_hz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 131,
+   "y": 150
+  },
+  {
+   "control": "63_hz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 193,
+   "y": 150
+  },
+  {
+   "control": "125_hz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 255,
+   "y": 150
+  },
+  {
+   "control": "250_hz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 317,
+   "y": 150
+  },
+  {
+   "control": "500_hz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 379,
+   "y": 150
+  },
+  {
+   "control": "1_khz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 442,
+   "y": 150
+  },
+  {
+   "control": "2_khz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 504,
+   "y": 150
+  },
+  {
+   "control": "4_khz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 566,
+   "y": 150
+  },
+  {
+   "control": "8_khz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 628,
+   "y": 150
+  },
+  {
+   "control": "16_khz",
+   "kind": "slider",
+   "handle": "Veq56Slider/default/layers/handle_on.png",
+   "frame_w": 40,
+   "frame_h": 40,
+   "axis": "y",
+   "travel": -130,
+   "x": 690,
+   "y": 150
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "Veq56DrivePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 192,
+   "frame_h": 192,
+   "axis": "x",
+   "frame_min": 9,
+   "frame_max": 91,
+   "scale": 0.5,
+   "x": 734,
+   "y": 59
+  }
+ ]
+}

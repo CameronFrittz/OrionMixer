@@ -1,0 +1,160 @@
+{
+ "effect": "api_550b",
+ "notes": "VEQ-55b. Bands are printed HF, HMF, LMF, LF from left to right (read from the purple frequency legends). Each band is two stacked knobs drawn from 1:1 position strips: the white gain pot (ApiGainPot, 11 pictures = raw 0..10, raw 0 = -12, 5 = 0 dB, 10 = +12 per the Antelope-Ctl profile note) with the purple frequency pot on top (ApiFreqPot, which only exists as @2x art, so it is drawn at scale 0.5). GUESS, check on hardware: the frequency direction. Raw 0 is assumed to be the LOWEST printed frequency (pointer at lower left, strip frame 6) and each raw step one printed frequency higher (the pointer moves anticlockwise through the bottom, as on the hardware unit); if the device counts the other way the frequency pots are mirrored. Output: ring pointer over the printed dot scale, -48 dB at the top, 15 degrees per 4 dB clockwise to +12 dB at 225 degrees (dots counted on the artwork; raw -48..12 taken as dB). Left out: EqPeakIndicator (no place for it known) and the level meter slot. HF / LF shape levers: raw 0 = bell, 1 = shelf (profile note); the lever is drawn towards the printed bell symbol (left) for 0 and towards the shelf symbol (right) for 1, which picture is which was read from the artwork. The IN button is not a parameter and follows the effect's bypass state; its position (above the IN print) and which picture means active (the lighter one assumed) are GUESSES. Left out as well: Api550BLed (position unknown).",
+ "background": "Api550B/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Api550BBypassButton/default/released.png",
+   "bypassed": "Api550BBypassButton/default/pressed.png",
+   "x": 746,
+   "y": 141
+  }
+ ],
+ "controls": [
+  {
+   "control": "hf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 58,
+   "y": 32
+  },
+  {
+   "control": "hf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 0,
+   "scale": 0.5,
+   "x": 58,
+   "y": 32
+  },
+  {
+   "control": "hmf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 236,
+   "y": 32
+  },
+  {
+   "control": "hmf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 0,
+   "scale": 0.5,
+   "x": 236,
+   "y": 32
+  },
+  {
+   "control": "lmf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 411,
+   "y": 32
+  },
+  {
+   "control": "lmf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 0,
+   "scale": 0.5,
+   "x": 411,
+   "y": 32
+  },
+  {
+   "control": "lf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 589,
+   "y": 32
+  },
+  {
+   "control": "lf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 0,
+   "scale": 0.5,
+   "x": 589,
+   "y": 32
+  },
+  {
+   "control": "hf_shape",
+   "kind": "switch",
+   "images": [
+    "Api550BShelfButton/default/released.png",
+    "Api550BShelfButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 47,
+   "frame_h": 40,
+   "x": 190,
+   "y": 20
+  },
+  {
+   "control": "lf_shape",
+   "kind": "switch",
+   "images": [
+    "Api550BShelfButton/default/released.png",
+    "Api550BShelfButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 47,
+   "frame_h": 40,
+   "x": 537,
+   "y": 20
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "pointer": "ApiOutputGainPot/default/layers/pointer.png",
+   "frame_w": 52,
+   "frame_h": 52,
+   "angle_min": 0,
+   "angle_max": 225,
+   "x": 778,
+   "y": 76
+  }
+ ]
+}

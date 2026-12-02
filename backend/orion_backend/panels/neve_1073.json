@@ -1,0 +1,137 @@
+{
+ "effect": "neve_1073",
+ "notes": "BAE 1073. High-pass: 5 pictures = OFF, 50, 80, 160, 300 (raw 0..4). Low ring raw 0..4 = OFF, 35, 60, 110, 220 and mid ring raw 0..6 = OFF, 360, 700, 1k6, 3k2, 4k8, 7k2 (value order from the Zen Go capture notes in Antelope-Ctl; not checked on the Orion). The 10 kHz band has no frequency ring: its outer knob is printed on the background and only the gain knob turns. Each band is two knobs on one centre: the frequency ring (12-frame strip, 30 degrees a frame) with the gain knob drawn over it. Gain: the 75-frame strip is the whole sweep, 60 degrees (printed -) clockwise through the printed 0 at the bottom to 300 degrees (printed +); raw minimum = full cut is assumed. Known limit: the gain knob's mouse area has the same size as the ring's and lies over it, so with the mouse only the gain is reached; the ring answers to the keyboard (Tab, arrows) and the plain sliders. Output: 31-frame strip = raw -20..10 on the printed LINE scale (-20 at the top); the greyed MIC half of that scale has no setting. Guesses: where the phase button and the EQ button sit (nothing is printed for them; placed in the empty area at the left), and that the lit EQ picture (released) means the effect is on. The level meter slot at the right is left empty.",
+ "background": "Neve1073/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "NeveBypassButton/default/released.png",
+   "bypassed": "NeveBypassButton/default/pressed.png",
+   "x": 66,
+   "y": 106
+  }
+ ],
+ "controls": [
+  {
+   "control": "phase",
+   "kind": "switch",
+   "images": [
+    "NevePhaseInv/default/released.png",
+    "NevePhaseInv/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 60,
+   "frame_h": 40,
+   "x": 66,
+   "y": 58
+  },
+  {
+   "control": "high_pass",
+   "kind": "stepped",
+   "image": "NeveHighpassFreq/default/sprite.png",
+   "frames": 5,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 130,
+   "y": 50
+  },
+  {
+   "control": "low_freq",
+   "kind": "stepped",
+   "image": "NeveFreq/default/sprite.png",
+   "frames": 12,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "frame_min": 3,
+   "frame_max": 7,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 267,
+   "y": 50
+  },
+  {
+   "control": "low_gain",
+   "kind": "knob",
+   "image": "NeveGain/default/sprite.png",
+   "frames": 75,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 267,
+   "y": 50
+  },
+  {
+   "control": "mid_freq",
+   "kind": "stepped",
+   "image": "NeveFreq/default/sprite.png",
+   "frames": 12,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "frame_min": 3,
+   "frame_max": 9,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "x": 400,
+   "y": 50
+  },
+  {
+   "control": "mid_gain",
+   "kind": "knob",
+   "image": "NeveGain/default/sprite.png",
+   "frames": 75,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 400,
+   "y": 50
+  },
+  {
+   "control": "high_gain",
+   "kind": "knob",
+   "image": "NeveGain/default/sprite.png",
+   "frames": 75,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 533,
+   "y": 50
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "NeveOutputGain/default/sprite.png",
+   "frames": 31,
+   "frame_w": 119,
+   "frame_h": 119,
+   "axis": "x",
+   "x": 673,
+   "y": 51
+  }
+ ]
+}

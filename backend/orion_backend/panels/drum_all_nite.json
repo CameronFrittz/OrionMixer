@@ -1,0 +1,123 @@
+{
+ "effect": "drum_all_nite",
+ "notes": "VP Drum-All-Nite. Four knobs by their printed legends: Threshold, Release, Range, Output. Three 3-way switches above their printed legends: Int / ds / Ext = sidechain, Gate / Pk / Avg = detector, Lim / Out / Exp = mode (which setting is which switch is taken from the names; 0 / 1 / 2 = left / mid / right assumed). The pictures only exist at double size, so everything is drawn at 50%. Knobs sweep +-137 degrees (the printed 7-mark scales run from 7:30 to 4:30); raw minimum = fully anticlockwise is assumed even where the printed numbers fall from left to right; raw 0..100 is taken as linear along the scale. The knobs use the grey strip as it is: Antelope's coloured caps (layers black / blue / green / red / yellow) are not drawn because which colour belongs to which knob is not known. Switch positions (not printed on the plate) are a guess from the free space next to their legends; left picture = raw 0 is assumed. Left out: the Clip LED and the gain-reduction LED row (DrumAllNiteClipLed, DrumAllNiteGainReductionMeter) and the meter slot at the right.",
+ "background": "DrumAllNite/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "DrumAllNitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 290,
+   "frame_h": 290,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 218,
+   "y": -4,
+   "scale": 0.5
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "image": "DrumAllNitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 290,
+   "frame_h": 290,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 312,
+   "y": -4,
+   "scale": 0.5
+  },
+  {
+   "control": "range",
+   "kind": "knob",
+   "image": "DrumAllNitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 290,
+   "frame_h": 290,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 455,
+   "y": -4,
+   "scale": 0.5
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "DrumAllNitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 290,
+   "frame_h": 290,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 551,
+   "y": -4,
+   "scale": 0.5
+  },
+  {
+   "control": "sidechain",
+   "kind": "switch",
+   "images": [
+    "DrumAllNiteButton/default/left@2x.png",
+    "DrumAllNiteButton/default/mid@2x.png",
+    "DrumAllNiteButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 124,
+   "frame_h": 64,
+   "x": 242,
+   "y": 133,
+   "scale": 0.5
+  },
+  {
+   "control": "detector",
+   "kind": "switch",
+   "images": [
+    "DrumAllNiteButton/default/left@2x.png",
+    "DrumAllNiteButton/default/mid@2x.png",
+    "DrumAllNiteButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 124,
+   "frame_h": 64,
+   "x": 332,
+   "y": 133,
+   "scale": 0.5
+  },
+  {
+   "control": "mode",
+   "kind": "switch",
+   "images": [
+    "DrumAllNiteButton/default/left@2x.png",
+    "DrumAllNiteButton/default/mid@2x.png",
+    "DrumAllNiteButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 124,
+   "frame_h": 64,
+   "x": 426,
+   "y": 133,
+   "scale": 0.5
+  }
+ ]
+}

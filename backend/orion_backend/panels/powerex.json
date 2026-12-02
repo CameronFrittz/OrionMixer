@@ -1,0 +1,95 @@
+{
+ "effect": "powerex",
+ "notes": "Six knobs on the printed tick rings, all drawn with the one PowerExPan strip (100 frames of 158 x 120): Threshold, Range, Attack, Decay, Ratio, Gain by their printed legends. The rings have no numbers; the sweep is taken as +-151 degrees (the gap in the printed ticks) and raw minimum = fully anticlockwise is assumed. Attack / Decay / Ratio are 2-byte settings shown linearly along the sweep; Antelope's own taper is not known. The OFF / ON slide switch follows the bypass state (which picture means on is assumed: released = on). Left out: PowerExLed (position unknown), the GR / OUT meters, and the transfer-curve plot (PowerExPlot) that Antelope draws in the empty middle of the panel.",
+ "background": "PowerEx/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "PowerExBypassSwitch/default/released.png",
+   "bypassed": "PowerExBypassSwitch/default/pressed.png",
+   "x": 47,
+   "y": 97
+  }
+ ],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "PowerExPan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 158,
+   "frame_h": 120,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 69,
+   "y": 8
+  },
+  {
+   "control": "range",
+   "kind": "knob",
+   "image": "PowerExPan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 158,
+   "frame_h": 120,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 69,
+   "y": 104
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "image": "PowerExPan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 158,
+   "frame_h": 120,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 470,
+   "y": 8
+  },
+  {
+   "control": "decay",
+   "kind": "knob",
+   "image": "PowerExPan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 158,
+   "frame_h": 120,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 470,
+   "y": 104
+  },
+  {
+   "control": "ratio",
+   "kind": "knob",
+   "image": "PowerExPan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 158,
+   "frame_h": 120,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 588,
+   "y": 8
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "PowerExPan/default/sprite.png",
+   "frames": 100,
+   "frame_w": 158,
+   "frame_h": 120,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 588,
+   "y": 104
+  }
+ ]
+}

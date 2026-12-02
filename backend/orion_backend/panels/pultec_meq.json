@@ -1,0 +1,122 @@
+{
+ "effect": "pultec_meq",
+ "notes": "VMEQ-5. Six printed controls mapped by legend, left to right: low Peak frequency (200..1000, 5 positions 30 degrees apart) and its 0..10 gain, Dip frequency (200..7, 11 positions 30 degrees apart) and its gain, high Peak frequency (1.5..5, 5 positions) and its gain. Gain knobs: the PultecGain strip is not a full turn but the knob's own travel, 3 degrees a frame with frame 50 straight up; frames 5..95 put raw 0 on the printed 0 and raw 100 on the printed 10 (linear travel in between is assumed). Frequency selectors: PultecFreq strip, 72 frames = a full turn (frame 36 straight up), one printed position per raw value in the order of the parameter's option list. The ON/OFF toggle is not a parameter: it follows the effect's bypass state, lever up (towards ON) = active is assumed. Left out: PultecLed (no printed place for it on this faceplate) and the level meter slot at the right.",
+ "background": "PultecMEQ/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "PultecSwitch/default/released.png",
+   "bypassed": "PultecSwitch/default/pressed.png",
+   "x": 86,
+   "y": 134
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_freq",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 24,
+   "frame_max": 48,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 104,
+   "y": 58
+  },
+  {
+   "control": "low_gain",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 203,
+   "y": 43
+  },
+  {
+   "control": "mid_freq",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 66,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 344,
+   "y": 53
+  },
+  {
+   "control": "mid_gain",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 441,
+   "y": 43
+  },
+  {
+   "control": "hi_freq",
+   "kind": "stepped",
+   "image": "PultecFreq/default/sprite.png",
+   "frames": 72,
+   "frame_w": 97,
+   "frame_h": 97,
+   "axis": "x",
+   "frame_min": 24,
+   "frame_max": 48,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "x": 574,
+   "y": 58
+  },
+  {
+   "control": "hi_gain",
+   "kind": "knob",
+   "image": "PultecGain/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 5,
+   "frame_max": 95,
+   "x": 673,
+   "y": 43
+  }
+ ]
+}

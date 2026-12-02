@@ -1,0 +1,80 @@
+{
+ "effect": "gyratex_ix",
+ "notes": "Gain and Output: the one pot strip this effect has (GyratecIXPhasePot), drawn at 145% so the knob fills the printed circle (Antelope's own size is not known), sweeping the 11 printed ticks, -148..+148 degrees; raw minimum = anticlockwise end is assumed. Phase: 2 positions on the printed bracket, raw 0 (minus) at the left tick, raw 1 (plus) straight up. Low-Cut: 3 positions, OFF straight up, LOW about 27 degrees, HIGH about 54 degrees (read off the printed ticks). Knob centres for Phase / Low-Cut were worked out from where the printed ticks point. The small ON knob at the top right follows the bypass state (pointer towards ON = the 'released' picture = effect on: assumed). Left out: GyratecIXLed (position unknown), the INST. jack and the meter slot at the right.",
+ "background": "GyratecIX/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "GyratecIXBypassButton/default/released.png",
+   "bypassed": "GyratecIXBypassButton/default/pressed.png",
+   "x": 703,
+   "y": 16
+  }
+ ],
+ "controls": [
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "GyratecIXPhasePot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 59,
+   "frame_max": 141,
+   "x": 183,
+   "y": -25,
+   "scale": 1.45
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "GyratecIXPhasePot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 59,
+   "frame_max": 141,
+   "x": 408,
+   "y": -25,
+   "scale": 1.45
+  },
+  {
+   "control": "phase",
+   "kind": "switch",
+   "image": "GyratecIXPhasePot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 93,
+   "frame_max": 100,
+   "x": 327,
+   "y": 85,
+   "values": [
+    0,
+    1
+   ]
+  },
+  {
+   "control": "low_cut",
+   "kind": "stepped",
+   "image": "GyratecIXPhasePot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 15,
+   "x": 545,
+   "y": 90,
+   "values": [
+    0,
+    1,
+    2
+   ]
+  }
+ ]
+}

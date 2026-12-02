@@ -1,0 +1,27 @@
+{
+ "effect": "compressor",
+ "notes": "Flat panel: its round controls (Threshold, Ratio, Knee, Attack, Release) have no pointer, only a numeric read-out that the layout format cannot draw, and the Detector box is a text field; those stay on the app's sliders (Attack and Release are not editable settings here at all). The only thing mapped is the GAIN fader at the right: CompressorSlider handle on the printed slot, raw 0 at the bottom (assumed), travel measured from the slot picture. Left out: the transfer-curve plot, GR / OUT meters and all read-outs.",
+ "background": "Compressor/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "CompressorSlider/default/background.png",
+   "x": 734,
+   "y": 24
+  }
+ ],
+ "controls": [
+  {
+   "control": "gain",
+   "kind": "slider",
+   "handle": "CompressorSlider/default/layers/handle.png",
+   "frame_w": 21,
+   "frame_h": 42,
+   "axis": "y",
+   "travel": -119,
+   "x": 734,
+   "y": 143
+  }
+ ]
+}

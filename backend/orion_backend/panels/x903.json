@@ -1,0 +1,65 @@
+{
+ "effect": "x903",
+ "notes": "X903. Only a double-size knob picture exists, so it is drawn at 50%; its 85 frames cover just the knob's own travel, not a full turn. Threshold (printed -60dB .. 0dB), Ratio (1:1 .. -1:1) and Output (-20dB .. +20dB). Raw minimum = fully anticlockwise is assumed: check against the Orion. Antelope draws a coloured cap and a white pointer on top of each knob (Dbx903Pot/layers); the schema cannot put layers over a strip, so the knobs show the plain dark strip. The IN button follows the bypass state (which picture means in is assumed); its position is a guess. The two LED rows are decor (unlit pictures at 50%; x from the printed numbers, y a guess). Left out: Dbx903Led (position unknown).",
+ "background": "Dbx903/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Dbx903PeakMeterBackground/default/background@2x.png",
+   "x": 547,
+   "y": 64,
+   "scale": 0.5
+  },
+  {
+   "image": "Dbx903PeakMeterBackground/default/background@2x.png",
+   "x": 547,
+   "y": 108,
+   "scale": 0.5
+  },
+  {
+   "image": "Dbx903BypassButton/default/released.png",
+   "bypassed": "Dbx903BypassButton/default/pressed.png",
+   "x": 81,
+   "y": 80
+  }
+ ],
+ "controls": [
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "Dbx903Pot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 374,
+   "frame_h": 356,
+   "axis": "x",
+   "x": 120,
+   "y": 14,
+   "scale": 0.5
+  },
+  {
+   "control": "ratio",
+   "kind": "knob",
+   "image": "Dbx903Pot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 374,
+   "frame_h": 356,
+   "axis": "x",
+   "x": 244,
+   "y": 14,
+   "scale": 0.5
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "Dbx903Pot/default/sprite@2x.png",
+   "frames": 85,
+   "frame_w": 374,
+   "frame_h": 356,
+   "axis": "x",
+   "x": 366,
+   "y": 14,
+   "scale": 0.5
+  }
+ ]
+}

@@ -1,0 +1,186 @@
+{
+ "effect": "neumann_w495",
+ "notes": "All six selectors use the 11-frame NeumannW495Pot strip, whose frames are 30 degrees apart from 7 o'clock (frame 0) to 5 o'clock (frame 10), matching the printed dots. Low and high gain: -15 -9 -6 -4 -2 0 +2 +4 +6 +9 +15 dB = raw 251..255, 0..5. Mid gain: -10..+10 dB in 2 dB steps = raw 251..255, 0..5. Mid frequency: 175 Hz..5.6 kHz = raw 0..10. Low frequency 40 / 60 / 100 Hz and high frequency 7 / 10 / 14 kHz = raw 0 / 1 / 2 on the three middle frames (11, 12 and 1 o'clock); their knob centres are worked out from the three printed dots (same radius as the gain scales). Bell quality slider: handle left / middle / right = raw 0 / 1 / 2 (the setting's own Left / Middle / Right names), drawn above the three bell symbols; its exact position (above rather than below the symbols) is a guess. The red IN button sits in the hole above the IN legend and follows the bypass state (which picture is in is assumed: released = in). Output trim: the 37-frame NeumannLevelPot strip, one frame per dB, -24 at the right round the bottom to +12. Left out: the coloured caps, glass and pointer layers of NeumannW495Pot (they would have to be drawn on top of the knob strip, which this format cannot do) and the peak meter slot.",
+ "background": "NeumannW495/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "NeumannW495BypassButton/default/released.png",
+   "bypassed": "NeumannW495BypassButton/default/pressed.png",
+   "x": 44,
+   "y": 49
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_gain",
+   "kind": "stepped",
+   "image": "NeumannW495Pot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 10,
+   "values": [
+    251,
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 59,
+   "y": 66
+  },
+  {
+   "control": "low_freq",
+   "kind": "stepped",
+   "image": "NeumannW495Pot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 4,
+   "frame_max": 6,
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "x": 175,
+   "y": 65
+  },
+  {
+   "control": "mid_gain",
+   "kind": "stepped",
+   "image": "NeumannW495Pot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 10,
+   "values": [
+    251,
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 290,
+   "y": 8
+  },
+  {
+   "control": "mid_freq",
+   "kind": "stepped",
+   "image": "NeumannW495Pot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 10,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 404,
+   "y": 8
+  },
+  {
+   "control": "mid_q",
+   "kind": "switch",
+   "images": [
+    "NeumannBellQualButton/default/high.png",
+    "NeumannBellQualButton/default/mid.png",
+    "NeumannBellQualButton/default/low.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 63,
+   "frame_h": 30,
+   "x": 401,
+   "y": 137
+  },
+  {
+   "control": "high_gain",
+   "kind": "stepped",
+   "image": "NeumannW495Pot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 10,
+   "values": [
+    251,
+    252,
+    253,
+    254,
+    255,
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 520,
+   "y": 66
+  },
+  {
+   "control": "high_freq",
+   "kind": "stepped",
+   "image": "NeumannW495Pot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 4,
+   "frame_max": 6,
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "x": 636,
+   "y": 65
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "image": "NeumannLevelPot/default/sprite.png",
+   "frames": 37,
+   "frame_w": 130,
+   "frame_h": 130,
+   "axis": "x",
+   "x": 747,
+   "y": 43
+  }
+ ]
+}

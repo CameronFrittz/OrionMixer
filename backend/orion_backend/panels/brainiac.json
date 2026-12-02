@@ -1,0 +1,116 @@
+{
+ "effect": "brainiac",
+ "notes": "VP Brainiac II. Five knobs in printed order: Release, Attack, Range/Gain (range), Duck/Ratio (ratio), Threshold; LIN / LOG toggle (0 = lin, 1 = log assumed) and the IN / OUT / KEY mode switch (0 / 1 / 2 assumed). The pictures only exist at double size, so everything is drawn at 50%. Knobs sweep +-137 degrees (the printed 7-mark scales run from 7:30 to 4:30); raw minimum = fully anticlockwise is assumed even where the printed numbers fall from left to right; raw 0..100 is taken as linear along the scale. The knobs use the grey strip as it is: Antelope's coloured caps (layers black / blue / green / red / yellow) are not drawn because which colour belongs to which knob is not known. Switch positions (not printed on the plate) are a guess from the free space next to their legends; left picture = raw 0 is assumed. Left out: the attenuation LED row (BrainiacAttenuationPeakMeter, BrainiacLed, BrainiacSmallLed) and the meter slot at the right.",
+ "background": "Brainiac/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [],
+ "controls": [
+  {
+   "control": "release",
+   "kind": "knob",
+   "image": "BrainiacPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 218,
+   "y": -2,
+   "scale": 0.5
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "image": "BrainiacPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 313,
+   "y": -2,
+   "scale": 0.5
+  },
+  {
+   "control": "range",
+   "kind": "knob",
+   "image": "BrainiacPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 408,
+   "y": -2,
+   "scale": 0.5
+  },
+  {
+   "control": "ratio",
+   "kind": "knob",
+   "image": "BrainiacPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 502,
+   "y": -2,
+   "scale": 0.5
+  },
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "BrainiacPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 62,
+   "frame_max": 138,
+   "x": 595,
+   "y": -2,
+   "scale": 0.5
+  },
+  {
+   "control": "lin_log",
+   "kind": "switch",
+   "images": [
+    "BrainiacLinLogButton/default/released@2x.png",
+    "BrainiacLinLogButton/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 124,
+   "frame_h": 64,
+   "x": 257,
+   "y": 156,
+   "scale": 0.5
+  },
+  {
+   "control": "mode",
+   "kind": "switch",
+   "images": [
+    "BrainiacModeButton/default/left@2x.png",
+    "BrainiacModeButton/default/mid@2x.png",
+    "BrainiacModeButton/default/right@2x.png"
+   ],
+   "values": [
+    0,
+    1,
+    2
+   ],
+   "frame_w": 124,
+   "frame_h": 64,
+   "x": 634,
+   "y": 156,
+   "scale": 0.5
+  }
+ ]
+}

@@ -1,0 +1,151 @@
+{
+ "effect": "api_550",
+ "notes": "VEQ-55A. Bands are printed HF, MF, LF from left to right. Each band is two stacked knobs drawn from 1:1 position strips: the white gain pot (ApiGainPot, 11 pictures = raw 0..10, raw 0 = -12, 5 = 0 dB, 10 = +12 per the Antelope-Ctl profile note) with the purple frequency pot on top (ApiFreqPot, which only exists as @2x art, so it is drawn at scale 0.5). GUESS, check on hardware: the frequency direction. Raw 0 is assumed to be the LOWEST printed frequency (pointer at lower left, strip frame 6) and each raw step one printed frequency higher (the pointer moves anticlockwise through the bottom, as on the hardware unit); if the device counts the other way the frequency pots are mirrored. Output: ring pointer over the printed dot scale, -48 dB at the top, 15 degrees per 4 dB clockwise to +12 dB at 225 degrees (dots counted on the artwork; raw -48..12 taken as dB). Left out: EqPeakIndicator (no place for it known) and the level meter slot. FLTR lever (filter): raw 1 = lever towards the FLTR print (profile note), using the picture whose lever lies to the right for 1. LF / HF shape buttons: lit picture = raw 1 (profile note: 'the lit buttons'); their positions (above the printed shelf symbols) are GUESSES, as is the IN button's, which is not a parameter and follows the effect's bypass state (lit = active assumed).",
+ "background": "Api550/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Api550AButton/default/pressed.png",
+   "bypassed": "Api550AButton/default/released.png",
+   "x": 714,
+   "y": 129
+  }
+ ],
+ "controls": [
+  {
+   "control": "hf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 58,
+   "y": 32
+  },
+  {
+   "control": "hf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 2,
+   "scale": 0.5,
+   "x": 58,
+   "y": 32
+  },
+  {
+   "control": "mf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 247,
+   "y": 32
+  },
+  {
+   "control": "mf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 2,
+   "scale": 0.5,
+   "x": 247,
+   "y": 32
+  },
+  {
+   "control": "lf_gain",
+   "kind": "stepped",
+   "image": "ApiGainPot/default/sprite.png",
+   "frames": 11,
+   "frame_w": 139,
+   "frame_h": 139,
+   "axis": "x",
+   "x": 436,
+   "y": 32
+  },
+  {
+   "control": "lf_freq",
+   "kind": "stepped",
+   "image": "ApiFreqPot/default/sprite@2x.png",
+   "frames": 7,
+   "frame_w": 278,
+   "frame_h": 278,
+   "axis": "x",
+   "frame_min": 6,
+   "frame_max": 2,
+   "scale": 0.5,
+   "x": 436,
+   "y": 32
+  },
+  {
+   "control": "filter",
+   "kind": "switch",
+   "images": [
+    "Api550ABandpassButton/default/released.png",
+    "Api550ABandpassButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 50,
+   "frame_h": 44,
+   "x": 616,
+   "y": 80
+  },
+  {
+   "control": "lf_shape",
+   "kind": "switch",
+   "images": [
+    "Api550AButton/default/released.png",
+    "Api550AButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 43,
+   "frame_h": 43,
+   "x": 617,
+   "y": 129
+  },
+  {
+   "control": "hf_shape",
+   "kind": "switch",
+   "images": [
+    "Api550AButton/default/released.png",
+    "Api550AButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 43,
+   "frame_h": 43,
+   "x": 667,
+   "y": 129
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "pointer": "ApiOutputGainPot/default/layers/pointer.png",
+   "frame_w": 52,
+   "frame_h": 52,
+   "angle_min": 0,
+   "angle_max": 225,
+   "x": 778,
+   "y": 76
+  }
+ ]
+}

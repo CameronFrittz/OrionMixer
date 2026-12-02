@@ -1,0 +1,129 @@
+{
+ "effect": "impresser",
+ "notes": "Input, Attack, Release, Output: the big pot on the printed 0..100 scales, -150..+150 degrees, raw 0 at the printed 0. Detector high-pass and band-pass selectors: the small pot, 11 steps of 30 degrees, raw 0 = OFF at the lower left up to raw 10 = 1k / 10k at the lower right (matches the 11 printed legends; that the raw steps follow the printed order is assumed). UK Mode: toggle switch drawn under the UK MODE (1:1) legend; its position is a guess (nothing is printed there) and lever up = on (raw 1) is assumed. Left out: Ratio (a button that steps through a text display, ImpresserButton / ImpresserRatioDisplay: positions unknown and the text cannot be drawn), Harmonics (3 states shown by the 2nd / 3rd lamps), the BYPASS button, CLIP and OPTO lamps, the STEREO LINK switch (no setting) and the gain reduction meter.",
+ "background": "Impresser/default/background.png",
+ "width": 908,
+ "height": 215,
+ "controls": [
+  {
+   "control": "input",
+   "kind": "knob",
+   "image": "ImpresserBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 308,
+   "y": 31
+  },
+  {
+   "control": "attack",
+   "kind": "knob",
+   "image": "ImpresserBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 451,
+   "y": 31
+  },
+  {
+   "control": "release",
+   "kind": "knob",
+   "image": "ImpresserBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 594,
+   "y": 31
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "ImpresserBigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 160,
+   "frame_h": 160,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 737,
+   "y": 31
+  },
+  {
+   "control": "high_pass_filter",
+   "kind": "stepped",
+   "image": "ImpresserSmallPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 93,
+   "frame_h": 93,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 91,
+   "y": 93
+  },
+  {
+   "control": "band_pass_filter",
+   "kind": "stepped",
+   "image": "ImpresserSmallPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 93,
+   "frame_h": 93,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "x": 174,
+   "y": 93
+  },
+  {
+   "control": "uk_mode",
+   "kind": "switch",
+   "images": [
+    "ImpresserSwitch/default/released.png",
+    "ImpresserSwitch/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 29,
+   "frame_h": 40,
+   "x": 589,
+   "y": 60
+  }
+ ]
+}

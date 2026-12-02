@@ -1,0 +1,238 @@
+{
+ "effect": "veq_stu_900",
+ "notes": "Antelope ships this panel's pictures at double size only, so every picture is the @2x file drawn at 50%. Per band (LF, LMF, HMF, HF): gain on top (printed - 15 .. 0 .. 15 +, +-120 degrees, raw 0..100 with 50 = 0 dB assumed), frequency below (+-135 degrees, raw 0..100 spread evenly over the printed range, so the pointer will not sit exactly on every printed frequency) and the small slide switch beside the two curve symbols (slider up = raw 0 = Upper = the upper symbol; its position left of the symbols is a guess). FILTER: high cut at the top right (700 Hz at raw 0 .. OFF at raw 100, +-135 degrees) and low cut at the bottom right (OFF, pointing straight down, at raw 0 .. 330 Hz at raw 100); which end of each filter is raw 0 is assumed. The knob strips are a full turn with frame 0 pointing straight down. Which colour goes where is NOT known: the dark Studer900GrayPot is used for the gains and the light Studer900WhitePot for frequencies and filters. Output trim: the 37-frame Studer900LevelPot strip, one frame per dB, -24 at the right round the bottom to +12. The lamp button left of ON follows the bypass state; its position is a guess (lit = on). Left out: the peak meter slot.",
+ "background": "Studer900/default/background@2x.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "StuderBypassButton/default/released@2x.png",
+   "bypassed": "StuderBypassButton/default/pressed@2x.png",
+   "x": 47,
+   "y": 54,
+   "scale": 0.5
+  }
+ ],
+ "controls": [
+  {
+   "control": "low_cut",
+   "kind": "knob",
+   "image": "Studer900WhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 0,
+   "frame_max": 88,
+   "scale": 0.5,
+   "x": 578,
+   "y": 86
+  },
+  {
+   "control": "hi_cut",
+   "kind": "knob",
+   "image": "Studer900WhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "scale": 0.5,
+   "x": 648,
+   "y": -14
+  },
+  {
+   "control": "lf_gain",
+   "kind": "knob",
+   "image": "Studer900GrayPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 17,
+   "frame_max": 83,
+   "scale": 0.5,
+   "x": 136,
+   "y": -8
+  },
+  {
+   "control": "lf_freq",
+   "kind": "knob",
+   "image": "Studer900WhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "scale": 0.5,
+   "x": 70,
+   "y": 85
+  },
+  {
+   "control": "lf_switch",
+   "kind": "switch",
+   "images": [
+    "Studer900FreqSwitch/default/released@2x.png",
+    "Studer900FreqSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 58,
+   "scale": 0.5,
+   "x": 169,
+   "y": 86
+  },
+  {
+   "control": "lmf_gain",
+   "kind": "knob",
+   "image": "Studer900GrayPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 17,
+   "frame_max": 83,
+   "scale": 0.5,
+   "x": 264,
+   "y": -8
+  },
+  {
+   "control": "lmf_freq",
+   "kind": "knob",
+   "image": "Studer900WhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "scale": 0.5,
+   "x": 197,
+   "y": 85
+  },
+  {
+   "control": "lmf_switch",
+   "kind": "switch",
+   "images": [
+    "Studer900FreqSwitch/default/released@2x.png",
+    "Studer900FreqSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 58,
+   "scale": 0.5,
+   "x": 296,
+   "y": 86
+  },
+  {
+   "control": "hmf_gain",
+   "kind": "knob",
+   "image": "Studer900GrayPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 17,
+   "frame_max": 83,
+   "scale": 0.5,
+   "x": 391,
+   "y": -8
+  },
+  {
+   "control": "hmf_freq",
+   "kind": "knob",
+   "image": "Studer900WhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "scale": 0.5,
+   "x": 324,
+   "y": 85
+  },
+  {
+   "control": "hmf_switch",
+   "kind": "switch",
+   "images": [
+    "Studer900FreqSwitch/default/released@2x.png",
+    "Studer900FreqSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 58,
+   "scale": 0.5,
+   "x": 424,
+   "y": 86
+  },
+  {
+   "control": "hf_gain",
+   "kind": "knob",
+   "image": "Studer900GrayPot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 17,
+   "frame_max": 83,
+   "scale": 0.5,
+   "x": 518,
+   "y": -8
+  },
+  {
+   "control": "hf_freq",
+   "kind": "knob",
+   "image": "Studer900WhitePot/default/sprite@2x.png",
+   "frames": 100,
+   "frame_w": 280,
+   "frame_h": 280,
+   "axis": "x",
+   "frame_min": 12,
+   "frame_max": 88,
+   "scale": 0.5,
+   "x": 452,
+   "y": 85
+  },
+  {
+   "control": "hf_switch",
+   "kind": "switch",
+   "images": [
+    "Studer900FreqSwitch/default/released@2x.png",
+    "Studer900FreqSwitch/default/pressed@2x.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 48,
+   "frame_h": 58,
+   "scale": 0.5,
+   "x": 552,
+   "y": 86
+  },
+  {
+   "control": "level",
+   "kind": "knob",
+   "image": "Studer900LevelPot/default/sprite@2x.png",
+   "frames": 37,
+   "frame_w": 260,
+   "frame_h": 260,
+   "axis": "x",
+   "scale": 0.5,
+   "x": 737,
+   "y": 37
+  }
+ ]
+}

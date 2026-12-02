@@ -1,0 +1,196 @@
+{
+ "effect": "ssl4kstrip",
+ "notes": "Knobs use SslPot (86 frames = the printed -151..+151 degree sweep); centres measured from the printed dots. Assumed, check on the Orion: raw minimum = fully anticlockwise (comp threshold 0 = the printed +10, exp threshold 0 = -30, both filters 0 = OUT, gain -20..+20 with 0 at the top). GUESSED positions, nothing is printed for the buttons: the two FAST ATK buttons left of their THRESHOLD knob, EXP/GATE between the printed EX and G, DYN SC and PRE DYN in the FILTERS section, the ON button under the logo (it follows the effect's bypass state, pressed picture = on is assumed). Button released = raw 0 assumed. Left out: the gain reduction meters between COMP and EXP, the LEDs (positions unknown) and the level meter slot above GAIN.",
+ "background": "Ssl4kStrip/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Ssl4kStripBypassButton/default/pressed.png",
+   "bypassed": "Ssl4kStripBypassButton/default/released.png",
+   "x": 8,
+   "y": 136
+  }
+ ],
+ "controls": [
+  {
+   "control": "comp_threshold",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 157,
+   "y": -7
+  },
+  {
+   "control": "comp_ratio",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 106,
+   "y": 90
+  },
+  {
+   "control": "comp_release",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 210,
+   "y": 90
+  },
+  {
+   "control": "exp_threshold",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 426,
+   "y": -7
+  },
+  {
+   "control": "exp_range",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 374,
+   "y": 90
+  },
+  {
+   "control": "exp_release",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 478,
+   "y": 90
+  },
+  {
+   "control": "low_pass",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 695,
+   "y": -7
+  },
+  {
+   "control": "high_pass",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 610,
+   "y": 90
+  },
+  {
+   "control": "gain",
+   "kind": "knob",
+   "image": "SslPot/default/sprite.png",
+   "frames": 86,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "x": 797,
+   "y": 90
+  },
+  {
+   "control": "comp_fast_atk",
+   "kind": "switch",
+   "images": [
+    "Ssl4kStripAttackButton/default/released.png",
+    "Ssl4kStripAttackButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 72,
+   "frame_h": 40,
+   "x": 112,
+   "y": 36
+  },
+  {
+   "control": "exp_fast_atk",
+   "kind": "switch",
+   "images": [
+    "Ssl4kStripAttackButton/default/released.png",
+    "Ssl4kStripAttackButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 72,
+   "frame_h": 40,
+   "x": 384,
+   "y": 36
+  },
+  {
+   "control": "exp_gate",
+   "kind": "switch",
+   "images": [
+    "Ssl4kStripExpGateButton/default/released.png",
+    "Ssl4kStripExpGateButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 72,
+   "frame_h": 40,
+   "x": 573,
+   "y": 44
+  },
+  {
+   "control": "dyn_sc",
+   "kind": "switch",
+   "images": [
+    "Ssl4kStripDynScButton/default/released.png",
+    "Ssl4kStripDynScButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 72,
+   "frame_h": 40,
+   "x": 730,
+   "y": 122
+  },
+  {
+   "control": "pre_dyn",
+   "kind": "switch",
+   "images": [
+    "Ssl4kStripPreDynButton/default/released.png",
+    "Ssl4kStripPreDynButton/default/pressed.png"
+   ],
+   "values": [
+    0,
+    1
+   ],
+   "frame_w": 72,
+   "frame_h": 40,
+   "x": 730,
+   "y": 164
+  }
+ ]
+}
