@@ -70,6 +70,7 @@ class MockDevice:
         self.links = {"preamp": [False] * 6, "adat": [False] * 8, "spdif": [False]}
         self.link_rb_ver = 1
         self.input_active = {0: 0.75, 1: 0.55, 2: 0.6}
+        self.afx_meters = None      # set once the rack exists: t -> the snapshot's meters_raw
 
     def _meter_raw(self, ch: int, t: float) -> int:
         amp = self.active.get(ch)
@@ -81,6 +82,7 @@ class MockDevice:
 
     def snapshot(self) -> dict:
         t = time.time()
+        fx = self.afx_meters(t) if self.afx_meters else None
         with self.lock:
             strips = [{"ch": ch, "raw": (r := self._meter_raw(ch, t)), "silence": r >= 96}
                       for ch in range(1, N_STRIPS + 1)]
@@ -106,6 +108,8 @@ class MockDevice:
                                  "noise_floor_raw": None},
                 "sample_rate_idx": 2,
                 "rb_ver": 1,
+                # one [level, gain reduction] pair per loaded effect, like the real Orion
+                **({"meters_raw": fx} if fx else {}),
             }
 
 
@@ -363,6 +367,7 @@ afx_ext.mount(app)
 _rack = mock_afx.mount(app)
 _params = mock_afx.MockParams()
 _rack.on_unload.append(_params.unloaded)
+DEV.afx_meters = lambda t: mock_afx.meters_raw(_rack, _params, t)
 _param_service = afx_params.mount(app, _rack.state, _params)   # experimental effect settings
 afx_bypass.mount(app, _rack.state, _params, _param_service.lock)   # experimental effect bypass
 from . import meter_probe  # noqa: E402

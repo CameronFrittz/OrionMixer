@@ -22,6 +22,7 @@
   import InputsView from "$lib/components/InputsView.svelte";
   import EffectsView from "$lib/components/EffectsView.svelte";
   import { activeOf, forgetMissing } from "$lib/bypass.svelte";
+  import { fxMeters } from "$lib/fxmeters";
 
   // Each mix has its own color; switching mixes retints the whole surface.
   const MIXES = [
@@ -76,6 +77,14 @@
       : null,
   );
   const rate = $derived(snap?.sample_rate_idx != null ? SAMPLE_RATES[snap.sample_rate_idx] : null);
+  // each loaded effect's own level and gain reduction. The snapshot stream is much faster than
+  // these bytes change, so they go through a string: the map is only rebuilt when one changed.
+  const fxMeterBytes = $derived(online && snap?.meters_raw ? `${snap.meters_raw.base}|${snap.meters_raw.bytes.join(",")}` : "");
+  const effectMeters = $derived.by(() => {
+    if (!fxMeterBytes) return null;
+    const [base, bytes] = fxMeterBytes.split("|");
+    return fxMeters(rack?.channels, { base: Number(base), bytes: bytes ? bytes.split(",").map(Number) : [] });
+  });
 
   function fail(e: unknown) {
     notice = e instanceof Error ? e.message : String(e);
@@ -354,7 +363,7 @@
     return {
       level: m && !m.silence ? m.raw : null,
       note: `Meter shows the output of strip ${strip.strip} (${label}) in ${mixName(mix)}, after the effects. ` +
-        "0 VU = -18 dBFS is assumed. Gain reduction isn't decoded.",
+        "0 VU = -18 dBFS is assumed.",
     };
   }
   // UA-style insert: route the strip through an effect channel first, then load the effect.
@@ -626,7 +635,7 @@
     </div>
   {:else if view === "effects"}
     <div class="inputs-body" class:dim={!online}>
-      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings} {meterFor} {routing} {mixName}
+      <EffectsView {rack} busy={rackBusy} focus={fxFocus} settings={fxSettings} {meterFor} {effectMeters} {routing} {mixName}
         onexperimental={setExperimental} onname={nameEffect} onchain={editChain} onparams={editFxParams} onlink={editFxLink} />
     </div>
   {:else if view === "inputs"}

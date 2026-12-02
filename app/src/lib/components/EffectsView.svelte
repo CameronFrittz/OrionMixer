@@ -17,6 +17,7 @@
   import { flip } from "svelte/animate";
   import { SvelteSet } from "svelte/reactivity";
   import { afxPanelList, api, TESTED_EFFECTS } from "../api";
+  import { fxMeterKey, type FxMeter } from "../fxmeters";
   import { activeOf, copyKey, remember, rememberChange } from "../bypass.svelte";
   import { prefs, savePrefs } from "../prefs.svelte";
   import type {
@@ -35,12 +36,17 @@
     onname,
     focus = null,
     meterFor,
+    effectMeters = null,
     routing = null,
     mixName = (i: number) => `Mix ${i + 1}`,
   }: {
     focus?: { ch: number; slot: number } | null;
-    /** what the faceplate needles show for an AFX channel (0-based): the mixer strip it feeds */
+    /** what the faceplate needles show for an AFX channel (0-based) when the effect has no meter
+     *  of its own: the mixer strip it feeds */
     meterFor?: (afx: number) => { level: number | null; note: string };
+    /** each loaded effect's own output level and gain reduction, by fxMeterKey(channel, slot);
+     *  only the first 16 effects of the rack have one */
+    effectMeters?: Map<string, FxMeter> | null;
     settings?: EffectsSettings | null;
     onexperimental?: (enabled: boolean) => void;
     onname?: (type: number, name: string) => void;
@@ -183,6 +189,7 @@
     return !!a && !!b && a.some((s, i) => s.type !== b[i]?.type);
   });
   const meter = $derived(meterFor ? meterFor(viewCh) : { level: null, note: "" });
+  const fxMeterOf = (u: Unit) => effectMeters?.get(fxMeterKey(viewCh, u.slot)) ?? null;
 
   // ---- faceplates (read-only, from Antelope's software on this computer)
   let panelTypes = $state<Set<number> | null>(null);
@@ -629,6 +636,7 @@
         toggleBusy={bpBusy.has(u.key)}
         level={meter.level}
         meterNote={meter.note}
+        fx={fxMeterOf(u)}
         onbroken={() => broken.add(t)}
       />
       {#if !p && !waiting(u)}
@@ -794,6 +802,8 @@
                     movable={movable(u)}
                     disabled={chBusy}
                     reading={waiting(u)}
+                    meter={fxMeterOf(u)}
+                    dynamics={fx?.category === "Dynamics"}
                     error={unitErr[u.key] ?? ""}
                     ontogglefold={() => setFolded([u.key], !folded.has(u.key))}
                     ondragstart={() => ((dragKey = u.key), (dropAt = null))}

@@ -3,6 +3,7 @@ endpoints (webui/afx_test.py), with chain edits validated by the vendor's
 own antelope.afx rules. 32 AFX channels x 8 slots; a slot is (type, instance)
 and (0, 0) is empty. Only Memory Cat (type 73) has decoded parameters.
 """
+import math
 import threading
 
 from fastapi import FastAPI
@@ -59,6 +60,7 @@ class MockRack:
         self.links = [False] * 16
         self.params: dict[int, dict] = {}
         self.on_unload = []      # callbacks (type, instance) for copies that left the rack
+        self._dynamics: set | None = None      # type ids of compressors etc. (meters_raw)
         # something to look at: Memory Cat on AFX 1, a De-Esser on AFX 3, and an
         # effect we can't load (PowerGate, loaded by Antelope's software) on AFX 5
         self.chains[0] = [(MEMORY_CAT, 0)] + [(0, 0)] * 7
@@ -189,6 +191,34 @@ class MockParams:
     def write(self, type_id, instance, block):
         self.blocks[(type_id, instance)] = bytes(block)
         self.writes.append((type_id, instance, bytes(block)))
+
+
+METER_BASE = 32          # where the per-effect pairs start in the Orion's 0x75 meter report
+METER_PAIRS = 16         # the snapshot carries the first 32 bytes = 16 effects
+
+
+def meters_raw(rack: MockRack, params: "MockParams | None", t: float) -> dict:
+    """The snapshot's `meters_raw`, as seen on the real Orion: one [level, gain
+    reduction] byte pair per loaded effect in rack order (AFX channel ascending,
+    then slot ascending, empty slots not counted); unused pairs read 96, 96.
+    level is inverted (lower = louder, 96 = silence); gain reduction is 0 = none,
+    larger = more, and only Dynamics effects that aren't bypassed show any.
+    Values change twice a second, like Antelope-Ctl's sampling of that report."""
+    with rack.lock:
+        loaded = [(t_, i) for c in range(N_CHANNELS) for t_, i in rack.chains[c] if t_]
+    if rack._dynamics is None:
+        rack._dynamics = {e["type_id"] for e in rack.choices if e["category"] == "Dynamics"}
+    tick = math.floor(t * 2)
+    out = [96] * (2 * METER_PAIRS)
+    for n, (type_id, instance) in enumerate(loaded[:METER_PAIRS]):
+        phase = tick * 0.9 + type_id * 1.7 + instance * 0.6
+        out[2 * n] = round(20 + 10 * math.sin(phase))                       # 10..30
+        active = params is None or params.read_active(type_id, instance)
+        if type_id in rack._dynamics and active:
+            out[2 * n + 1] = round(20 + 20 * math.sin(phase * 1.3 + 1))     # 0..40
+        else:
+            out[2 * n + 1] = 0
+    return {"base": METER_BASE, "bytes": out}
 
 
 def mount(app: FastAPI):

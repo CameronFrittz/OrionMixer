@@ -3,9 +3,11 @@
   // Antelope's pictures, which the backend serves from Antelope's software on this computer.
   // Values come from the same EffectParams the sliders use; every change goes out as
   // onchange(control id, raw value). Pictures marked "toggle": "bypass" call ontoggle.
-  // Needles show `level`: the output of the mixer strip this AFX channel feeds (after the effects).
-  // Gain reduction is not decoded anywhere, so gain-reduction needles stay at rest.
+  // Needles show `fx`, the effect's own output level and gain reduction (fxmeters.ts). Without it
+  // (more than 16 effects loaded, offline) output needles show `level`, the output of the mixer
+  // strip this AFX channel feeds (after the effects), and gain-reduction needles stay at rest.
   import { BACKEND } from "../api";
+  import type { FxMeter } from "../fxmeters";
   import type { AfxPanel, AfxPanelControl, AfxPanelFace, AfxPanelMeter, EffectParamControl, EffectParams } from "../api";
 
   let {
@@ -21,6 +23,7 @@
     toggleBusy = false,
     level = null,
     meterNote = "",
+    fx = null,
     compact = false,
     preview = false,
     onbroken,
@@ -43,6 +46,8 @@
     level?: number | null;
     /** says where the needles' level comes from */
     meterNote?: string;
+    /** this effect's own output level and gain reduction; null = none (then `level` is used) */
+    fx?: FxMeter | null;
     /** inline in the rack: no frame, the readout floats over the faceplate, the meter note is
      *  only in the needles' tooltip */
     compact?: boolean;
@@ -193,7 +198,11 @@
   // ---- meters
   /** ASSUMPTION: the raw meter is dB below full scale, and 0 VU sits at -18 dBFS */
   const ZERO_VU_DBFS = -18;
-  const vu = $derived(level === null || level === undefined || level >= 96 ? null : -level - ZERO_VU_DBFS);
+  /** the output level the needles show: the effect's own when it has one, else the mixer strip's */
+  const outRaw = $derived(fx ? fx.level : level);
+  const vu = $derived(outRaw === null || outRaw === undefined || outRaw >= 96 ? null : -outRaw - ZERO_VU_DBFS);
+  /** gain reduction as a needle reading: minus the dB, so 0 = none */
+  const grReading = $derived(fx ? -fx.gr : null);
   function showsOutput(m: AfxPanelMeter) {
     if (m.source !== "output") return false;
     const sc = m.source_control;
@@ -201,13 +210,19 @@
     const p = byId.get(sc.control);
     return !!p && sc.output.includes(valueOf(p));
   }
-  /** the needle angle for a reading in VU; the dev tool panel_preview.py does the same */
+  /** a gain-reduction needle reads minus dB on its own marks; a VU meter switched to gain reduction
+   *  reads it on the VU marks (0 VU = none, -3 VU = 3 dB), as on the hardware */
+  const readingOf = (m: AfxPanelMeter) => (showsOutput(m) ? vu : grReading);
+  /** the needle angle for a reading (VU, or minus dB of gain reduction); for output the dev tool
+   *  panel_preview.py does the same */
   function needleAngle(m: AfxPanelMeter, reading: number | null) {
     const marks = m.marks;
     if (reading === null || !marks?.length) return m.rest;
     const last = marks[marks.length - 1];
     if (reading >= last[0]) return last[1];
     if (reading < marks[0][0]) {
+      // more gain reduction than the scale prints: the needle stops at the last mark
+      if (!showsOutput(m)) return marks[0][1];
       // below the printed scale: amplitude-linear down to the rest position
       const f = Math.pow(10, (reading - marks[0][0]) / 20);
       return m.rest + f * (marks[0][1] - m.rest);
@@ -219,12 +234,19 @@
     }
     return last[1];
   }
-  const meterTitle = (m: AfxPanelMeter) =>
-    showsOutput(m)
-      ? `${m.label ?? "Output level"}: ${meterNote || "the output of the mixer strip this effect channel feeds"}`
-      : m.source === "output"
-        ? "This meter is set to gain reduction, which isn't decoded yet"
-        : "Gain reduction isn't decoded yet";
+  const OWN_NOTE = "Meter shows this effect's own output level. 0 VU = -18 dBFS is assumed.";
+  /** where the output needles' level comes from */
+  const outNote = $derived(fx ? OWN_NOTE : meterNote);
+  const grText = (db: number) => `${db.toFixed(1)} dB`;
+  function meterTitle(m: AfxPanelMeter) {
+    if (showsOutput(m)) {
+      const name = m.source === "output" && m.label ? m.label : "Output level";
+      return `${name}: ${outNote || "the output of the mixer strip this effect channel feeds"}`;
+    }
+    if (!fx) return "Gain reduction: no reading for this effect (the Orion reports the first 16 effects of the rack)";
+    if (!m.marks?.length) return `Gain reduction: ${grText(fx.gr)} (this meter has no scale yet)`;
+    return `Gain reduction: ${grText(fx.gr)} (this effect's own; the scale of the Orion's reading is assumed)`;
+  }
   // natural sizes of a meter's window picture (the needle is only drawn where it is opaque; a CSS
   // mask needs its size) and of the clickable bypass pictures
   let sizes = $state<Record<string, { w: number; h: number }>>({});
@@ -294,7 +316,7 @@
           <div class="needle" style:left="{m.x - px}px" style:top="{m.y - py}px"
             style:width="{m.frame_w * k}px" style:height="{m.frame_h * k}px"
             style:transform-origin="{px}px {py}px"
-            style:transform="rotate({needleAngle(m, showsOutput(m) ? vu : null)}deg)">
+            style:transform="rotate({needleAngle(m, readingOf(m))}deg)">
             <img alt="" draggable="false" src={src(m.image)} />
           </div>
         </div>
@@ -393,7 +415,7 @@
   </div>
   {#if !preview}
   <p class="readout" class:shown={!!hotText} aria-live="polite">{hotText || " "}</p>
-  {#if face.meters?.length && meterNote && !compact}<p class="meter-note">{meterNote}</p>{/if}
+  {#if face.meters?.length && outNote && !compact}<p class="meter-note">{outNote}</p>{/if}
   {/if}
 </div>
 
@@ -489,8 +511,9 @@
   }
   .needle {
     position: absolute;
-    /* simple ballistics: the needle takes about 300 ms to settle */
-    transition: transform 300ms cubic-bezier(0.3, 0.7, 0.4, 1);
+    /* ballistics: readings arrive about twice a second, so the needle takes about 400 ms to
+       swing to each one and is nearly always moving, like a real VU meter */
+    transition: transform 400ms cubic-bezier(0.3, 0.7, 0.4, 1);
   }
   .meter-hit {
     position: absolute;

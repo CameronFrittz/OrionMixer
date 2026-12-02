@@ -3,6 +3,7 @@
   // above the effect's face, which the Effects view passes in as `children`.
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
+  import type { FxMeter } from "../fxmeters";
 
   let {
     slot,
@@ -16,6 +17,8 @@
     movable = false,
     disabled = false,
     reading = false,
+    meter = null,
+    dynamics = false,
     error = "",
     ontogglefold,
     ondragstart,
@@ -44,6 +47,10 @@
     /** the channel is being changed: no actions */
     disabled?: boolean;
     reading?: boolean;
+    /** the effect's own output level and gain reduction; null = no reading, nothing is shown */
+    meter?: FxMeter | null;
+    /** a compressor, gate etc.: its gain-reduction bar is there from the start */
+    dynamics?: boolean;
     error?: string;
     ontogglefold: () => void;
     ondragstart?: (e: DragEvent) => void;
@@ -63,6 +70,20 @@
   let menuOpen = $state(false);
   let menuEl = $state<HTMLElement>();
   let namingOpen = $state(false);
+  // ---- the small meters in the label strip
+  const LEVEL_FLOOR = 60; // dB below full scale at the left end of the level bar
+  const GR_FULL = 20; // dB of gain reduction that fills the bar
+  // an effect that has ever reduced gain keeps its bar (this component lives as long as the copy)
+  let grSeen = $state(false);
+  $effect(() => {
+    if (meter && meter.gr > 0) grSeen = true;
+  });
+  const showGr = $derived(dynamics || grSeen);
+  const levelPart = $derived(meter ? Math.max(0, Math.min(1, (LEVEL_FLOOR - meter.level) / LEVEL_FLOOR)) : 0);
+  const grPart = $derived(meter ? Math.max(0, Math.min(1, meter.gr / GR_FULL)) : 0);
+  const levelText = $derived(!meter || meter.level >= 96 ? "silent" : `${meter.level ? "−" : ""}${meter.level} dBFS`);
+  const grText = $derived(meter ? `${meter.gr.toFixed(1)} dB` : "");
+
   const hasMenu = $derived(!!(onreplace || onremove || onreread || onmoveup || onmovedown || naming));
 
   function closeMenu() {
@@ -123,6 +144,22 @@
     {#if active === false}<span class="tag">bypassed</span>{/if}
     {#if reading}<span class="tag dim">reading…</span>{/if}
     <span class="spacer"></span>
+    {#if meter}
+      <span class="meters" role="img"
+        aria-label="Output level {levelText}{showGr ? `, gain reduction ${grText}` : ''}">
+        <span class="bar level" title="This effect's own output level: {levelText}">
+          <span class="cover" style:width="{(1 - levelPart) * 100}%"></span>
+        </span>
+        {#if showGr}
+          <span class="gr" class:idle={meter.gr <= 0}
+            title="Gain reduction: {grText}. The scale of the Orion's reading is assumed (not calibrated yet).">
+            <span class="gr-tag">GR</span>
+            <span class="bar reduction"><span class="fill" style:width="{grPart * 100}%"></span></span>
+            <span class="gr-val">{grText}</span>
+          </span>
+        {/if}
+      </span>
+    {/if}
     <button class="icon" aria-label={collapsed ? `Expand ${name}` : `Collapse ${name}`} aria-expanded={!collapsed}
       title={collapsed ? "Expand" : "Collapse"} onclick={ontogglefold}>
       <svg viewBox="0 0 12 12" aria-hidden="true" class="chev" class:up={!collapsed}><path d="M3 4.5 6 7.5 9 4.5" /></svg>
@@ -254,6 +291,80 @@
   }
   .spacer {
     flex: 1;
+  }
+  /* the effect's own meters: a level bar and, for compressors, gain reduction growing leftwards */
+  .meters {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 4px;
+  }
+  .bar {
+    position: relative;
+    display: block;
+    height: 5px;
+    border-radius: 1.5px;
+    background: #0d0f12;
+    box-shadow: inset 0 1px 2px #000, 0 1px 0 #ffffff12;
+    overflow: hidden;
+  }
+  .bar.level {
+    width: 72px;
+    /* left = -60 dBFS, right = full scale: yellow from about -12, red for the last 3 dB */
+    background: linear-gradient(90deg, #2f9c62 0%, #5fd38a 70%, #e6c84d 82%, #e9a23b 93%, #f0554a 96%);
+  }
+  /* readings arrive about twice a second: the bars glide to each one */
+  .cover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: #0d0f12;
+    box-shadow: inset 0 1px 2px #000;
+    transition: width 380ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .gr {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: #e9a23b;
+    font: 600 11.5px/1 var(--legend);
+    letter-spacing: 0.03em;
+    transition: color 200ms;
+  }
+  .gr.idle {
+    color: var(--ink-3);
+  }
+  .gr-tag {
+    color: var(--ink-3);
+  }
+  .bar.reduction {
+    width: 44px;
+  }
+  .fill {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 1.5px;
+    background: linear-gradient(270deg, #e9a23b, #f3c06c);
+    transition: width 380ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .gr-val {
+    width: 46px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .off .meters {
+    opacity: 0.55;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover,
+    .fill {
+      transition: none;
+    }
   }
   /* a hardware power switch with a LED */
   .power {

@@ -59,3 +59,49 @@ def test_linked_pair_edits_and_parameters():
     bad = c.post("/api/afx/memorycat-test/parameters",
                  json={"channel": 6, "instance": i6, "values": {**vals, "level": 101}})
     assert bad.status_code == 400
+
+
+def test_effect_meters_follow_the_rack_order():
+    """meters_raw: one [level, gain reduction] pair per loaded effect, AFX channel
+    ascending then slot ascending, empty slots skipped; unused pairs are 96, 96."""
+    rack, params = mock_afx.MockRack(), mock_afx.MockParams()
+    category = {e["type_id"]: e["category"] for e in rack.choices}
+    assert category[27] == "Dynamics" and category[73] != "Dynamics"
+    # seed: Memory Cat on AFX 1, De-Esser on AFX 3, PowerGate on AFX 5; add one before the
+    # De-Esser's channel and one behind it on the same channel, leaving a gap between the slots
+    rack.change_chain(mock_afx.ChainChange(channel=1, operation="load", slot=0, effect_id="instinct"))
+    rack.chains[2] = [(27, 0), (0, 0), (0, 0), (73, 1)] + [(0, 0)] * 4
+    order = [(t, i) for c in range(32) for t, i in rack.chains[c] if t]
+    assert order == [(73, 0), (75, 0), (27, 0), (73, 1), (39, 0)]
+    deesser = order.index((27, 0))
+
+    seen = []
+    for half_second in range(40):
+        m = mock_afx.meters_raw(rack, params, 1000 + half_second / 2)
+        b = m["bytes"]
+        assert m["base"] == 32 and len(b) == 32 and b[2 * len(order):] == [96] * (32 - 2 * len(order))
+        for n, (t, _) in enumerate(order):
+            assert 10 <= b[2 * n] <= 30
+            assert 0 <= b[2 * n + 1] <= 40 and (category[t] == "Dynamics" or b[2 * n + 1] == 0)
+        seen.append(b[2 * deesser + 1])
+    assert max(seen) > 0 and len(set(seen)) > 3                      # the compressor's needle moves
+    assert mock_afx.meters_raw(rack, params, 1000.01) == mock_afx.meters_raw(rack, params, 1000.4)   # 2 a second
+
+    params.write_active(27, 0, False)                                 # bypassed: no gain reduction
+    assert all(mock_afx.meters_raw(rack, params, 1000 + k / 2)["bytes"][2 * deesser + 1] == 0 for k in range(40))
+
+    # only the first 16 effects fit
+    rack.chains[20] = [(27, k) for k in range(1, 9)]
+    rack.chains[21] = [(27, k) for k in range(9, 17)]
+    full = mock_afx.meters_raw(rack, params, 1000)["bytes"]
+    assert len(full) == 32 and 96 not in full[0::2]
+
+
+def test_mock_snapshot_carries_effect_meters():
+    from orion_backend import mock
+    snap = TestClient(mock.app, base_url="http://127.0.0.1:8714").get("/api/state").json()
+    raw = snap["meters_raw"]
+    assert raw["base"] == 32 and len(raw["bytes"]) == 32
+    loaded = sum(1 for chain in mock._rack.chains.values() for t, _ in chain if t)
+    assert all(v < 96 for v in raw["bytes"][0:2 * min(loaded, 16):2])
+    assert raw["bytes"][2 * min(loaded, 16):] == [96] * (32 - 2 * min(loaded, 16))

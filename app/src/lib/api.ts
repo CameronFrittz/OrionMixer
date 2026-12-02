@@ -152,8 +152,8 @@ export type AfxPanelFace = {
   static?: { image: string; x: number; y: number; scale?: number; bypassed?: string; toggle?: "bypass" }[];
   meters?: AfxPanelMeter[];
 };
-/** a needle on a faceplate (backend afx_art.py). Only "output" is ever driven: it shows the
- *  level of the mixer strip the AFX channel feeds. Gain reduction is not decoded. */
+/** a needle on a faceplate (backend afx_art.py). "output" shows the effect's own output level
+ *  (else the mixer strip its AFX channel feeds); "gain_reduction" the effect's gain reduction. */
 export type AfxPanelMeter = {
   kind: "needle";
   source: "output" | "gain_reduction";
@@ -166,7 +166,8 @@ export type AfxPanelMeter = {
   x: number; // the pivot on the background
   y: number;
   rest: number; // degrees clockwise from upright, no signal
-  marks?: [number, number][]; // [reading in VU, angle], rising
+  /** [reading, angle], rising. Output: readings in VU. Gain reduction: minus dB, ending at [0, rest] */
+  marks?: [number, number][];
   source_control?: { control: string; output: number[] };
   clip?: { image: string; x: number; y: number; scale?: number };
   label?: string;
@@ -295,6 +296,9 @@ export type Snapshot = {
   spdif?: DigitalInput[];
   input_meters?: InputMeter[];
   link_rb_ver?: number;
+  /** 32 bytes of the Orion's meter report from byte `base` (32): one [level, gain reduction] pair
+   *  per loaded effect in rack order, refreshed about twice a second (see fxmeters.ts) */
+  meters_raw?: { base: number; bytes: number[] } | null;
 };
 
 export type Health = {

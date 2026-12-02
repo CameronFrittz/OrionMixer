@@ -1,6 +1,6 @@
 {
  "effect": "staylevin",
- "notes": "Stay-Levin. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 0 .. 20 scales (raw minimum = fully anticlockwise is assumed), Recovery Time = 5 steps on the small pot (raw 0 = SLOW .. 4 = FAST, from the profile), Mode toggle (raw 0 = DOUBLE = lever down, 1 = SINGLE = lever up: which picture is which is assumed). The power toggle follows the bypass state (lever up = ON is assumed). The VU meter and the POWER lamp are decor: their positions are guesses, its needle rests at the printed 0: gain reduction isn't decoded.",
+ "notes": "Stay-Levin. The strips are not full turns: the big pot's 85 frames and the small pot's 77 frames each cover just the knob's own travel. Input and Output on the printed 0 .. 20 scales (raw minimum = fully anticlockwise is assumed), Recovery Time = 5 steps on the small pot (raw 0 = SLOW .. 4 = FAST, from the profile), Mode toggle (raw 0 = DOUBLE = lever down, 1 = SINGLE = lever up: which picture is which is assumed). The power toggle follows the bypass state (lever up = ON is assumed). The VU meter and the POWER lamp are decor: their positions are guesses, its needle rests at the printed 0: it shows the effect's own gain reduction (scale marks measured on the picture, readings = minus dB; the Orion's unit for gain reduction is assumed).",
  "background": "StayLevin/default/background.png",
  "width": 908,
  "height": 215,
@@ -96,7 +96,29 @@
    "pivot_y": 58,
    "x": 470,
    "y": 125,
-   "rest": 41.5,
+   "rest": 43.8,
+   "marks": [
+    [
+     -40,
+     -42.3
+    ],
+    [
+     -30,
+     -20.2
+    ],
+    [
+     -20,
+     5.1
+    ],
+    [
+     -10,
+     25.8
+    ],
+    [
+     0,
+     43.8
+    ]
+   ],
    "clip": {
     "image": "StayLevinVuMeter/default/layers/mask.png",
     "x": 400,

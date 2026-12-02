@@ -56,18 +56,27 @@ setting of its own):
      the picture; default the middle of its bottom edge),
      "x", "y" (where that point sits on the background),
      "rest": angle with no signal (degrees clockwise from upright),
-     "marks": [[reading, angle], ...] printed scale marks, readings in VU (dB)
-              rising; needed unless the source is gain_reduction,
+     "marks": [[reading, angle], ...] printed scale marks, readings rising.
+              An output meter: readings in VU (dB). A gain_reduction meter:
+              readings are MINUS the dB of gain reduction, so the last mark is
+              [0, angle of the printed 0] (= "rest") and [-20, a] is where the
+              face prints 20 dB of compression; without marks the needle stays
+              at rest,
      optional "source_control": {"control": "<id>", "output": [raw, ...]}: the
-              meter shows output only while that setting has one of those values,
+              meter shows output only while that setting has one of those values
+              and gain reduction otherwise (read on the same VU marks: 0 VU =
+              none, -3 VU = 3 dB),
      optional "clip": {"image", "x", "y", optional "scale"}: the needle is only
               drawn where that picture is opaque (the meter's window),
      optional "label"}
 
-What the app can show: the Orion streams one level per mixer strip, and a strip
-fed by an AFX channel reads that channel's output (after the effects). Gain
-reduction is NOT decoded anywhere, so a gain_reduction needle (or an output one
-whose source_control says GR) stays at `rest`.
+What the app can show: the Orion's meter report carries one [level, gain
+reduction] byte pair per loaded effect (the snapshot's `meters_raw`, first 16
+effects in rack order), so needles show the effect's own output level and gain
+reduction. The unit of the gain-reduction byte is an assumption kept in the UI
+(app/src/lib/fxmeters.ts). Without that data an output needle falls back to the
+level of the mixer strip the AFX channel feeds, and a gain-reduction needle
+stays at `rest`.
 
 Layouts are checked against afx_params when loaded; one that fails is not served.
 """
@@ -315,6 +324,8 @@ def _check_meter(m, params: dict[str, dict], where: str) -> set[str]:
               and all(a[0] < b[0] for a, b in zip(marks, marks[1:])),
               f"{where}: marks must be [reading, angle] pairs with rising readings")
         _need(all(a[1] != b[1] for a, b in zip(marks, marks[1:])), f"{where}: two marks at one angle")
+        if m["source"] == "gain_reduction":
+            _need(marks[-1][0] == 0, f"{where}: gain-reduction marks are minus dB and must end at [0, angle]")
     if sc is not None:
         _need(isinstance(sc, dict) and set(sc) == {"control", "output"}, f"{where}: source_control needs control and output")
         p = params.get(sc["control"]) if isinstance(sc["control"], str) else None

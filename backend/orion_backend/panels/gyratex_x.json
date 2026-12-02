@@ -1,6 +1,6 @@
 {
  "effect": "gyratex_x",
- "notes": "Gyratec X. The pot strips exist only at double size here (sprite@2x.png), so they are drawn at 50%. They hold 85 frames that are the knob's own sweep (frame 0 = anticlockwise end, frame 84 = clockwise end), not a full turn, so the whole strip is used; raw minimum = anticlockwise end is assumed. Big pot on Input Level and Output Level, small pot on Threshold, Ratio, Attack and Release, each centred on its printed circle. The VU meter is still decor: its position (the empty space in the middle) is a guess and its needle rests at the printed 0: gain reduction isn't decoded. Left out: the POWER knob (GyratecXBypassPot is a 2-frame strip, which a still picture following the bypass state can't use) and the meter slot at the right.",
+ "notes": "Gyratec X. The pot strips exist only at double size here (sprite@2x.png), so they are drawn at 50%. They hold 85 frames that are the knob's own sweep (frame 0 = anticlockwise end, frame 84 = clockwise end), not a full turn, so the whole strip is used; raw minimum = anticlockwise end is assumed. Big pot on Input Level and Output Level, small pot on Threshold, Ratio, Attack and Release, each centred on its printed circle. The VU meter is still decor: its position (the empty space in the middle) is a guess and its needle rests at the printed 0: it shows the effect's own gain reduction (scale marks measured on the picture, readings = minus dB; the Orion's unit for gain reduction is assumed). Left out: the POWER knob (GyratecXBypassPot is a 2-frame strip, which a still picture following the bypass state can't use) and the meter slot at the right.",
  "background": "GyratecX/default/background.png",
  "width": 908,
  "height": 215,
@@ -96,7 +96,41 @@
    "pivot_y": 58,
    "x": 453,
    "y": 115,
-   "rest": 42,
+   "rest": 49,
+   "marks": [
+    [
+     -20,
+     -35.5
+    ],
+    [
+     -15,
+     -22.5
+    ],
+    [
+     -10,
+     -9.7
+    ],
+    [
+     -6,
+     2.9
+    ],
+    [
+     -3,
+     20.8
+    ],
+    [
+     -2,
+     29.5
+    ],
+    [
+     -1,
+     38.4
+    ],
+    [
+     0,
+     49
+    ]
+   ],
    "clip": {
     "image": "GyratecXVuMeter/default/layers/mask.png",
     "x": 373,

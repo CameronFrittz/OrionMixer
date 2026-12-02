@@ -1,6 +1,6 @@
 {
  "effect": "diode609",
- "notes": "Diode 609. Antelope ships this faceplate and its parts only at double size (the @2x files), so the layout is in those pixels: 1816 x 430, everything at 100%. All seven knobs are the one blue knob strip, centred on the apex of each printed fan, one step per printed line (15 degrees), raw 0 at the anticlockwise end (assumed): limit threshold 23 steps -165..+165 (4..15 dBu), limit recovery 6 steps -75..+75 (50 ms..a2), compress threshold 16 steps -120..+105 (printed -20 at raw 0), compress recovery 7 steps -90..+90, gain 6 steps -75..+75 (raw 0, 2 .. 10 = 0..20), ratio 6 steps -75..+75, hpf 8 steps -120..+90 (raw 0, 2 .. 14 = off..800 Hz). Toggles sit between their printed legends, lever towards the legend of the current value: limit / compress lever up = OUT (raw 0), down = IN (raw 1); attack lever up = FAST (raw 1), down = SLOW (raw 0). SC preview lamp between the sc and preview legends (position guessed from the gap), lit = raw 1. The red POWER button follows the bypass state (lit = effect on: assumed). The gain reduction meter is still decor (position guessed inside its box, its needle rests at the printed 0: gain reduction isn't decoded). Left out: the peak lamp (Diode609PeakLed, no setting), the clip lamp and the peak meter slot.",
+ "notes": "Diode 609. Antelope ships this faceplate and its parts only at double size (the @2x files), so the layout is in those pixels: 1816 x 430, everything at 100%. All seven knobs are the one blue knob strip, centred on the apex of each printed fan, one step per printed line (15 degrees), raw 0 at the anticlockwise end (assumed): limit threshold 23 steps -165..+165 (4..15 dBu), limit recovery 6 steps -75..+75 (50 ms..a2), compress threshold 16 steps -120..+105 (printed -20 at raw 0), compress recovery 7 steps -90..+90, gain 6 steps -75..+75 (raw 0, 2 .. 10 = 0..20), ratio 6 steps -75..+75, hpf 8 steps -120..+90 (raw 0, 2 .. 14 = off..800 Hz). Toggles sit between their printed legends, lever towards the legend of the current value: limit / compress lever up = OUT (raw 0), down = IN (raw 1); attack lever up = FAST (raw 1), down = SLOW (raw 0). SC preview lamp between the sc and preview legends (position guessed from the gap), lit = raw 1. The red POWER button follows the bypass state (lit = effect on: assumed). The gain reduction meter is still decor (position guessed inside its box, its needle rests at the printed 0: it shows the effect's own gain reduction (scale marks measured on the picture, readings = minus dB; the Orion's unit for gain reduction is assumed)). Left out: the peak lamp (Diode609PeakLed, no setting), the clip lamp and the peak meter slot.",
  "background": "Diode609/default/background@2x.png",
  "width": 1816,
  "height": 430,
@@ -288,7 +288,33 @@
    "pivot_y": 100,
    "x": 1567.5,
    "y": 261,
-   "rest": -46,
+   "rest": -45,
+   "marks": [
+    [
+     -20,
+     45
+    ],
+    [
+     -16,
+     27
+    ],
+    [
+     -12,
+     9
+    ],
+    [
+     -8,
+     -9
+    ],
+    [
+     -4,
+     -27
+    ],
+    [
+     0,
+     -45
+    ]
+   ],
    "clip": {
     "image": "Diode609VuMeter/default/layers/mask@2x.png",
     "x": 1444,

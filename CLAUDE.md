@@ -34,6 +34,11 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   NEVER copied into this repo or the installer (Antelope's copyright); only our layout JSONs
   (positions, which control drives which parameter) are committed. Add an effect with
   `backend/tools/panel_preview.py`; previews go to a scratch dir, never the repo.
+  Effect meters (found on the real unit 2026-12-02): the free-running 0x75 report holds, from
+  byte 32, one [level, gain_reduction] pair per loaded effect in rack order (AFX channel, then
+  slot, non-empty slots only); unused pairs are 96,96. Level is inverted dB-like; the GR unit is
+  ASSUMED 0.25 dB/count (`app/src/lib/fxmeters.ts`), not calibrated. Only the first 16 pairs
+  reach the UI (`meters_raw`), about twice a second. The effect state reply holds no meters.
   Routing is per mix (mixes can differ) and inserts use a compatible AFX channel, not N = N.
 - Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence; that the
   Gazelle Reverb send is pre-fader (shared reverb depends on it); how many of the 32 computer

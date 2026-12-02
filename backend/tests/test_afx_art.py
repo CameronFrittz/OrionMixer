@@ -252,3 +252,26 @@ def test_newest_installed_version_is_picked(tmp_path, monkeypatch):
     import shutil
     shutil.rmtree(tmp_path / ".AntelopeAudio" / "orionstudioiii")
     assert afx_art.art_root() == tmp_path / ".AntelopeAudio" / "zentoursc" / "panels" / "9.9.9" / tail
+
+
+def test_gain_reduction_meters_have_a_scale():
+    """Every gain-reduction needle maps the effect's gain reduction through its printed marks:
+    readings are minus dB, rising to [0, rest]."""
+    panels = afx_art.panels()
+    found = {}
+    for eid, panel in panels.items():
+        for m in panel["layout"].get("meters", []):
+            if m["source"] == "gain_reduction":
+                found[eid] = m
+    assert set(found) == {"altec_436c", "ba6a", "bae_10dcf", "diode609", "gyratex_x", "liverpool",
+                          "ssl4kbus", "staylevin"}
+    for eid, m in found.items():
+        marks = m["marks"]
+        assert marks[-1] == [0, m["rest"]], eid
+        assert all(r < 0 for r, _ in marks[:-1]) and marks[0][0] <= -20, eid
+        angles = [a for _, a in marks]                       # the needle sweeps one way only
+        assert angles == sorted(angles) or angles == sorted(angles, reverse=True), eid
+    bad = copy.deepcopy(panels["ssl4kbus"]["layout"])
+    bad["meters"][0]["marks"] = [[0, -42], [20, 42]]         # plus dB: not the convention
+    with pytest.raises(afx_art.Invalid):
+        afx_art.validate(bad, "ssl4kbus")
