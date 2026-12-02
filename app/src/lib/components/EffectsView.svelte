@@ -1,9 +1,10 @@
 <script lang="ts">
   import Bar from "./Bar.svelte";
   import EffectPicker from "./EffectPicker.svelte";
+  import PluginPanel from "./PluginPanel.svelte";
   import { untrack } from "svelte";
   import { api } from "../api";
-  import type { AfxChainChange, AfxEffect, AfxState, EffectParamControl, EffectParams, EffectsSettings } from "../api";
+  import type { AfxChainChange, AfxEffect, AfxPanel, AfxState, EffectParamControl, EffectParams, EffectsSettings } from "../api";
 
   let {
     rack,
@@ -82,6 +83,7 @@
       draft = null;
       fxError = "";
       fxBusy = false;
+      panelOpen = false;
     });
   });
   $effect(() => () => clearTimeout(fxTimer));
@@ -135,6 +137,33 @@
       .sort((a, b) => order(a.raw) - order(b.raw));
   }
 
+  // ---- the effect's own faceplate (backend afx_art.py), where Antelope's pictures are installed.
+  // Layouts are fetched once per effect type; no panel = the sliders are all there is.
+  let panelTypes = $state<Set<number> | null>(null);
+  let panelAsked = false;
+  let panels = $state<Record<number, AfxPanel>>({});
+  let panelOpen = $state(false);
+  let viewH = $state(800);
+  const fxPanel = $derived(fx ? panels[fx.type_id] : undefined);
+  $effect(() => {
+    if (!fx || panelAsked) return;
+    panelAsked = true;
+    api.afxPanels().then(
+      (list) => (panelTypes = new Set(list.panels.filter((p) => p.available).map((p) => p.type_id))),
+      () => (panelAsked = false), // an older backend, or it went away: ask again next time
+    );
+  });
+  $effect(() => {
+    const type = fx?.type_id;
+    if (type !== undefined && panelTypes?.has(type) && !untrack(() => panels[type])) {
+      api.afxPanel(type).then((p) => p.available && (panels[type] = p), () => {});
+    }
+  });
+  function panelChange(id: string, v: number) {
+    const c = fx?.controls.find((x) => x.id === id);
+    if (c) setFx(c, v, c.kind === "enum" || c.max - c.min <= 24 ? 60 : 180);
+  }
+
   // ---- effect picker
   let picking = $state<{ ch: number; slot: number; replace: boolean } | null>(null);
   function pick(e: AfxEffect) {
@@ -161,6 +190,8 @@
   let confirmExp = $state(false);
   const known = (type: number) => !!byType.get(type)?.loadable;
 </script>
+
+<svelte:window bind:innerHeight={viewH} onkeydown={(e) => panelOpen && e.key === "Escape" && (panelOpen = false)} />
 
 <div class="fx">
   {#if !rack?.available}
@@ -304,6 +335,9 @@
               {#if fx.active === false}<b>This effect is bypassed on the Orion.</b>{/if}
               {#if fx.mirrored}Linked: changes also go to the other side of the pair.{/if}
             </p>
+            {#if fxPanel}
+              <button class="read open" onclick={() => (panelOpen = true)}>Open panel</button>
+            {/if}
             <div class="controls">
               {#each fx.controls as c (c.id)}
                 {@const v = fxValue(c)}
@@ -374,6 +408,33 @@
         {/if}
       {/if}
     </aside>
+  {/if}
+
+  {#if panelOpen && fx && fxPanel && selected}
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="scrim" onclick={() => (panelOpen = false)}>
+      <div class="sheet" role="dialog" aria-modal="true" aria-label="{fx.name} panel" tabindex="-1"
+        onclick={(e) => e.stopPropagation()}>
+        <div class="sheet-head">
+          <span class="where">AFX {selected.ch + 1} · slot {selected.slot + 1}</span>
+          <h2>{fx.name}</h2>
+          {#if fx.active === false}<span class="tag">Bypassed on the Orion</span>{/if}
+          {#if fx.mirrored}<span class="tag">Linked: both sides change</span>{/if}
+          {#if !writable}<span class="tag">Editing is paused</span>{/if}
+          <!-- svelte-ignore a11y_autofocus -->
+          <button class="close" aria-label="Close panel" title="Close (Esc)" autofocus
+            onclick={() => (panelOpen = false)}>✕</button>
+        </div>
+        <PluginPanel panel={fxPanel} params={fx} valueOf={fxValue} shown={fxShown} locked={fxLocked}
+          bypassed={fx.active === false} maxHeight={Math.max(160, viewH - 230)} onchange={panelChange} />
+        {#if fxError}<p class="fx-error" role="alert">{fxError}</p>{/if}
+        <p class="sheet-foot">
+          Drag a knob up or down (Shift for fine), scroll, or use the arrow keys; click a switch; double-click a
+          knob to reset it. Experimental and untested on a real Orion, like the sliders. Faceplate artwork ©
+          Antelope Audio, shown from Antelope's software installed on this computer.
+        </p>
+      </div>
+    </div>
   {/if}
 
   {#if picking}
@@ -656,6 +717,67 @@
     color: var(--ink-1);
     font: 600 14px/1 var(--legend);
     cursor: pointer;
+  }
+  .read.open {
+    display: block;
+    width: 100%;
+    margin-bottom: 14px;
+    background: var(--accent);
+    color: #150f22;
+  }
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: #000b;
+  }
+  .sheet {
+    width: min(100%, 1500px);
+    max-height: 100%;
+    overflow: auto;
+    padding: 16px 20px 14px;
+    border-radius: 10px;
+    background: #171b21;
+    box-shadow: 0 20px 80px #000;
+    outline: none;
+  }
+  .sheet-head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .sheet-head h2 {
+    margin: 0;
+    font: 700 22px/1.1 var(--legend);
+  }
+  .tag {
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: #2a2116;
+    color: #f1dcb8;
+    font: 600 12px/1 var(--legend);
+  }
+  .close {
+    margin-left: auto;
+    align-self: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 4px;
+    background: #232a32;
+    color: var(--ink-1);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .sheet-foot {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--ink-3);
+    text-align: center;
   }
   .read.again {
     margin-top: 14px;

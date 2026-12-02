@@ -1,0 +1,191 @@
+{
+ "effect": "lang",
+ "notes": "Top row = the four boost/droop amounts on the dot scales, bottom row = the five selectors (LF Boost Freq 8 steps, LF Droop Freq 4, HF Boost Bandwidth continuous, HF Boost Freq 8, HF Droop Freq 6), small trim at the bottom right = Output (-24..+12 dB, 4 dB per dot, 0 dB at the bottom). All use the one LangPot strip, drawn at 78% (50% for the trim): Antelope's own size is not known, this was chosen so the pointer stays inside the printed scale. Raw minimum = anticlockwise end is assumed. The POWER toggle follows the bypass state (which picture is on is assumed). Left out: LangLed (position unknown) and the peak meter slot.",
+ "background": "LangPeq2/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "LangBypassButton/default/released.png",
+   "bypassed": "LangBypassButton/default/pressed.png",
+   "x": 80,
+   "y": 133
+  }
+ ],
+ "controls": [
+  {
+   "control": "lf_boost",
+   "kind": "knob",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "x": 136,
+   "y": 1,
+   "scale": 0.78
+  },
+  {
+   "control": "lf_droop",
+   "kind": "knob",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "x": 270,
+   "y": 1,
+   "scale": 0.78
+  },
+  {
+   "control": "hf_boost",
+   "kind": "knob",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "x": 538,
+   "y": 1,
+   "scale": 0.78
+  },
+  {
+   "control": "hf_droop",
+   "kind": "knob",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 8,
+   "frame_max": 92,
+   "x": 671,
+   "y": 1,
+   "scale": 0.78
+  },
+  {
+   "control": "lf_boost_freq",
+   "kind": "stepped",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 21,
+   "frame_max": 79,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "x": 138,
+   "y": 104,
+   "scale": 0.78
+  },
+  {
+   "control": "lf_droop_freq",
+   "kind": "stepped",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 37,
+   "frame_max": 63,
+   "values": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "x": 270,
+   "y": 104,
+   "scale": 0.78
+  },
+  {
+   "control": "hf_boost_bandwidth",
+   "kind": "knob",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 15,
+   "frame_max": 85,
+   "x": 406,
+   "y": 97,
+   "scale": 0.78
+  },
+  {
+   "control": "hf_boost_freq",
+   "kind": "stepped",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 21,
+   "frame_max": 79,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "x": 538,
+   "y": 104,
+   "scale": 0.78
+  },
+  {
+   "control": "hf_droop_freq",
+   "kind": "stepped",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 29,
+   "frame_max": 71,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 672,
+   "y": 104,
+   "scale": 0.78
+  },
+  {
+   "control": "output",
+   "kind": "knob",
+   "image": "LangPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 140,
+   "frame_h": 140,
+   "axis": "x",
+   "frame_min": 74,
+   "frame_max": 113,
+   "scale": 0.5,
+   "x": 775,
+   "y": 125
+  }
+ ]
+}

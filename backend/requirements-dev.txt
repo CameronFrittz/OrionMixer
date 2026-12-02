@@ -2,3 +2,4 @@
 pytest>=8
 httpx>=0.27
 pyinstaller>=6.6
+pillow>=10   # tools/panel_preview.py only; the backend itself never imports it

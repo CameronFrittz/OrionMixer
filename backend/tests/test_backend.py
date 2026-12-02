@@ -31,6 +31,7 @@ APP_ENDPOINTS = {
     ("GET", "/api/orion/effects"), ("POST", "/api/orion/effects/experimental"),
     ("POST", "/api/orion/effects/name"),
     ("GET", "/api/orion/effect-params"), ("POST", "/api/orion/effect-params"),
+    ("GET", "/api/orion/afx-panels"), ("GET", "/api/orion/afx-panel"), ("GET", "/api/orion/afx-art/{path:path}"),
 }
 
 

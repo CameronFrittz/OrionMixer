@@ -1,0 +1,83 @@
+{
+ "effect": "tubechild670",
+ "notes": "Knobs placed on the printed scales: Input Gain, Threshold, Output Gain (the big pot strip, Output drawn at 72%: guessed size) and Time Constant (chicken-head pot, 6 steps = raw 0..5). Direction is assumed, raw minimum = fully anticlockwise: Input/Output Gain 0 points at the printed 20, Threshold 0 at the printed 0; check against the Orion. Shown but not controls: the POWER knob (follows the effect's bypass state; which picture means on is assumed) and the VU meter, whose position is a guess and whose needle is not drawn. Left out: Tubechild670Led (position unknown), the level meter slot at the right.",
+ "background": "Tubechild670/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "Tubechild670VuMeter/default/background.png",
+   "x": 125,
+   "y": 19
+  },
+  {
+   "image": "Tubechild670BypassPot/default/released.png",
+   "bypassed": "Tubechild670BypassPot/default/pressed.png",
+   "x": 278,
+   "y": 36
+  }
+ ],
+ "controls": [
+  {
+   "control": "input_gain",
+   "kind": "knob",
+   "image": "Tubechild670BigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 182,
+   "frame_h": 182,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 376,
+   "y": 22
+  },
+  {
+   "control": "threshold",
+   "kind": "knob",
+   "image": "Tubechild670BigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 182,
+   "frame_h": 182,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "x": 501,
+   "y": 24
+  },
+  {
+   "control": "time_constant",
+   "kind": "stepped",
+   "image": "Tubechild670SmallPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 100,
+   "frame_h": 100,
+   "axis": "x",
+   "frame_min": 80,
+   "frame_max": 120,
+   "values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "x": 653,
+   "y": 50
+  },
+  {
+   "control": "output_gain",
+   "kind": "knob",
+   "image": "Tubechild670BigPot/default/sprite.png",
+   "frames": 100,
+   "frame_w": 182,
+   "frame_h": 182,
+   "axis": "x",
+   "frame_min": 58,
+   "frame_max": 142,
+   "scale": 0.72,
+   "x": 720,
+   "y": 76
+  }
+ ]
+}

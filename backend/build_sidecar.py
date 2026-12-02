@@ -49,6 +49,8 @@ def main():
         "--add-data", f"{VENDOR / 'profiles'}{SEP}profiles",
         "--add-data", f"{VENDOR / 'webui' / 'static'}{SEP}webui/static",
         "--add-data", f"{VENDOR / 'webui' / 'assets'}{SEP}webui/assets",
+        # our effect panel layouts (afx_art.panels_dir)
+        "--add-data", f"{BACKEND / 'orion_backend' / 'panels'}{SEP}orion_backend/panels",
         str(BACKEND / "entry.py"),
     ]
     subprocess.run(cmd, check=True)

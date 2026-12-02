@@ -1,0 +1,1258 @@
+{
+ "effect": "guitar_amp",
+ "notes": "One face per amp model (the Model setting, raw 0..10, picks the face; names and which byte is which printed knob come from Antelope-Ctl's guitar_amp notes). Knobs use +-150 degrees unless the printed scale says otherwise (Tweed 1..12: +-136, Overange: +-125 guessed, Bass SuperTube: +-136). Which knob picture belongs to which model is NOT known and was chosen by fit: DarkfaceKnob line on Darkface, ModernKnob ring on Modern, Rock75Knob ring on Plexi / Rock 22.10 / Rock 75, the chicken-head strip on Top30 / Tweed / Overange, the black Jazz strip on Marcus II / BurnSphere. Switch pictures: 'released' is assumed to be raw 0 everywhere; three-way switches are raw / vintage / modern = 0 / 1 / 2 (as printed on Modern; on Bass SuperTube the same order is assumed for 1-2-3 and bass-cut / off / ultra-low). Marcus II: Volume = volume_2, Master = volume, Drive = gain, Shift between bass and middle = switch_3, Shift between treble and drive = switch_2, Normal/Bright = switch_4, Off/Deep = switch_5. Tweed: Tone = middle, Normal/Bright = switch_2. Overange: F.A.C = middle, HF Drive = gain, Gain = volume. Top30: Top Cut = presence. Rock 22.10: Pre-amp Volume = gain, Master Volume = volume. BurnSphere: Normal/Bright = bright, Off/Bottom = switch_2. Bass SuperTube: ultra-hi = switch_2, 1-2-3 = switch_3, bass-cut/off/ultra-low = switch_4; its pictures only exist at double size, so they are drawn at 50%. OUT slider = output (-48..+12 dB), handle travel measured from the slot. The power switch follows the bypass state. Left out: the output read-out and meter under OUT, LEDs (GuitarAmpLed, PlexiLed, OverangeLed, PresenceLed), and the MODEL name plate (the app shows its own model selector above the panel). On a face a setting it does not use stays reachable through the sliders.",
+ "background": "GuitarAmp/default/background.png",
+ "width": 908,
+ "height": 215,
+ "static": [
+  {
+   "image": "GuitarAmpLevelSlider/default/background.png",
+   "x": 569,
+   "y": 11
+  }
+ ],
+ "controls": [
+  {
+   "control": "output",
+   "kind": "slider",
+   "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+   "frame_w": 42,
+   "frame_h": 21,
+   "axis": "x",
+   "travel": 125,
+   "x": 569,
+   "y": 10
+  }
+ ],
+ "variants": {
+  "control": "model",
+  "faces": [
+   {
+    "value": 0,
+    "name": "Darkface 65 (US)",
+    "background": "GA_Darkface/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 722,
+      "y": 108
+     }
+    ],
+    "controls": [
+     {
+      "control": "volume",
+      "kind": "knob",
+      "pointer": "DarkfaceKnob/default/layers/pointer.png",
+      "frame_w": 93,
+      "frame_h": 93,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 139,
+      "y": 90
+     },
+     {
+      "control": "bright",
+      "kind": "switch",
+      "images": [
+       "DarkfaceBrightButton/default/released.png",
+       "DarkfaceBrightButton/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 21,
+      "frame_h": 50,
+      "x": 264,
+      "y": 110
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "pointer": "DarkfaceKnob/default/layers/pointer.png",
+      "frame_w": 93,
+      "frame_h": 93,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 317,
+      "y": 90
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "pointer": "DarkfaceKnob/default/layers/pointer.png",
+      "frame_w": 93,
+      "frame_h": 93,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 443,
+      "y": 90
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "pointer": "DarkfaceKnob/default/layers/pointer.png",
+      "frame_w": 93,
+      "frame_h": 93,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 569,
+      "y": 90
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 1,
+    "name": "Top30 (UK) Bright",
+    "background": "GA_Top30/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 110,
+      "y": 106
+     }
+    ],
+    "controls": [
+     {
+      "control": "volume",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 247,
+      "y": 64
+     },
+     {
+      "control": "presence",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 356,
+      "y": 64
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 492,
+      "y": 64
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 598,
+      "y": 64
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 2,
+    "name": "Modern (US) CH3",
+    "background": "GA_Modern/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 43
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 43,
+      "y": 117
+     }
+    ],
+    "controls": [
+     {
+      "control": "volume",
+      "kind": "knob",
+      "pointer": "ModernKnob/default/layers/pointer.png",
+      "frame_w": 50,
+      "frame_h": 50,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 200,
+      "y": 117
+     },
+     {
+      "control": "presence",
+      "kind": "knob",
+      "pointer": "ModernKnob/default/layers/pointer.png",
+      "frame_w": 50,
+      "frame_h": 50,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 288,
+      "y": 117
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "pointer": "ModernKnob/default/layers/pointer.png",
+      "frame_w": 50,
+      "frame_h": 50,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 377,
+      "y": 117
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "pointer": "ModernKnob/default/layers/pointer.png",
+      "frame_w": 50,
+      "frame_h": 50,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 466,
+      "y": 117
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "pointer": "ModernKnob/default/layers/pointer.png",
+      "frame_w": 50,
+      "frame_h": 50,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 554,
+      "y": 117
+     },
+     {
+      "control": "bright",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpModeSwitchThreeWay/default/raw.png",
+       "GuitarAmpModeSwitchThreeWay/default/vintage.png",
+       "GuitarAmpModeSwitchThreeWay/default/modern.png"
+      ],
+      "values": [
+       0,
+       1,
+       2
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 660,
+      "y": 121
+     },
+     {
+      "control": "gain",
+      "kind": "knob",
+      "pointer": "ModernKnob/default/layers/pointer.png",
+      "frame_w": 50,
+      "frame_h": 50,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 726,
+      "y": 117
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 42
+     }
+    ]
+   },
+   {
+    "value": 3,
+    "name": "Plexi 59 (UK)",
+    "background": "GA_Plexi/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 94,
+      "y": 109
+     }
+    ],
+    "controls": [
+     {
+      "control": "presence",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 232,
+      "y": 114
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 344,
+      "y": 114
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 454,
+      "y": 114
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 566,
+      "y": 114
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 676,
+      "y": 114
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 4,
+    "name": "Rock 22.10 (UK)",
+    "background": "GA_Rock2210/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "Rock75BypassButton/default/released.png",
+      "bypassed": "Rock75BypassButton/default/pressed.png",
+      "x": 45,
+      "y": 104
+     }
+    ],
+    "controls": [
+     {
+      "control": "presence",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 203,
+      "y": 114
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 298,
+      "y": 114
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 392,
+      "y": 114
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 486,
+      "y": 114
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 581,
+      "y": 114
+     },
+     {
+      "control": "gain",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 674,
+      "y": 114
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 5,
+    "name": "Rock 75 (UK)",
+    "background": "GA_Rock75/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "Rock75BypassButton/default/released.png",
+      "bypassed": "Rock75BypassButton/default/pressed.png",
+      "x": 45,
+      "y": 104
+     }
+    ],
+    "controls": [
+     {
+      "control": "presence",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 203,
+      "y": 114
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 298,
+      "y": 114
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 392,
+      "y": 114
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 486,
+      "y": 114
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 581,
+      "y": 114
+     },
+     {
+      "control": "gain",
+      "kind": "knob",
+      "pointer": "Rock75Knob/default/layers/pointer.png",
+      "frame_w": 46,
+      "frame_h": 46,
+      "angle_min": -150,
+      "angle_max": 150,
+      "x": 674,
+      "y": 114
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 6,
+    "name": "Marcus II (US) Lead",
+    "background": "GA_MarcusII/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 95,
+      "y": 114
+     }
+    ],
+    "controls": [
+     {
+      "control": "volume_2",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 145,
+      "y": 72
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 242,
+      "y": 72
+     },
+     {
+      "control": "switch_3",
+      "kind": "switch",
+      "images": [
+       "MarcusIIShiftButton/default/released.png",
+       "MarcusIIShiftButton/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 34,
+      "frame_h": 34,
+      "x": 331,
+      "y": 142
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 339,
+      "y": 72
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 436,
+      "y": 72
+     },
+     {
+      "control": "switch_2",
+      "kind": "switch",
+      "images": [
+       "MarcusIIShiftButton/default/released.png",
+       "MarcusIIShiftButton/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 34,
+      "frame_h": 34,
+      "x": 526,
+      "y": 142
+     },
+     {
+      "control": "gain",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 533,
+      "y": 72
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 630,
+      "y": 72
+     },
+     {
+      "control": "switch_4",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpSwitchSmall/default/released.png",
+       "GuitarAmpSwitchSmall/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 786,
+      "y": 120
+     },
+     {
+      "control": "switch_5",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpSwitchSmall/default/released.png",
+       "GuitarAmpSwitchSmall/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 842,
+      "y": 120
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 7,
+    "name": "Tweed Deluxe (US)",
+    "background": "GA_Tweed/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 110,
+      "y": 105
+     }
+    ],
+    "controls": [
+     {
+      "control": "switch_2",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpSwitchSmall/default/released.png",
+       "GuitarAmpSwitchSmall/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 308,
+      "y": 111
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 12,
+      "frame_max": 88,
+      "x": 410,
+      "y": 64
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 12,
+      "frame_max": 88,
+      "x": 574,
+      "y": 64
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 8,
+    "name": "Overange 120 (UK)",
+    "background": "GA_Overange/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 719,
+      "y": 109
+     }
+    ],
+    "controls": [
+     {
+      "control": "middle",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 15,
+      "frame_max": 85,
+      "x": 167,
+      "y": 66
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 15,
+      "frame_max": 85,
+      "x": 271,
+      "y": 79,
+      "scale": 0.8
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 15,
+      "frame_max": 85,
+      "x": 355,
+      "y": 79,
+      "scale": 0.8
+     },
+     {
+      "control": "gain",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 15,
+      "frame_max": 85,
+      "x": 464,
+      "y": 66
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "image": "GuitarAmpPointerKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 15,
+      "frame_max": 85,
+      "x": 562,
+      "y": 66
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 9,
+    "name": "BurnSphere (DE) Lead",
+    "background": "GA_BurnSphere/default/background.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GA_BurnSphere/default/layers/on.png",
+      "bypassed": "GA_BurnSphere/default/layers/off.png",
+      "x": 0,
+      "y": 0
+     },
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     }
+    ],
+    "controls": [
+     {
+      "control": "gain",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 112,
+      "y": 82
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 208,
+      "y": 82
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 304,
+      "y": 82
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 400,
+      "y": 82
+     },
+     {
+      "control": "presence",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 496,
+      "y": 82
+     },
+     {
+      "control": "volume",
+      "kind": "knob",
+      "image": "GuitarAmpJazzKnob/default/sprite.png",
+      "frames": 100,
+      "frame_w": 130,
+      "frame_h": 130,
+      "axis": "x",
+      "frame_min": 8,
+      "frame_max": 92,
+      "x": 592,
+      "y": 82
+     },
+     {
+      "control": "bright",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpSwitchSmall/default/released.png",
+       "GuitarAmpSwitchSmall/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 748,
+      "y": 120
+     },
+     {
+      "control": "switch_2",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpSwitchSmall/default/released.png",
+       "GuitarAmpSwitchSmall/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 822,
+      "y": 120
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   },
+   {
+    "value": 10,
+    "name": "Bass SuperTube VR",
+    "background": "GA_BassSuperTubeVr/default/background@2x.png",
+    "width": 908,
+    "height": 215,
+    "static": [
+     {
+      "image": "GuitarAmpLevelSlider/default/background.png",
+      "x": 569,
+      "y": 11
+     },
+     {
+      "image": "GuitarAmpSwitch/default/released.png",
+      "bypassed": "GuitarAmpSwitch/default/pressed.png",
+      "x": 56,
+      "y": 101
+     }
+    ],
+    "controls": [
+     {
+      "control": "volume",
+      "kind": "knob",
+      "pointer": "BassSuperTubeVrKnob/default/layers/pointer@2x.png",
+      "frame_w": 92,
+      "frame_h": 92,
+      "angle_min": -136,
+      "angle_max": 136,
+      "x": 237,
+      "y": 103,
+      "scale": 0.5
+     },
+     {
+      "control": "switch_2",
+      "kind": "switch",
+      "images": [
+       "BassSuperTubeVrSwitch/default/released@2x.png",
+       "BassSuperTubeVrSwitch/default/pressed@2x.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 76,
+      "frame_h": 48,
+      "x": 368,
+      "y": 63,
+      "scale": 0.5
+     },
+     {
+      "control": "treble",
+      "kind": "knob",
+      "pointer": "BassSuperTubeVrKnob/default/layers/pointer@2x.png",
+      "frame_w": 92,
+      "frame_h": 92,
+      "angle_min": -136,
+      "angle_max": 136,
+      "x": 363,
+      "y": 103,
+      "scale": 0.5
+     },
+     {
+      "control": "switch_3",
+      "kind": "switch",
+      "images": [
+       "BassSuperTubeVrSwitchThreeWay/default/raw@2x.png",
+       "BassSuperTubeVrSwitchThreeWay/default/vintage@2x.png",
+       "BassSuperTubeVrSwitchThreeWay/default/modern@2x.png"
+      ],
+      "values": [
+       0,
+       1,
+       2
+      ],
+      "frame_w": 76,
+      "frame_h": 48,
+      "x": 494,
+      "y": 63,
+      "scale": 0.5
+     },
+     {
+      "control": "middle",
+      "kind": "knob",
+      "pointer": "BassSuperTubeVrKnob/default/layers/pointer@2x.png",
+      "frame_w": 92,
+      "frame_h": 92,
+      "angle_min": -136,
+      "angle_max": 136,
+      "x": 489,
+      "y": 103,
+      "scale": 0.5
+     },
+     {
+      "control": "switch_4",
+      "kind": "switch",
+      "images": [
+       "BassSuperTubeVrSwitchThreeWay/default/raw@2x.png",
+       "BassSuperTubeVrSwitchThreeWay/default/vintage@2x.png",
+       "BassSuperTubeVrSwitchThreeWay/default/modern@2x.png"
+      ],
+      "values": [
+       0,
+       1,
+       2
+      ],
+      "frame_w": 76,
+      "frame_h": 48,
+      "x": 620,
+      "y": 63,
+      "scale": 0.5
+     },
+     {
+      "control": "bass",
+      "kind": "knob",
+      "pointer": "BassSuperTubeVrKnob/default/layers/pointer@2x.png",
+      "frame_w": 92,
+      "frame_h": 92,
+      "angle_min": -136,
+      "angle_max": 136,
+      "x": 615,
+      "y": 103,
+      "scale": 0.5
+     },
+     {
+      "control": "bright",
+      "kind": "switch",
+      "images": [
+       "GuitarAmpSwitchSmall/default/released.png",
+       "GuitarAmpSwitchSmall/default/pressed.png"
+      ],
+      "values": [
+       0,
+       1
+      ],
+      "frame_w": 27,
+      "frame_h": 44,
+      "x": 752,
+      "y": 107
+     },
+     {
+      "control": "output",
+      "kind": "slider",
+      "handle": "GuitarAmpLevelSlider/default/layers/handle.png",
+      "frame_w": 42,
+      "frame_h": 21,
+      "axis": "x",
+      "travel": 125,
+      "x": 569,
+      "y": 10
+     }
+    ]
+   }
+  ]
+ }
+}

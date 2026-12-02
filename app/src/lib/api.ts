@@ -112,6 +112,55 @@ export type EffectParams = {
   mirrored: boolean; // a linked partner gets the same settings
   controls: EffectParamControl[];
 };
+/** an effect's faceplate (backend afx_art.py): our layout, drawn with Antelope's own pictures if they are installed */
+export type AfxPanelControl = {
+  control: string; // EffectParamControl id
+  kind: "knob" | "stepped" | "switch" | "slider";
+  x: number;
+  y: number;
+  frame_w: number;
+  frame_h: number;
+  scale?: number;
+  invert?: boolean;
+  values?: number[]; // raw values in frame order
+  label?: string;
+  // drawn as one of: a strip of frames
+  image?: string;
+  frames?: number;
+  axis?: "x" | "y";
+  frame_min?: number;
+  frame_max?: number;
+  // one picture per frame
+  images?: string[];
+  // a picture that turns (degrees clockwise), with still pictures below / above it
+  pointer?: string;
+  angle_min?: number;
+  angle_max?: number;
+  angles?: number[];
+  under?: string[];
+  over?: string[];
+  // a picture that slides `travel` px along `axis`
+  handle?: string;
+  travel?: number;
+};
+export type AfxPanelFace = {
+  background: string;
+  width: number;
+  height: number;
+  controls: AfxPanelControl[];
+  static?: { image: string; x: number; y: number; scale?: number; bypassed?: string }[];
+};
+export type AfxPanel = AfxPanelFace & {
+  effect: string;
+  type_id: number;
+  notes?: string;
+  /** one setting (the guitar amp's model) swaps the whole face */
+  variants?: { control: string; faces: (AfxPanelFace & { value: number; name?: string })[] };
+  available: boolean; // every picture exists on this computer
+  missing: string[];
+  hidpi: string[]; // pictures that also exist as <name>@2x.png
+};
+export type AfxPanelList = { art: boolean; panels: { effect: string; type_id: number; available: boolean }[] };
 export type AfxChainChange = {
   channel: number;
   operation: "load" | "replace" | "remove" | "move";
@@ -246,6 +295,9 @@ export const api = {
     call<EffectParams>(`/api/orion/effect-params?channel=${channel}&slot=${slot}`),
   setEffectParam: (channel: number, slot: number, control: string, value: number) =>
     call<EffectParams>("/api/orion/effect-params", { channel, slot, control, value }),
+  // effect faceplates: read-only, nothing is asked of the Orion
+  afxPanels: () => call<AfxPanelList>("/api/orion/afx-panels"),
+  afxPanel: (type_id: number) => call<AfxPanel>(`/api/orion/afx-panel?type=${type_id}`),
   // routing writes are read back from the Orion before these return the new view
   routing: () => call<RoutingView>("/api/orion/routing"),
   setStripInput: (strip: number, source: string, mix: number, only = false) =>

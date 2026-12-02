@@ -297,6 +297,8 @@ def build_app():
     afx_ext.mount(app)   # experimental effect loading, off unless switched on
     from . import afx_params   # experimental effect settings, behind the same switch
     afx_params.mount(app, server.AFX_TEST.state, _RealParams(server))
+    from . import afx_art      # effect faceplates: read-only, no device I/O
+    afx_art.mount(app)
     rules, input_driver = inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server)
     inputs.mount(app, rules, input_driver)
     from . import routing
