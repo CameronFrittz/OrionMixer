@@ -182,6 +182,101 @@ class _RealReverb:
         _RealMixer._check(self.s.api_auraverb_change(self.s.AuraVerbChange(mix=0, **change)))
 
 
+class _RealParams:
+    """afx_params.ParamDriver: one effect copy's parameter block, on the device worker.
+
+    EXPERIMENTAL, never run on hardware. The frames are the ones Antelope-Ctl
+    captured for Memory Cat (antelope/afx.py), with another effect type and
+    block length. The state reply does not echo the copy number, so after a
+    missing or odd reply no further state query is sent on that connection.
+    """
+
+    REPLY_PREFIX = bytes.fromhex("750000004001000007000000")
+
+    def __init__(self, server):
+        self.s = server
+        self.failed_transport = None
+
+    def _on_worker(self, fn, what):
+        from concurrent.futures import Future
+
+        done = Future()
+
+        def job(transport):
+            if not done.set_running_or_notify_cancel():
+                return
+            try:
+                result = fn(transport)
+            except Exception as e:  # noqa: BLE001 -- reported to the caller
+                done.set_exception(e)
+                if isinstance(e, OSError):
+                    raise
+            else:
+                done.set_result(result)
+
+        if self.s.DEV.submit(job, on_discard=done.cancel) is False:
+            raise RuntimeError("The Orion is offline")
+        try:
+            return done.result(timeout=10)
+        except TimeoutError:
+            raise RuntimeError(f"{what} timed out; nothing is known about the effect's settings") from None
+        except OSError as e:
+            raise RuntimeError(f"{what} failed: {e}") from None
+        except Exception as e:  # noqa: BLE001 -- a cancelled job, or anything the worker raised
+            if isinstance(e, RuntimeError):
+                raise
+            raise RuntimeError(f"{what} failed: {e or type(e).__name__}") from None
+
+    @staticmethod
+    def _check(type_id, instance, n):
+        if not (type(type_id) is int and 1 <= type_id <= 255 and type_id != 73
+                and type(instance) is int and 0 <= instance <= 15 and type(n) is int and 1 <= n <= 64):
+            raise RuntimeError("That effect is outside what Orion Mixer will ask the Orion about")
+
+    def read(self, type_id, instance, n):
+        self._check(type_id, instance, n)
+        request = bytearray(320)
+        request[0], request[4], request[8] = 0x74, 0x11, 0x07
+        request[12:16] = (0x80000000 | type_id).to_bytes(4, "little")
+        request[16:20] = instance.to_bytes(4, "little")
+        expected = self.REPLY_PREFIX + bytes(request[12:16])
+
+        def job(transport):
+            if transport is self.failed_transport or \
+                    transport is getattr(self.s.AFX_TEST, "parameter_query_failed_transport", None):
+                raise RuntimeError("An earlier settings request got no clean answer. Reconnect the Orion "
+                                   "(or restart Orion Mixer) before reading effect settings again.")
+            data = transport.query(bytes(request), lambda d: d is not None and len(d) == 320
+                                   and bytes(d[:16]) == expected, timeout=1.5, retries=0)
+            if data is None:
+                self.failed_transport = transport
+                raise RuntimeError("The Orion didn't answer the settings request for this effect. "
+                                   "Nothing was changed. Reconnect the Orion before trying again.")
+            if data[16] not in (0, 1):
+                self.failed_transport = transport
+                raise RuntimeError("The Orion's answer about this effect didn't look right. "
+                                   "Nothing was changed. Reconnect the Orion before trying again.")
+            return {"active": bool(data[16]), "block": bytes(data[17:17 + n])}
+
+        return self._on_worker(job, "Reading the effect's settings")
+
+    def write(self, type_id, instance, block):
+        import time
+
+        block = bytes(block)
+        self._check(type_id, instance, len(block))
+        packet = bytearray(320)
+        packet[0], packet[4] = 0x70, 0x12 + 2 + len(block)
+        packet[16:20] = bytes([0xD5, 2 + len(block), type_id, instance])
+        packet[20:20 + len(block)] = block
+
+        def job(transport):
+            transport.write(bytes(packet))
+            time.sleep(0.05)    # profile min_write_interval_ms is 20; settle before the readback
+
+        self._on_worker(job, "Changing the effect's settings")
+
+
 def build_app():
     ensure_vendor_on_path()
     from .winhid import patch_transport
@@ -200,6 +295,8 @@ def build_app():
 
     from . import afx_ext, inputs
     afx_ext.mount(app)   # experimental effect loading, off unless switched on
+    from . import afx_params   # experimental effect settings, behind the same switch
+    afx_params.mount(app, server.AFX_TEST.state, _RealParams(server))
     rules, input_driver = inputs.InputRules.from_profile(server.PROFILE), _RealInputs(server)
     inputs.mount(app, rules, input_driver)
     from . import routing

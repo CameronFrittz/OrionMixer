@@ -24,6 +24,11 @@ replacing Antelope's Launcher. Owner: Cameron (Frittz).
   Antelope-Ctl's five loadable effects to every catalog effect with an Orion type id plus
   effect types the owner names. Cameron chose this on 2026-12-01 as an explicit exception to
   the confirmed-writes rule below; it covers chain loads only, never parameters.
+  `afx_params.py`: EXPERIMENTAL effect knobs behind the same switch (Cameron's call, 2026-12-01):
+  reads an effect copy's parameter block with Antelope-Ctl's Memory Cat state query and writes
+  it back whole, for layouts taken from Orion captures (30 effects) or sibling devices (36).
+  Never run on hardware yet. Nothing is read until the user clicks; every write is read back,
+  and a mismatch disables parameter writes until restart. No bypass, no ClearQ/Instinct.
   Routing is per mix (mixes can differ) and inserts use a compatible AFX channel, not N = N.
 - Unverified on hardware: strip N <-> AFX In/Out N <-> rack channel N correspondence; that the
   Gazelle Reverb send is pre-fader (shared reverb depends on it); how many of the 32 computer

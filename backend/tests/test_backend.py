@@ -30,6 +30,7 @@ APP_ENDPOINTS = {
     ("POST", "/api/orion/sessions/recall"), ("POST", "/api/orion/sessions/delete"),
     ("GET", "/api/orion/effects"), ("POST", "/api/orion/effects/experimental"),
     ("POST", "/api/orion/effects/name"),
+    ("GET", "/api/orion/effect-params"), ("POST", "/api/orion/effect-params"),
 }
 
 

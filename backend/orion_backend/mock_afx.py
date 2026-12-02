@@ -154,6 +154,25 @@ class MockRack:
         return {"sent": True, "verified": True, "pair": l.pair, "enabled": l.enabled}
 
 
+class MockParams:
+    """afx_params.ParamDriver: one parameter block per (effect type, copy), all
+    zeros until written. The first Tubechild 670 starts with some settings."""
+
+    def __init__(self):
+        self.blocks: dict[tuple[int, int], bytes] = {}
+        self.writes: list[tuple[int, int, bytes]] = []      # for tests
+
+    def read(self, type_id, instance, n):
+        key = (type_id, instance)
+        if key not in self.blocks:
+            self.blocks[key] = bytes([40, 55, 2, 60]) if key == (41, 0) else bytes(n)
+        return {"active": True, "block": self.blocks[key]}
+
+    def write(self, type_id, instance, block):
+        self.blocks[(type_id, instance)] = bytes(block)
+        self.writes.append((type_id, instance, bytes(block)))
+
+
 def mount(app: FastAPI):
     rack = MockRack()
 

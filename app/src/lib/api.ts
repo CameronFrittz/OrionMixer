@@ -86,6 +86,32 @@ export type EffectsSettings = {
   extra: AfxEffect[];
   catalog_types: number;
 };
+/** experimental settings of effects other than Memory Cat (backend afx_params.py) */
+export type EffectParamControl = {
+  id: string;
+  label: string;
+  kind: "continuous" | "enum";
+  offset: number; // within the effect's parameter block
+  width: 1 | 2;
+  signed: boolean;
+  min: number;
+  max: number;
+  options: Record<string, string> | null; // enum: raw value -> label
+  scale?: number; // display only: shown value = raw * scale
+  source: "orion" | "sibling";
+  value: number;
+};
+export type EffectParams = {
+  type_id: number;
+  instance: number;
+  name: string;
+  /** "orion": every control was observed on an Orion; "sibling": some come from Antelope's other interfaces */
+  source: "orion" | "sibling";
+  active: boolean | null; // false = bypassed on the device
+  block: string; // hex
+  mirrored: boolean; // a linked partner gets the same settings
+  controls: EffectParamControl[];
+};
 export type AfxChainChange = {
   channel: number;
   operation: "load" | "replace" | "remove" | "move";
@@ -215,6 +241,11 @@ export const api = {
     call<EffectsSettings>("/api/orion/effects/experimental", { enabled }),
   nameEffect: (type_id: number, name: string) =>
     call<EffectsSettings>("/api/orion/effects/name", { type_id, name }),
+  // experimental: asks the Orion for one effect's settings / changes one of them (read back before it returns)
+  effectParams: (channel: number, slot: number) =>
+    call<EffectParams>(`/api/orion/effect-params?channel=${channel}&slot=${slot}`),
+  setEffectParam: (channel: number, slot: number, control: string, value: number) =>
+    call<EffectParams>("/api/orion/effect-params", { channel, slot, control, value }),
   // routing writes are read back from the Orion before these return the new view
   routing: () => call<RoutingView>("/api/orion/routing"),
   setStripInput: (strip: number, source: string, mix: number, only = false) =>

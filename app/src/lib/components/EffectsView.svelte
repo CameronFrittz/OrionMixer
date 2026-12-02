@@ -1,7 +1,9 @@
 <script lang="ts">
   import Bar from "./Bar.svelte";
   import EffectPicker from "./EffectPicker.svelte";
-  import type { AfxChainChange, AfxEffect, AfxState, EffectsSettings } from "../api";
+  import { untrack } from "svelte";
+  import { api } from "../api";
+  import type { AfxChainChange, AfxEffect, AfxState, EffectParamControl, EffectParams, EffectsSettings } from "../api";
 
   let {
     rack,
@@ -54,6 +56,85 @@
     onparams(selected.ch, selSlot.instance, values);
   }
 
+  // ---- experimental: settings of the other effects (backend afx_params.py).
+  // Nothing is asked of the Orion until "Read settings" is clicked, and nothing
+  // is sent until a control is moved.
+  const MEMORY_CAT = 73;
+  let fx = $state<EffectParams | null>(null);
+  let fxBusy = $state(false);
+  let fxError = $state("");
+  let draft = $state<{ id: string; value: number } | null>(null); // moved, not yet confirmed by the Orion
+  let fxTimer: ReturnType<typeof setTimeout> | undefined;
+  let fxGen = 0; // answers for an earlier selection are dropped
+  const fxKey = $derived(
+    selected && selSlot ? `${selected.ch}:${selected.slot}:${selSlot.type}:${selSlot.instance}` : "",
+  );
+  const canReadFx = $derived(
+    !!settings?.experimental && !!selSlot && selSlot.type !== 0 && selSlot.type !== MEMORY_CAT &&
+      effects.some((e) => e.type_id === selSlot.type && !e.id.startsWith("type_")),
+  );
+  $effect(() => {
+    fxKey; // the selection, or what sits in the selected slot, changed
+    untrack(() => {
+      fxGen++;
+      clearTimeout(fxTimer);
+      fx = null;
+      draft = null;
+      fxError = "";
+      fxBusy = false;
+    });
+  });
+  $effect(() => () => clearTimeout(fxTimer));
+
+  function fxRequest(run: (ch: number, slot: number) => Promise<EffectParams>, after?: () => void) {
+    if (!selected) return;
+    const gen = fxGen;
+    fxBusy = true;
+    run(selected.ch, selected.slot)
+      .then(
+        (r) => gen === fxGen && ((fx = r), (fxError = "")),
+        (e) => gen === fxGen && (fxError = e instanceof Error ? e.message : String(e)),
+      )
+      .finally(() => {
+        if (gen !== fxGen) return;
+        fxBusy = false;
+        after?.();
+      });
+  }
+  const readFx = () => fxRequest((ch, slot) => api.effectParams(ch, slot));
+  function sendFx() {
+    const d = draft;
+    if (!d) return;
+    if (fxBusy) {
+      fxTimer = setTimeout(sendFx, 80); // one change at a time; the latest value wins
+      return;
+    }
+    fxRequest(
+      (ch, slot) => api.setEffectParam(ch, slot, d.id, d.value),
+      () => draft && draft.id === d.id && draft.value === d.value && (draft = null),
+    );
+  }
+  function setFx(c: EffectParamControl, v: number, wait = 180) {
+    if (v === fxValue(c)) return;
+    draft = { id: c.id, value: v };
+    clearTimeout(fxTimer);
+    fxTimer = setTimeout(sendFx, wait);
+  }
+  const fxValue = (c: EffectParamControl) => (draft?.id === c.id ? draft.value : c.value);
+  // other controls wait while a change is being sent and read back
+  const fxLocked = (c: EffectParamControl) => !writable || ((fxBusy || !!draft) && draft?.id !== c.id);
+  function fxShown(c: EffectParamControl) {
+    const v = fxValue(c);
+    return c.scale ? (v * c.scale).toFixed(c.scale < 0.1 ? 2 : 1) : String(v);
+  }
+  /** enum choices in dial order; a byte above 127 on an unsigned control is a negative step */
+  function fxOptions(c: EffectParamControl) {
+    const order = (raw: number) => (!c.signed && c.width === 1 && raw > 127 ? raw - 256 : raw);
+    return Object.entries(c.options ?? {})
+      .map(([raw, label]) => ({ raw: Number(raw), label }))
+      .sort((a, b) => order(a.raw) - order(b.raw));
+  }
+
   // ---- effect picker
   let picking = $state<{ ch: number; slot: number; replace: boolean } | null>(null);
   function pick(e: AfxEffect) {
@@ -100,7 +181,7 @@
         <div class="exp" class:on={settings.experimental}>
           {#if settings.experimental}
             <span><b>All effects: on.</b> Effects marked untested have never been loaded by this app on a real
-              Orion. They load with their default settings; only Memory Cat's controls can be changed here.</span>
+              Orion. They load with their default settings. Select one to read its settings; changing them is untested too.</span>
             <button onclick={() => onexperimental(false)}>Turn off</button>
           {:else if confirmExp}
             <span><b>Load effects that haven't been tested?</b> Only 5 effects have been loaded this way on real
@@ -205,6 +286,55 @@
               {/if}
             {/each}
           </div>
+        {:else if canReadFx}
+          {#if !fx}
+            <p class="muted">
+              Experimental: reading and changing this effect's settings has not been tested on a real Orion.
+              Nothing is asked of the Orion until you click.
+            </p>
+            <button class="read" disabled={fxBusy} onclick={readFx}>
+              {fxBusy ? "Reading…" : "Read settings from the Orion"}
+            </button>
+          {:else}
+            <p class="muted">
+              {fx.source === "orion"
+                ? "Control layout: observed on an Orion."
+                : "Control layout: from Antelope's other interfaces, not yet confirmed on the Orion."}
+              Untested on a real Orion.
+              {#if fx.active === false}<b>This effect is bypassed on the Orion.</b>{/if}
+              {#if fx.mirrored}Linked: changes also go to the other side of the pair.{/if}
+            </p>
+            <div class="controls">
+              {#each fx.controls as c (c.id)}
+                {@const v = fxValue(c)}
+                <div class="ctl">
+                  <span>{c.label}</span>
+                  {#if c.kind === "continuous"}
+                    <Bar label={c.label} min={c.min} max={c.max} value={Math.min(c.max, Math.max(c.min, v))}
+                      display={fxShown(c)} disabled={fxLocked(c)} onchange={(n) => setFx(c, n)} />
+                  {:else}
+                    {@const opts = fxOptions(c)}
+                    {#if opts.length <= 4 && opts.every((o) => o.label.length <= 8)}
+                      <div class="seg" role="radiogroup" aria-label={c.label}>
+                        {#each opts as o (o.raw)}
+                          <button role="radio" aria-checked={v === o.raw} disabled={fxLocked(c)}
+                            onclick={() => setFx(c, o.raw, 0)}>{o.label}</button>
+                        {/each}
+                      </div>
+                    {:else}
+                      <select aria-label={c.label} disabled={fxLocked(c)} value={String(v)}
+                        onchange={(e) => setFx(c, Number(e.currentTarget.value), 0)}>
+                        {#if !opts.some((o) => o.raw === v)}<option value={String(v)} disabled>({v})</option>{/if}
+                        {#each opts as o (o.raw)}<option value={String(o.raw)}>{o.label}</option>{/each}
+                      </select>
+                    {/if}
+                  {/if}
+                </div>
+              {/each}
+            </div>
+            <button class="read again" disabled={fxBusy || !!draft} onclick={readFx}>Read again</button>
+          {/if}
+          {#if fxError}<p class="fx-error" role="alert">{fxError}</p>{/if}
         {:else if known(selSlot.type)}
           <p class="muted">
             This effect runs on the Orion with its current settings. Its controls haven't been decoded yet, so
@@ -506,6 +636,40 @@
   .seg button[aria-checked="true"] {
     background: var(--panel-hi);
     color: var(--ink-1);
+  }
+  .ctl select {
+    width: 100%;
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid #2f3740;
+    border-radius: 4px;
+    background: #12161b;
+    color: var(--ink-1);
+    font: 600 13px/1 var(--legend);
+  }
+  .read {
+    height: 28px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 4px;
+    background: #232a32;
+    color: var(--ink-1);
+    font: 600 14px/1 var(--legend);
+    cursor: pointer;
+  }
+  .read.again {
+    margin-top: 14px;
+    height: 24px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .fx-error {
+    margin: 10px 0 0;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: #3a1c1a;
+    color: #ffd9d4;
+    font-size: 13px;
   }
   .ed-actions {
     display: flex;

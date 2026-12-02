@@ -25,7 +25,7 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from . import ALLOWED_ORIGINS, __version__, afx_ext, console, inputs, mock_afx, mock_routing, sessions, vendor_root
+from . import ALLOWED_ORIGINS, __version__, afx_ext, afx_params, console, inputs, mock_afx, mock_routing, sessions, vendor_root
 
 N_MIXES = 4
 N_STRIPS = 32
@@ -360,7 +360,9 @@ class MockMixer:
 
 
 afx_ext.mount(app)
-mock_afx.mount(app)
+_rack = mock_afx.mount(app)
+_params = mock_afx.MockParams()
+afx_params.mount(app, _rack.state, _params)   # experimental effect settings
 _router, _routes = mock_routing.mount(app)
 class MockReverb:
     def current(self):
